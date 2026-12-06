@@ -84,7 +84,7 @@ def limites(perfil):
 
     nome = f"limites_{DOM}.tif"
     destino = R.temporario(nome)
-    p = {**perfil, "count": 2, "dtype": "uint16", "nodata": 0, "predictor": 2}
+    p = {**perfil, **R.PERFIL_COG_CAT, "count": 2, "dtype": "uint16", "nodata": 0, "predictor": 2}
     with rasterio.open(destino, "w", **p) as dst:
         dst.write(b_pais, 1)
         dst.write(b_adm1, 2)

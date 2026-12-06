@@ -39,9 +39,9 @@ def _ler(nome, banda, jan):
         return s.read(banda, window=jan), s.profile
 
 
-def _para_cog(gtiff, nome):
+def _para_cog(gtiff, nome, categorico=False):
     destino = R.temporario(nome)
-    opts = {k: v for k, v in R.PERFIL_COG.items() if k != "driver"}
+    opts = {k: v for k, v in (R.PERFIL_COG_CAT if categorico else R.PERFIL_COG).items() if k != "driver"}
     with rasterio.open(gtiff) as s:
         opts["predictor"] = 3 if s.dtypes[0] == "float32" else 2
     rio_copy(gtiff, destino, driver="COG", **opts)
@@ -128,7 +128,7 @@ def main(periodo="atual"):
                        lapse_rate=str(C.LAPSE_RATE), codigo="id38*100+regiao*10+faixa")
     del zona_total
 
-    _para_cog(tmp_int, saida)
+    _para_cog(tmp_int, saida, categorico=True)
     _para_cog(tmp_var, saida_vars)
 
     leg = pd.DataFrame([(c, c // 100, (c // 10) % 10, c % 10, pt, en) for c, (pt, en) in sorted(nomes.items())],

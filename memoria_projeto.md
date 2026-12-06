@@ -16,9 +16,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 1. **Rodando:** `p02_normais.py` LATAM (log `logs/p02_normais_latam_*.log`; ~1080 leituras de 208 MiB). Se cair, relançar:
    `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p02_normais.py > ../logs/p02_normais_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
    (pula os meses já no Release).
-2. **Rodando:** `p03_limites.py` LATAM (log `logs/p03_limites_latam_*.log`): GADM dos 21 países + DEM GLO-90 por tile.
-   Se cair: `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p03_limites.py > ../logs/p03_limites_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
-2b. **Quando o DEM terminar:** `gh release delete-asset dados-v0.1 limites_latam.tif -R fcoliveira-utfpr/holdridge_latam --yes` e rodar p03 de novo (refaz só os limites com a regra D14; o DEM é pulado).
+2. **Feito:** `limites_latam.tif` (v2, 370 unidades, sem ilhas oceânicas) e `dem_latam.tif` (−144 a 6.663 m) no Release.
 3. Depois de p02 e p03: `HOLDRIDGE_DOMINIO=LATAM ... p04_classificar.py` (em faixas de 1.200 linhas; testado na CRI: idêntico).
 4. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
 
@@ -37,6 +35,12 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
 | Grade | CHELSA V2.1 nativa (~1 km), sem reamostragem, como na série |
 | **Arquivos pesados** | **Nada pesado fica na máquina.** Entradas CHELSA lidas por `/vsicurl/` (só a janela), normais calculadas em memória; saídas gravadas como COG em `dados_brutos/_tmp/`, enviadas ao GitHub Release (`processamento/release.py`, tag `dados-v0.1`) e apagadas; leitura posterior pela URL do Release via `/vsicurl/`. Repositório precisa ser público. Limite de 2 GiB por asset (2026-12-06) |
+
+## Lições
+- **Overviews de COG:** mapas de categorias (limites, zonas) precisam de overviews por moda (`release.PERFIL_COG_CAT`);
+  a interpolação padrão inventa códigos. Ao regravar um COG, usar `OVERVIEWS=IGNORE_EXISTING` (senão o GDAL copia as antigas).
+- **CDN do Release:** depois de substituir um asset de mesmo nome, o link público serve a versão antiga por alguns minutos.
+  `release.publicar` agora espera o link bater com o arquivo local (md5) antes de apagar a cópia.
 
 ## Ambiente
 - Python do sistema: `/opt/anaconda3/bin/python3` (3.10.13); `agrometeorologiapy` 1.2.0 em modo editável de `~/Python/agrobiblioteca`.
@@ -63,3 +67,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Usuário sem acesso aos mapas nacionais → D12 (literatura na discussão; validação por pontos). Lançada a normal LATAM (D13).
 - p03 (DEM por tile, lista oficial GLO-90) e p04 (faixas de linhas, moda com sobreposição) reescritos para LATAM e conferidos na CRI (idênticos). p03 LATAM lançado.
 - Limites LATAM v1 tinham San Andrés e Dependencias Federales → regra de ilhas por cadeia ≤ 100 km (D14), testada país a país; refazer limites após o DEM.
+- Overviews cúbicas inventavam códigos nos mapas de categorias → moda + `refazer_overviews.py` (limites CRI/LATAM, zonas CRI refeitos; conferidos via API = 0 inventados). Descoberto atraso da CDN após substituição → `publicar` espera o md5. Limites LATAM v2 (370 unidades, regra D14) e GeoJSON refeitos.

@@ -1,0 +1,371 @@
+GID_0,COUNTRY,GID_1,NAME_1,id_adm1,id_pais
+ARG,Argentina,ARG.10_1,Jujuy,1,1
+ARG,Argentina,ARG.11_1,La Pampa,2,1
+ARG,Argentina,ARG.12_1,La Rioja,3,1
+ARG,Argentina,ARG.13_1,Mendoza,4,1
+ARG,Argentina,ARG.14_1,Misiones,5,1
+ARG,Argentina,ARG.15_1,Neuquén,6,1
+ARG,Argentina,ARG.16_1,Río Negro,7,1
+ARG,Argentina,ARG.17_1,Salta,8,1
+ARG,Argentina,ARG.18_1,San Juan,9,1
+ARG,Argentina,ARG.19_1,San Luis,10,1
+ARG,Argentina,ARG.1_1,Buenos Aires,11,1
+ARG,Argentina,ARG.20_1,Santa Cruz,12,1
+ARG,Argentina,ARG.21_1,Santa Fe,13,1
+ARG,Argentina,ARG.22_1,Santiago del Estero,14,1
+ARG,Argentina,ARG.23_1,Tierra del Fuego,15,1
+ARG,Argentina,ARG.24_1,Tucumán,16,1
+ARG,Argentina,ARG.2_1,Catamarca,17,1
+ARG,Argentina,ARG.3_1,Chaco,18,1
+ARG,Argentina,ARG.4_1,Chubut,19,1
+ARG,Argentina,ARG.5_1,Ciudad de Buenos Aires,20,1
+ARG,Argentina,ARG.6_1,Córdoba,21,1
+ARG,Argentina,ARG.7_1,Corrientes,22,1
+ARG,Argentina,ARG.8_1,Entre Ríos,23,1
+ARG,Argentina,ARG.9_1,Formosa,24,1
+BLZ,Belize,BLZ.1_1,Belize,25,2
+BLZ,Belize,BLZ.2_1,Cayo,26,2
+BLZ,Belize,BLZ.3_1,Corozal,27,2
+BLZ,Belize,BLZ.4_1,Orange Walk,28,2
+BLZ,Belize,BLZ.5_1,Stann Creek,29,2
+BLZ,Belize,BLZ.6_1,Toledo,30,2
+BOL,Bolivia,BOL.1_1,Chuquisaca,31,3
+BOL,Bolivia,BOL.2_1,Cochabamba,32,3
+BOL,Bolivia,BOL.3_1,Beni,33,3
+BOL,Bolivia,BOL.4_1,La Paz,34,3
+BOL,Bolivia,BOL.5_1,Oruro,35,3
+BOL,Bolivia,BOL.6_1,Pando,36,3
+BOL,Bolivia,BOL.7_1,Potosí,37,3
+BOL,Bolivia,BOL.8_1,Santa Cruz,38,3
+BOL,Bolivia,BOL.9_1,Tarija,39,3
+BRA,Brazil,BRA.10_1,Maranhão,40,4
+BRA,Brazil,BRA.11_1,Mato Grosso do Sul,41,4
+BRA,Brazil,BRA.12_1,Mato Grosso,42,4
+BRA,Brazil,BRA.13_1,Minas Gerais,43,4
+BRA,Brazil,BRA.14_1,Pará,44,4
+BRA,Brazil,BRA.15_1,Paraíba,45,4
+BRA,Brazil,BRA.16_1,Paraná,46,4
+BRA,Brazil,BRA.17_1,Pernambuco,47,4
+BRA,Brazil,BRA.18_1,Piauí,48,4
+BRA,Brazil,BRA.19_1,Rio de Janeiro,49,4
+BRA,Brazil,BRA.1_1,Acre,50,4
+BRA,Brazil,BRA.20_1,Rio Grande do Norte,51,4
+BRA,Brazil,BRA.21_1,Rio Grande do Sul,52,4
+BRA,Brazil,BRA.22_1,Rondônia,53,4
+BRA,Brazil,BRA.23_1,Roraima,54,4
+BRA,Brazil,BRA.24_1,Santa Catarina,55,4
+BRA,Brazil,BRA.25_1,São Paulo,56,4
+BRA,Brazil,BRA.26_1,Sergipe,57,4
+BRA,Brazil,BRA.27_1,Tocantins,58,4
+BRA,Brazil,BRA.2_1,Alagoas,59,4
+BRA,Brazil,BRA.3_1,Amapá,60,4
+BRA,Brazil,BRA.4_1,Amazonas,61,4
+BRA,Brazil,BRA.5_1,Bahia,62,4
+BRA,Brazil,BRA.6_1,Ceará,63,4
+BRA,Brazil,BRA.7_1,Distrito Federal,64,4
+BRA,Brazil,BRA.8_1,Espírito Santo,65,4
+BRA,Brazil,BRA.9_1,Goiás,66,4
+CHL,Chile,CHL.10_1,Los Ríos,67,5
+CHL,Chile,CHL.11_1,Magallanes y Antártica Chilena,68,5
+CHL,Chile,CHL.12_1,Maule,69,5
+CHL,Chile,CHL.13_1,Ñuble,70,5
+CHL,Chile,CHL.14_1,Santiago Metropolitan,71,5
+CHL,Chile,CHL.15_1,Tarapacá,72,5
+CHL,Chile,CHL.16_1,Valparaíso,73,5
+CHL,Chile,CHL.1_1,Aysén del General Ibañez del Cam,74,5
+CHL,Chile,CHL.2_1,Antofagasta,75,5
+CHL,Chile,CHL.3_1,Araucanía,76,5
+CHL,Chile,CHL.4_1,Arica y Parinacota,77,5
+CHL,Chile,CHL.5_1,Atacama,78,5
+CHL,Chile,CHL.6_1,Bío-Bío,79,5
+CHL,Chile,CHL.7_1,Coquimbo,80,5
+CHL,Chile,CHL.8_1,Libertador General Bernardo O'Hi,81,5
+CHL,Chile,CHL.9_1,Los Lagos,82,5
+COL,Colombia,COL.10_2,Casanare,83,6
+COL,Colombia,COL.11_2,Cauca,84,6
+COL,Colombia,COL.12_2,Cesar,85,6
+COL,Colombia,COL.13_2,Chocó,86,6
+COL,Colombia,COL.14_2,Córdoba,87,6
+COL,Colombia,COL.15_2,Cundinamarca,88,6
+COL,Colombia,COL.16_2,Guainía,89,6
+COL,Colombia,COL.17_2,Guaviare,90,6
+COL,Colombia,COL.18_2,Huila,91,6
+COL,Colombia,COL.19_2,La Guajira,92,6
+COL,Colombia,COL.1_2,Amazonas,93,6
+COL,Colombia,COL.20_2,Magdalena,94,6
+COL,Colombia,COL.21_2,Meta,95,6
+COL,Colombia,COL.22_2,Nariño,96,6
+COL,Colombia,COL.23_2,Norte de Santander,97,6
+COL,Colombia,COL.24_2,Putumayo,98,6
+COL,Colombia,COL.25_2,Quindío,99,6
+COL,Colombia,COL.26_2,Risaralda,100,6
+COL,Colombia,COL.28_2,Santander,101,6
+COL,Colombia,COL.29_2,Sucre,102,6
+COL,Colombia,COL.2_2,Antioquia,103,6
+COL,Colombia,COL.30_2,Tolima,104,6
+COL,Colombia,COL.31_2,Valle del Cauca,105,6
+COL,Colombia,COL.32_2,Vaupés,106,6
+COL,Colombia,COL.33_2,Vichada,107,6
+COL,Colombia,COL.3_2,Arauca,108,6
+COL,Colombia,COL.4_2,Atlántico,109,6
+COL,Colombia,COL.5_2,Bogotá D.C.,110,6
+COL,Colombia,COL.6_2,Bolívar,111,6
+COL,Colombia,COL.7_2,Boyacá,112,6
+COL,Colombia,COL.8_2,Caldas,113,6
+COL,Colombia,COL.9_2,Caquetá,114,6
+CRI,Costa Rica,CRI.1_1,Alajuela,115,7
+CRI,Costa Rica,CRI.2_1,Cartago,116,7
+CRI,Costa Rica,CRI.3_1,Guanacaste,117,7
+CRI,Costa Rica,CRI.4_1,Heredia,118,7
+CRI,Costa Rica,CRI.5_1,Limón,119,7
+CRI,Costa Rica,CRI.6_1,Puntarenas,120,7
+CRI,Costa Rica,CRI.7_1,San José,121,7
+ECU,Ecuador,ECU.10_1,Guayas,122,8
+ECU,Ecuador,ECU.11_1,Imbabura,123,8
+ECU,Ecuador,ECU.12_1,Loja,124,8
+ECU,Ecuador,ECU.13_1,Los Rios,125,8
+ECU,Ecuador,ECU.14_1,Manabi,126,8
+ECU,Ecuador,ECU.15_1,Morona Santiago,127,8
+ECU,Ecuador,ECU.16_1,Napo,128,8
+ECU,Ecuador,ECU.17_1,Orellana,129,8
+ECU,Ecuador,ECU.18_1,Pastaza,130,8
+ECU,Ecuador,ECU.19_1,Pichincha,131,8
+ECU,Ecuador,ECU.1_1,Azuay,132,8
+ECU,Ecuador,ECU.20_1,Santa Elena,133,8
+ECU,Ecuador,ECU.21_1,Santo Domingo de los Tsachilas,134,8
+ECU,Ecuador,ECU.22_1,Sucumbios,135,8
+ECU,Ecuador,ECU.23_1,Tungurahua,136,8
+ECU,Ecuador,ECU.24_1,Zamora Chinchipe,137,8
+ECU,Ecuador,ECU.2_1,Bolivar,138,8
+ECU,Ecuador,ECU.3_1,Cañar,139,8
+ECU,Ecuador,ECU.4_1,Carchi,140,8
+ECU,Ecuador,ECU.5_1,Chimborazo,141,8
+ECU,Ecuador,ECU.6_1,Cotopaxi,142,8
+ECU,Ecuador,ECU.7_1,El Oro,143,8
+ECU,Ecuador,ECU.8_1,Esmeraldas,144,8
+GTM,Guatemala,GTM.10_1,Jalapa,145,9
+GTM,Guatemala,GTM.11_1,Jutiapa,146,9
+GTM,Guatemala,GTM.12_1,Petén,147,9
+GTM,Guatemala,GTM.13_1,Quezaltenango,148,9
+GTM,Guatemala,GTM.14_1,Quiché,149,9
+GTM,Guatemala,GTM.15_1,Retalhuleu,150,9
+GTM,Guatemala,GTM.16_1,Sacatepéquez,151,9
+GTM,Guatemala,GTM.17_1,San Marcos,152,9
+GTM,Guatemala,GTM.18_1,Santa Rosa,153,9
+GTM,Guatemala,GTM.19_1,Sololá,154,9
+GTM,Guatemala,GTM.1_1,Alta Verapaz,155,9
+GTM,Guatemala,GTM.20_1,Suchitepéquez,156,9
+GTM,Guatemala,GTM.21_1,Totonicapán,157,9
+GTM,Guatemala,GTM.22_1,Zacapa,158,9
+GTM,Guatemala,GTM.2_1,Baja Verapaz,159,9
+GTM,Guatemala,GTM.3_1,Chimaltenango,160,9
+GTM,Guatemala,GTM.4_1,Chiquimula,161,9
+GTM,Guatemala,GTM.5_1,El Progreso,162,9
+GTM,Guatemala,GTM.6_1,Escuintla,163,9
+GTM,Guatemala,GTM.7_1,Guatemala,164,9
+GTM,Guatemala,GTM.8_1,Huehuetenango,165,9
+GTM,Guatemala,GTM.9_1,Izabal,166,9
+GUF,French Guiana,GUF.1_1,Cayenne,167,10
+GUF,French Guiana,GUF.2_1,Saint-Laurent-du-Maroni,168,10
+GUY,Guyana,GUY.10_1,Upper Takutu-Upper Essequibo,169,11
+GUY,Guyana,GUY.1_1,Barima-Waini,170,11
+GUY,Guyana,GUY.2_1,Cuyuni-Mazaruni,171,11
+GUY,Guyana,GUY.3_1,Demerara-Mahaica,172,11
+GUY,Guyana,GUY.4_1,East Berbice-Corentyne,173,11
+GUY,Guyana,GUY.5_1,Essequibo Islands-West Demerara,174,11
+GUY,Guyana,GUY.6_1,Mahaica-Berbice,175,11
+GUY,Guyana,GUY.7_1,Pomeroon-Supenaam,176,11
+GUY,Guyana,GUY.8_1,Potaro-Siparuni,177,11
+GUY,Guyana,GUY.9_1,Upper Demerara-Berbice,178,11
+HND,Honduras,HND.10_1,Intibucá,179,12
+HND,Honduras,HND.11_1,Islas de la Bahía,180,12
+HND,Honduras,HND.12_1,La Paz,181,12
+HND,Honduras,HND.13_1,Lempira,182,12
+HND,Honduras,HND.14_1,Ocotepeque,183,12
+HND,Honduras,HND.15_1,Olancho,184,12
+HND,Honduras,HND.16_1,Santa Bárbara,185,12
+HND,Honduras,HND.17_1,Valle,186,12
+HND,Honduras,HND.18_1,Yoro,187,12
+HND,Honduras,HND.1_1,Atlántida,188,12
+HND,Honduras,HND.2_1,Choluteca,189,12
+HND,Honduras,HND.3_1,Colón,190,12
+HND,Honduras,HND.4_1,Comayagua,191,12
+HND,Honduras,HND.5_1,Copán,192,12
+HND,Honduras,HND.6_1,Cortés,193,12
+HND,Honduras,HND.7_1,El Paraíso,194,12
+HND,Honduras,HND.8_1,Francisco Morazán,195,12
+HND,Honduras,HND.9_1,Gracias a Dios,196,12
+MEX,México,MEX.10_1,Durango,197,13
+MEX,México,MEX.11_1,Guanajuato,198,13
+MEX,México,MEX.12_1,Guerrero,199,13
+MEX,México,MEX.13_1,Hidalgo,200,13
+MEX,México,MEX.14_1,Jalisco,201,13
+MEX,México,MEX.15_1,México,202,13
+MEX,México,MEX.16_1,Michoacán,203,13
+MEX,México,MEX.17_1,Morelos,204,13
+MEX,México,MEX.18_1,Nayarit,205,13
+MEX,México,MEX.19_1,Nuevo León,206,13
+MEX,México,MEX.1_1,Aguascalientes,207,13
+MEX,México,MEX.20_1,Oaxaca,208,13
+MEX,México,MEX.21_1,Puebla,209,13
+MEX,México,MEX.22_1,Querétaro,210,13
+MEX,México,MEX.23_1,Quintana Roo,211,13
+MEX,México,MEX.24_1,San Luis Potosí,212,13
+MEX,México,MEX.25_1,Sinaloa,213,13
+MEX,México,MEX.26_1,Sonora,214,13
+MEX,México,MEX.27_1,Tabasco,215,13
+MEX,México,MEX.28_1,Tamaulipas,216,13
+MEX,México,MEX.29_1,Tlaxcala,217,13
+MEX,México,MEX.2_1,Baja California Sur,218,13
+MEX,México,MEX.30_1,Veracruz,219,13
+MEX,México,MEX.31_1,Yucatán,220,13
+MEX,México,MEX.32_1,Zacatecas,221,13
+MEX,México,MEX.3_1,Baja California,222,13
+MEX,México,MEX.4_1,Campeche,223,13
+MEX,México,MEX.5_1,Chiapas,224,13
+MEX,México,MEX.6_1,Chihuahua,225,13
+MEX,México,MEX.7_1,Coahuila,226,13
+MEX,México,MEX.8_1,Colima,227,13
+MEX,México,MEX.9_1,Distrito Federal,228,13
+NIC,Nicaragua,NIC.10_1,Lago Nicaragua,229,14
+NIC,Nicaragua,NIC.11_1,León,230,14
+NIC,Nicaragua,NIC.12_1,Madriz,231,14
+NIC,Nicaragua,NIC.13_1,Managua,232,14
+NIC,Nicaragua,NIC.14_1,Masaya,233,14
+NIC,Nicaragua,NIC.15_1,Matagalpa,234,14
+NIC,Nicaragua,NIC.16_1,Nueva Segovia,235,14
+NIC,Nicaragua,NIC.17_1,Río San Juan,236,14
+NIC,Nicaragua,NIC.18_1,Rivas,237,14
+NIC,Nicaragua,NIC.1_1,Atlántico Norte,238,14
+NIC,Nicaragua,NIC.2_1,Atlántico Sur,239,14
+NIC,Nicaragua,NIC.3_1,Boaco,240,14
+NIC,Nicaragua,NIC.4_1,Carazo,241,14
+NIC,Nicaragua,NIC.5_1,Chinandega,242,14
+NIC,Nicaragua,NIC.6_1,Chontales,243,14
+NIC,Nicaragua,NIC.7_1,Estelí,244,14
+NIC,Nicaragua,NIC.8_1,Granada,245,14
+NIC,Nicaragua,NIC.9_1,Jinotega,246,14
+PAN,Panama,PAN.10_1,Ngöbe Buglé,247,15
+PAN,Panama,PAN.11_1,Panamá Oeste,248,15
+PAN,Panama,PAN.12_1,Panamá,249,15
+PAN,Panama,PAN.13_1,Veraguas,250,15
+PAN,Panama,PAN.1_1,Bocas del Toro,251,15
+PAN,Panama,PAN.2_1,Chiriquí,252,15
+PAN,Panama,PAN.3_1,Coclé,253,15
+PAN,Panama,PAN.4_1,Colón,254,15
+PAN,Panama,PAN.5_1,Darién,255,15
+PAN,Panama,PAN.6_1,Emberá,256,15
+PAN,Panama,PAN.7_1,Herrera,257,15
+PAN,Panama,PAN.8_1,Kuna Yala,258,15
+PAN,Panama,PAN.9_1,Los Santos,259,15
+PER,Peru,PER.10_1,Huánuco,260,16
+PER,Peru,PER.11_1,Ica,261,16
+PER,Peru,PER.12_1,Junín,262,16
+PER,Peru,PER.13_1,La Libertad,263,16
+PER,Peru,PER.14_1,Lambayeque,264,16
+PER,Peru,PER.15_1,Lima Province,265,16
+PER,Peru,PER.16_1,Lima,266,16
+PER,Peru,PER.17_1,Loreto,267,16
+PER,Peru,PER.18_1,Madre de Dios,268,16
+PER,Peru,PER.19_1,Moquegua,269,16
+PER,Peru,PER.1_1,Amazonas,270,16
+PER,Peru,PER.20_1,Pasco,271,16
+PER,Peru,PER.21_1,Piura,272,16
+PER,Peru,PER.22_1,Puno,273,16
+PER,Peru,PER.23_1,San Martín,274,16
+PER,Peru,PER.24_1,Tacna,275,16
+PER,Peru,PER.25_1,Tumbes,276,16
+PER,Peru,PER.26_1,Ucayali,277,16
+PER,Peru,PER.2_1,Ancash,278,16
+PER,Peru,PER.3_1,Apurímac,279,16
+PER,Peru,PER.4_1,Arequipa,280,16
+PER,Peru,PER.5_1,Ayacucho,281,16
+PER,Peru,PER.6_1,Cajamarca,282,16
+PER,Peru,PER.7_1,Callao,283,16
+PER,Peru,PER.8_1,Cusco,284,16
+PER,Peru,PER.9_1,Huancavelica,285,16
+PRY,Paraguay,PRY.10_1,Concepción,286,17
+PRY,Paraguay,PRY.11_1,Cordillera,287,17
+PRY,Paraguay,PRY.12_1,Guairá,288,17
+PRY,Paraguay,PRY.13_1,Itapúa,289,17
+PRY,Paraguay,PRY.14_1,Misiones,290,17
+PRY,Paraguay,PRY.15_1,Ñeembucú,291,17
+PRY,Paraguay,PRY.16_1,Paraguarí,292,17
+PRY,Paraguay,PRY.17_1,Presidente Hayes,293,17
+PRY,Paraguay,PRY.18_1,San Pedro,294,17
+PRY,Paraguay,PRY.1_1,Alto Paraguay,295,17
+PRY,Paraguay,PRY.2_1,Alto Paraná,296,17
+PRY,Paraguay,PRY.3_1,Amambay,297,17
+PRY,Paraguay,PRY.4_1,Asunción,298,17
+PRY,Paraguay,PRY.5_1,Boquerón,299,17
+PRY,Paraguay,PRY.6_1,Caaguazú,300,17
+PRY,Paraguay,PRY.7_1,Caazapá,301,17
+PRY,Paraguay,PRY.8_1,Canindeyú,302,17
+PRY,Paraguay,PRY.9_1,Central,303,17
+SLV,El Salvador,SLV.10_1,San Salvador,304,18
+SLV,El Salvador,SLV.11_1,San Vicente,305,18
+SLV,El Salvador,SLV.12_1,Santa Ana,306,18
+SLV,El Salvador,SLV.13_1,Sonsonate,307,18
+SLV,El Salvador,SLV.14_1,Usulután,308,18
+SLV,El Salvador,SLV.1_1,Ahuachapán,309,18
+SLV,El Salvador,SLV.2_1,Cabañas,310,18
+SLV,El Salvador,SLV.3_1,Chalatenango,311,18
+SLV,El Salvador,SLV.4_1,Cuscatlán,312,18
+SLV,El Salvador,SLV.5_1,La Libertad,313,18
+SLV,El Salvador,SLV.6_1,La Paz,314,18
+SLV,El Salvador,SLV.7_1,La Unión,315,18
+SLV,El Salvador,SLV.8_1,Morazán,316,18
+SLV,El Salvador,SLV.9_1,San Miguel,317,18
+SUR,Suriname,SUR.10_1,Wanica,318,19
+SUR,Suriname,SUR.1_1,Brokopondo,319,19
+SUR,Suriname,SUR.2_1,Commewijne,320,19
+SUR,Suriname,SUR.3_1,Coronie,321,19
+SUR,Suriname,SUR.4_1,Marowijne,322,19
+SUR,Suriname,SUR.5_1,Nickerie,323,19
+SUR,Suriname,SUR.6_1,Para,324,19
+SUR,Suriname,SUR.7_1,Paramaribo,325,19
+SUR,Suriname,SUR.8_1,Saramacca,326,19
+SUR,Suriname,SUR.9_1,Sipaliwini,327,19
+URY,Uruguay,URY.10_2,Montevideo,328,20
+URY,Uruguay,URY.11_2,Paysandú,329,20
+URY,Uruguay,URY.12_2,Río Negro,330,20
+URY,Uruguay,URY.13_2,Rivera,331,20
+URY,Uruguay,URY.14_2,Rocha,332,20
+URY,Uruguay,URY.15_2,Salto,333,20
+URY,Uruguay,URY.16_2,San José,334,20
+URY,Uruguay,URY.17_2,Soriano,335,20
+URY,Uruguay,URY.18_2,Tacuarembó,336,20
+URY,Uruguay,URY.19_2,Treinta y Tres,337,20
+URY,Uruguay,URY.1_2,Artigas,338,20
+URY,Uruguay,URY.2_2,Canelones,339,20
+URY,Uruguay,URY.3_2,Cerro Largo,340,20
+URY,Uruguay,URY.4_2,Colonia,341,20
+URY,Uruguay,URY.5_2,Durazno,342,20
+URY,Uruguay,URY.6_2,Flores,343,20
+URY,Uruguay,URY.7_2,Florida,344,20
+URY,Uruguay,URY.8_2,Lavalleja,345,20
+URY,Uruguay,URY.9_2,Maldonado,346,20
+VEN,Venezuela,VEN.11_1,Distrito Capital,347,21
+VEN,Venezuela,VEN.12_1,Falcón,348,21
+VEN,Venezuela,VEN.13_1,Guárico,349,21
+VEN,Venezuela,VEN.14_1,Lara,350,21
+VEN,Venezuela,VEN.15_1,Mérida,351,21
+VEN,Venezuela,VEN.16_1,Miranda,352,21
+VEN,Venezuela,VEN.17_1,Monagas,353,21
+VEN,Venezuela,VEN.18_1,Nueva Esparta,354,21
+VEN,Venezuela,VEN.19_1,Portuguesa,355,21
+VEN,Venezuela,VEN.1_1,Amazonas,356,21
+VEN,Venezuela,VEN.20_1,Sucre,357,21
+VEN,Venezuela,VEN.21_1,Táchira,358,21
+VEN,Venezuela,VEN.22_1,Trujillo,359,21
+VEN,Venezuela,VEN.23_1,Vargas,360,21
+VEN,Venezuela,VEN.24_1,Yaracuy,361,21
+VEN,Venezuela,VEN.25_1,Zulia,362,21
+VEN,Venezuela,VEN.2_1,Anzoátegui,363,21
+VEN,Venezuela,VEN.3_1,Apure,364,21
+VEN,Venezuela,VEN.4_1,Aragua,365,21
+VEN,Venezuela,VEN.5_1,Barinas,366,21
+VEN,Venezuela,VEN.6_1,Bolívar,367,21
+VEN,Venezuela,VEN.7_1,Carabobo,368,21
+VEN,Venezuela,VEN.8_1,Cojedes,369,21
+VEN,Venezuela,VEN.9_1,Delta Amacuro,370,21

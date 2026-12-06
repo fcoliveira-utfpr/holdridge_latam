@@ -30,8 +30,11 @@ GDAL_ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_
                 GDAL_HTTP_MULTIRANGE="YES", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
                 VSI_CACHE="TRUE", GDAL_CACHEMAX=256, GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
 
-# perfil COG para as saídas (leitura parcial por /vsicurl/)
-PERFIL_COG = dict(driver="COG", compress="DEFLATE", predictor=2, blocksize=512, overviews="AUTO", BIGTIFF="IF_SAFER")
+# perfil COG para as saídas (leitura parcial por /vsicurl/). Overviews: média para variáveis contínuas;
+# para mapas de categorias (limites, zonas) use PERFIL_COG_CAT (moda): interpolar inventa códigos.
+PERFIL_COG = dict(driver="COG", compress="DEFLATE", predictor=2, blocksize=512, overviews="AUTO",
+                  resampling="AVERAGE", BIGTIFF="IF_SAFER")
+PERFIL_COG_CAT = {**PERFIL_COG, "resampling": "MODE"}
 
 
 def url(nome, tag=TAG):
@@ -76,15 +79,45 @@ def existe(nome, tag=TAG):
     return nome in ativos(tag)
 
 
+def _md5(caminho):
+    import hashlib
+    h = hashlib.md5()
+    with open(caminho, "rb") as f:
+        for parte in iter(lambda: f.read(1 << 22), b""):
+            h.update(parte)
+    return h.hexdigest()
+
+
+def _esperar_cdn(nome, md5_local, tag=TAG, max_min=20):
+    """Depois de substituir um asset de mesmo nome, o link público (CDN) pode servir a versão antiga por
+    alguns minutos. Espera até o download bater com o arquivo local."""
+    import hashlib
+    import time
+    import requests
+    for t in range(max_min * 2):
+        h = hashlib.md5()
+        with requests.get(url(nome, tag), stream=True, timeout=120) as r:
+            for parte in r.iter_content(1 << 22):
+                h.update(parte)
+        if h.hexdigest() == md5_local:
+            return
+        time.sleep(30)
+    raise RuntimeError(f"CDN ainda serve versão antiga de {nome} após {max_min} min")
+
+
 def publicar(caminho, tag=TAG, apagar=True):
-    """Sobe o arquivo ao Release (substitui se já existir) e apaga a cópia local."""
+    """Sobe o arquivo ao Release (substitui se já existir) e apaga a cópia local. Na substituição, espera o
+    link público servir a versão nova antes de apagar (evita ler a versão antiga logo depois)."""
     caminho = Path(caminho)
     garantir_release(tag)
+    substitui = existe(caminho.name, tag)
     _gh("release", "upload", tag, str(caminho), "--clobber")
     ativos.cache_clear()
+    if substitui:
+        _esperar_cdn(caminho.name, _md5(caminho), tag)
     if apagar:
         caminho.unlink()
-    print(f"  ↑ release {tag}: {caminho.name}", flush=True)
+    print(f"  ↑ release {tag}: {caminho.name}" + (" (substituído; CDN conferida)" if substitui else ""), flush=True)
 
 
 def limpar_tmp():
