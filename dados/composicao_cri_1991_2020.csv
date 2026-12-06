@@ -1,0 +1,74 @@
+id_adm1,codigo,area_km2,pct,GID_0,GID_1,NAME_1,classe_pt,classe_en
+1,1664,17.747,0.184,CRI,CRI.1_1,Alajuela,Floresta pluvial montana subtropical,Subtropical montane rain forest
+1,1665,8.451,0.087,CRI,CRI.1_1,Alajuela,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+1,2265,320.265,3.314,CRI,CRI.1_1,Alajuela,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+1,2960,3338.564,34.542,CRI,CRI.1_1,Alajuela,Floresta muito úmida subtropical,Subtropical wet forest
+1,2970,2038.736,21.094,CRI,CRI.1_1,Alajuela,Floresta muito úmida subtropical,Subtropical wet forest
+1,3660,160.664,1.662,CRI,CRI.1_1,Alajuela,Floresta úmida tropical,Tropical moist forest
+1,3670,3780.689,39.117,CRI,CRI.1_1,Alajuela,Floresta úmida tropical,Tropical moist forest
+2,1663,3.386,0.116,CRI,CRI.2_1,Cartago,Floresta pluvial subalpina subtropical,Subtropical subalpine rain forest
+2,1664,363.901,12.453,CRI,CRI.2_1,Cartago,Floresta pluvial montana subtropical,Subtropical montane rain forest
+2,1665,64.312,2.201,CRI,CRI.2_1,Cartago,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+2,2265,334.207,11.436,CRI,CRI.2_1,Cartago,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+2,2364,11.004,0.377,CRI,CRI.2_1,Cartago,Floresta pluvial montana subtropical,Subtropical montane rain forest
+2,2365,320.707,10.974,CRI,CRI.2_1,Cartago,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+2,2960,1578.645,54.021,CRI,CRI.2_1,Cartago,Floresta muito úmida subtropical,Subtropical wet forest
+2,3060,216.543,7.410,CRI,CRI.2_1,Cartago,Floresta pluvial subtropical,Subtropical rain forest
+2,3760,27.063,0.926,CRI,CRI.2_1,Cartago,Floresta muito úmida tropical,Tropical wet forest
+2,3770,2.537,0.087,CRI,CRI.2_1,Cartago,Floresta muito úmida tropical,Tropical wet forest
+3,2265,3.376,0.032,CRI,CRI.3_1,Guanacaste,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+3,2860,1902.974,17.977,CRI,CRI.3_1,Guanacaste,Floresta úmida subtropical,Subtropical moist forest
+3,2870,1786.525,16.877,CRI,CRI.3_1,Guanacaste,Floresta úmida subtropical,Subtropical moist forest
+3,2960,1331.940,12.582,CRI,CRI.3_1,Guanacaste,Floresta muito úmida subtropical,Subtropical wet forest
+3,2970,167.766,1.585,CRI,CRI.3_1,Guanacaste,Floresta muito úmida subtropical,Subtropical wet forest
+3,3570,3.371,0.032,CRI,CRI.3_1,Guanacaste,Floresta seca tropical,Tropical dry forest
+3,3660,660.478,6.239,CRI,CRI.3_1,Guanacaste,Floresta úmida tropical,Tropical moist forest
+3,3670,4729.374,44.677,CRI,CRI.3_1,Guanacaste,Floresta úmida tropical,Tropical moist forest
+4,1664,30.429,1.135,CRI,CRI.4_1,Heredia,Floresta pluvial montana subtropical,Subtropical montane rain forest
+4,1665,11.833,0.441,CRI,CRI.4_1,Heredia,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+4,2265,204.543,7.627,CRI,CRI.4_1,Heredia,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+4,2960,702.206,26.182,CRI,CRI.4_1,Heredia,Floresta muito úmida subtropical,Subtropical wet forest
+4,2970,1578.449,58.854,CRI,CRI.4_1,Heredia,Floresta muito úmida subtropical,Subtropical wet forest
+4,3660,7.611,0.284,CRI,CRI.4_1,Heredia,Floresta úmida tropical,Tropical moist forest
+4,3670,146.898,5.477,CRI,CRI.4_1,Heredia,Floresta úmida tropical,Tropical moist forest
+5,1663,25.408,0.267,CRI,CRI.5_1,Limón,Floresta pluvial subalpina subtropical,Subtropical subalpine rain forest
+5,1664,349.048,3.664,CRI,CRI.5_1,Limón,Floresta pluvial montana subtropical,Subtropical montane rain forest
+5,1665,40.665,0.427,CRI,CRI.5_1,Limón,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+5,2265,134.650,1.414,CRI,CRI.5_1,Limón,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+5,2364,66.090,0.694,CRI,CRI.5_1,Limón,Floresta pluvial montana subtropical,Subtropical montane rain forest
+5,2365,807.847,8.481,CRI,CRI.5_1,Limón,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+5,2960,2654.418,27.866,CRI,CRI.5_1,Limón,Floresta muito úmida subtropical,Subtropical wet forest
+5,2970,4652.564,48.842,CRI,CRI.5_1,Limón,Floresta muito úmida subtropical,Subtropical wet forest
+5,3060,161.586,1.696,CRI,CRI.5_1,Limón,Floresta pluvial subtropical,Subtropical rain forest
+5,3670,78.729,0.826,CRI,CRI.5_1,Limón,Floresta úmida tropical,Tropical moist forest
+5,3760,141.232,1.483,CRI,CRI.5_1,Limón,Floresta muito úmida tropical,Tropical wet forest
+5,3770,413.583,4.342,CRI,CRI.5_1,Limón,Floresta muito úmida tropical,Tropical wet forest
+6,1664,172.056,1.431,CRI,CRI.6_1,Puntarenas,Floresta pluvial montana subtropical,Subtropical montane rain forest
+6,1665,21.187,0.176,CRI,CRI.6_1,Puntarenas,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+6,2265,69.479,0.578,CRI,CRI.6_1,Puntarenas,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+6,2364,41.539,0.346,CRI,CRI.6_1,Puntarenas,Floresta pluvial montana subtropical,Subtropical montane rain forest
+6,2365,362.019,3.012,CRI,CRI.6_1,Puntarenas,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+6,2860,36.345,0.302,CRI,CRI.6_1,Puntarenas,Floresta úmida subtropical,Subtropical moist forest
+6,2870,55.792,0.464,CRI,CRI.6_1,Puntarenas,Floresta úmida subtropical,Subtropical moist forest
+6,2960,1444.368,12.016,CRI,CRI.6_1,Puntarenas,Floresta muito úmida subtropical,Subtropical wet forest
+6,2970,1347.717,11.212,CRI,CRI.6_1,Puntarenas,Floresta muito úmida subtropical,Subtropical wet forest
+6,3060,1290.926,10.739,CRI,CRI.6_1,Puntarenas,Floresta pluvial subtropical,Subtropical rain forest
+6,3070,334.729,2.785,CRI,CRI.6_1,Puntarenas,Floresta pluvial subtropical,Subtropical rain forest
+6,3660,12.679,0.105,CRI,CRI.6_1,Puntarenas,Floresta úmida tropical,Tropical moist forest
+6,3670,2194.036,18.253,CRI,CRI.6_1,Puntarenas,Floresta úmida tropical,Tropical moist forest
+6,3760,533.524,4.438,CRI,CRI.6_1,Puntarenas,Floresta muito úmida tropical,Tropical wet forest
+6,3770,4103.989,34.142,CRI,CRI.6_1,Puntarenas,Floresta muito úmida tropical,Tropical wet forest
+7,1663,30.489,0.573,CRI,CRI.7_1,San José,Floresta pluvial subalpina subtropical,Subtropical subalpine rain forest
+7,1664,270.936,5.088,CRI,CRI.7_1,San José,Floresta pluvial montana subtropical,Subtropical montane rain forest
+7,1665,27.074,0.508,CRI,CRI.7_1,San José,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+7,2265,206.403,3.876,CRI,CRI.7_1,San José,Floresta muito úmida montana baixa subtropical,Subtropical lower montane wet forest
+7,2364,65.204,1.224,CRI,CRI.7_1,San José,Floresta pluvial montana subtropical,Subtropical montane rain forest
+7,2365,569.840,10.701,CRI,CRI.7_1,San José,Floresta pluvial montana baixa subtropical,Subtropical lower montane rain forest
+7,2960,1284.148,24.115,CRI,CRI.7_1,San José,Floresta muito úmida subtropical,Subtropical wet forest
+7,2970,136.220,2.558,CRI,CRI.7_1,San José,Floresta muito úmida subtropical,Subtropical wet forest
+7,3060,1645.098,30.894,CRI,CRI.7_1,San José,Floresta pluvial subtropical,Subtropical rain forest
+7,3070,158.423,2.975,CRI,CRI.7_1,San José,Floresta pluvial subtropical,Subtropical rain forest
+7,3660,60.049,1.128,CRI,CRI.7_1,San José,Floresta úmida tropical,Tropical moist forest
+7,3670,85.431,1.604,CRI,CRI.7_1,San José,Floresta úmida tropical,Tropical moist forest
+7,3760,354.000,6.648,CRI,CRI.7_1,San José,Floresta muito úmida tropical,Tropical wet forest
+7,3770,431.710,8.107,CRI,CRI.7_1,San José,Floresta muito úmida tropical,Tropical wet forest

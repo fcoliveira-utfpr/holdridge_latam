@@ -4,17 +4,21 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 **Para retomar:** leia "Estado atual" e "Próxima ação"; depois rode `./retomar.sh` para ver logs e processos.
 
 ## Estado atual
-- **Fase:** semana 1 do cronograma: esqueleto do repositório criado.
-- **Feito:** estrutura de pastas, `processamento/config.py` (domínio LATAM + prova de conceito CRI),
-  `executar_tudo.py`, inventário inicial em `mapas_nacionais/inventario.csv`.
-- **Em andamento:** nada rodando.
-- **Pendências externas:** biblioteca Holdridge completa (3.0) em desenvolvimento em outro projeto
-  (`~/Python/agrobiblioteca`, hoje na 1.2.0, sem faixas altitudinais); `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
+- **Fase:** semana 1: prova de conceito na Costa Rica (CRI).
+- **Feito (tudo no Release `dados-v0.1`):** normais CHELSA 1991–2020 tas e pr (pet rodando/concluída: ver log);
+  `limites_cri.tif` (7 províncias, 62.353 px); `dem_cri.tif` (GLO-90, máx. 3.680 m; T × elev = −5,74 °C/km, r = −0,98);
+  `holdridge_cri_1991_2020.tif` + `holdridge_vars_cri_1991_2020.tif` (agrometeorologiapy 1.3.0). Tabelas em `dados/`.
+- **Bloqueio (biblioteca, decisão do usuário):** a classificação CRI expõe 2 problemas na 1.3.0:
+  (A) o hexágono sai do centroide mais próximo (3D), mas região/faixa saem dos limiares de BT → códigos diferentes
+      com o mesmo nome (2960/2970, 3660/3670); ex.: 2970 = terras baixas (49 m, BT 24–25) "muito úmida subtropical".
+  (B) com a correção de latitude nos meses > 24 °C, a BT0 na CR não passa de ~24,9 e a regra fuzzy exige 26,89 para
+      "tropical" → região tropical inalcançável pela BT0; **nenhum pixel na faixa premontana**; as encostas médias
+      (2960, ~850 m) saem "subtropical basal", e o mapa de Bolaños & Watson é dominado por zonas premontanas tropicais.
 
 ## Próxima ação
-1. Inventário dos mapas nacionais (plan.md §2.3): completar `mapas_nacionais/inventario.csv`, começando pela Costa Rica.
-2. Prova de conceito na Costa Rica: p01 (CHELSA 1991–2020, recorte CRI) → p02 (normal) → p03 (GADM CRI) →
-   classificação (provisória com a biblioteca 1.2.0 até a 3.0 chegar) → comparação com Bolaños & Watson (1993).
+1. Usuário decide/corrige (A) e (B) na biblioteca; depois: apagar `holdridge_*cri*` do Release e rodar `p04_classificar.py` de novo.
+2. Inventário dos mapas nacionais; obter Bolaños & Watson (1993) digital para comparar (V5).
+3. Linha de geada (p04b) e normal 1961–90 (método delta).
 
 ## Decisões
 | Item | Decisão |
@@ -22,6 +26,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | D1 Domínio | México + América Central + América do Sul continental; sem Antilhas/ilhas oceânicas |
 | D8 Nome | `holdridge_latam` |
 | Prova de conceito | Costa Rica (`HOLDRIDGE_DOMINIO=CRI`, padrão do `config.py`) |
+| Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
 | Grade | CHELSA V2.1 nativa (~1 km), sem reamostragem, como na série |
 | **Arquivos pesados** | **Nada pesado fica na máquina.** Entradas CHELSA lidas por `/vsicurl/` (só a janela), normais calculadas em memória; saídas gravadas como COG em `dados_brutos/_tmp/`, enviadas ao GitHub Release (`processamento/release.py`, tag `dados-v0.1`) e apagadas; leitura posterior pela URL do Release via `/vsicurl/`. Repositório precisa ser público. Limite de 2 GiB por asset (2026-12-06) |
 
@@ -38,3 +43,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
   `mapas_nacionais/inventario.csv`). `git init` feito, sem commit.
 - Usuário pediu: arquivos grandes só no Release, lidos por URL (raw/`/vsicurl/`), para não pesar a máquina → `processamento/release.py`.
 - Repositório público criado pelo usuário: https://github.com/fcoliveira-utfpr/holdridge_latam; primeiro commit com o esqueleto.
+- Criado `.venv` (Python 3.13). Teste do Release ok. Escrito `p02_normais.py` (normais direto do CHELSA remoto,
+  checkpoint por mês, publica no Release). Lançado para CRI. Usuário está corrigindo a biblioteca (3.0) em paralelo.
+- `p03_limites.py` (GADM remoto + DEM GLO-90 médio por pixel), `classif.py`, `p04_classificar.py` (código
+  id38*100+região*10+faixa; área exata na esfera). CRI classificada: 17 zonas completas, 9 id38. Encontrados os
+  problemas (A) e (B) da biblioteca (ver Estado atual). Usuário avisou que a biblioteca está pronta (1.3.0).

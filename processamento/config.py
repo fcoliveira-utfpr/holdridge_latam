@@ -11,12 +11,7 @@ import os
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-BRUTOS = RAIZ / "dados_brutos"                    # não versionado (.gitignore)
-MENSAL_DIR = BRUTOS / "chelsa_mensal"
-NORMAL_DIR = BRUTOS / "normais"
-CLASSES_DIR = BRUTOS / "classificacoes"
-GADM_DIR = BRUTOS / "gadm"
-EXTERNOS_DIR = BRUTOS / "externos"
+BRUTOS = RAIZ / "dados_brutos"                    # só trânsito (_tmp); dados pesados ficam no Release
 MAPAS_NAC_DIR = RAIZ / "mapas_nacionais"
 LOGS_DIR = RAIZ / "logs"
 
@@ -33,6 +28,20 @@ BBOX = {
 }
 DOMINIO = os.environ.get("HOLDRIDGE_DOMINIO", "CRI")   # "CRI" (prova de conceito) ou "LATAM"
 OESTE, SUL, LESTE, NORTE = BBOX[DOMINIO]
+
+# Ilhas oceânicas excluídas (D1): partes de polígono com centroide nestas caixas saem da máscara
+ILHAS_EXCLUIR = {
+    "Isla Guadalupe (MX)": (-118.5, 28.7, -118.0, 29.3),
+    "Revillagigedo (MX)": (-115.0, 18.0, -110.5, 19.6),
+    "Clipperton/Alijos (MX)": (-115.9, 24.8, -115.6, 25.1),
+    "Isla del Coco (CR)": (-87.2, 5.4, -86.9, 5.7),
+    "Malpelo (CO)": (-81.7, 3.9, -81.5, 4.1),
+    "San Andrés e Providencia (CO)": (-82.0, 12.3, -80.0, 16.5),
+    "Galápagos (EC)": (-92.5, -1.6, -89.0, 1.8),
+    "Juan Fernández (CL)": (-81.0, -34.0, -78.6, -33.4),
+    "Desventuradas (CL)": (-80.3, -26.5, -79.8, -26.2),
+    "Islas del Cisne (HN)": (-84.0, 17.3, -83.8, 17.5),
+}
 
 # --- clima ----------------------------------------------------------------------------------------
 VARIAVEIS = ["tas", "pr", "pet"]
@@ -55,10 +64,7 @@ IDIOMAS = ["es", "pt", "en"]
 BLOCO = 400_000
 
 
-def caminho_mensal(var, ano, mes):
-    return MENSAL_DIR / DOMINIO.lower() / var / str(ano) / f"CHELSA_{var}_{mes:02d}_{ano}_{DOMINIO.lower()}.tif"
-
-
-def caminho_normal(var, periodo="atual"):
+def nome_normal(var, periodo="atual"):
+    """Nome do asset no Release (ler com release.vsi(nome))."""
     a, b = PERIODOS[periodo]
-    return NORMAL_DIR / DOMINIO.lower() / f"chelsa_{DOMINIO.lower()}_{var}_normal_{a}_{b}.tif"
+    return f"chelsa_{DOMINIO.lower()}_{var}_normal_{a}_{b}.tif"

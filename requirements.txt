@@ -1,0 +1,12 @@
+rasterio==1.4.3  # versões novas sem wheel para Mac Intel
+numpy
+scipy
+pandas
+requests
+tqdm
+matplotlib
+geopandas
+earthengine-api
+ipykernel
+# agrometeorologiapy (Holdridge completo = 3.0, em outro projeto). Versão local:
+#   pip install -e ~/Python/agrobiblioteca
