@@ -16,8 +16,10 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 1. **Rodando:** `p02_normais.py` LATAM (log `logs/p02_normais_latam_*.log`; ~1080 leituras de 208 MiB). Se cair, relançar:
    `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p02_normais.py > ../logs/p02_normais_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
    (pula os meses já no Release).
-2. `p03_limites.py` e `p04_classificar.py` adaptados para LATAM (faixas de linhas; DEM por tile) → rodar p03 já; p04 após o p02.
-3. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
+2. **Rodando:** `p03_limites.py` LATAM (log `logs/p03_limites_latam_*.log`): GADM dos 21 países + DEM GLO-90 por tile.
+   Se cair: `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p03_limites.py > ../logs/p03_limites_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
+3. Depois de p02 e p03: `HOLDRIDGE_DOMINIO=LATAM ... p04_classificar.py` (em faixas de 1.200 linhas; testado na CRI: idêntico).
+4. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
 
 ## Decisões
 | Item | Decisão |
@@ -57,3 +59,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Biblioteca 1.4.0 (correções A, B e Adendo 1) conferida com os casos da especificação; CRI reclassificada (resultado acima).
 - Busca dos mapas nacionais digitais: CR e ARG sem download direto (ver inventário). Aguardando decisão do usuário.
 - Usuário sem acesso aos mapas nacionais → D12 (literatura na discussão; validação por pontos). Lançada a normal LATAM (D13).
+- p03 (DEM por tile, lista oficial GLO-90) e p04 (faixas de linhas, moda com sobreposição) reescritos para LATAM e conferidos na CRI (idênticos). p03 LATAM lançado.
