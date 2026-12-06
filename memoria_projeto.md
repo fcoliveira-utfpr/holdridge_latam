@@ -13,8 +13,10 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-1. Obter o mapa oficial de zonas de vida da CR (Bolaños & Watson 1993 / Atlas Digital CR / SNIT) em formato digital,
-   harmonizar a legenda com os códigos (id38, região, faixa) e comparar (V5: concordância por eixo, Pontius, Mapcurves).
+1. **Mapa oficial da CR (bloqueio, depende do usuário):** não há download direto. Atlas Digital de Costa Rica 2014
+   (ITCR; shape CRTM05; DVD/pedido), SNIT (inacessível daqui), SIREFOR WFS (sem a camada). Pedir ao TEC/SINAC/IMN ou
+   georreferenciar uma imagem do mapa. Depois: harmonizar a legenda e comparar (V5).
+   Argentina (Derguy et al. 2019): só PDF; pedir o raster aos autores.
 2. Inventário dos mapas nacionais (`mapas_nacionais/inventario.csv`).
 3. Linha de geada (p04b) e normal 1961–90 (método delta).
 
@@ -52,3 +54,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Usuário concordou com as correções A e B → `espec_biblioteca_holdridge.md` (para o projeto da biblioteca); decisões D9 e D10.
 - A sessão da biblioteca apontou 2 efeitos da correção B (premontana ao nível do mar; BT0 = 0 com T₀ > 30) → decisão D11, Adendo 1 em `espec_biblioteca_holdridge.md`.
 - Biblioteca 1.4.0 (correções A, B e Adendo 1) conferida com os casos da especificação; CRI reclassificada (resultado acima).
+- Busca dos mapas nacionais digitais: CR e ARG sem download direto (ver inventário). Aguardando decisão do usuário.
