@@ -52,3 +52,27 @@ Faixas com a proposta: basal 46%, premontana 29%, montana baixa 6,5%, montana 2,
 - Com `metodo_hexagono="faixas"`, para qualquer entrada: a fileira do hexágono = a fileira da BT real.
 - Unicidade: o mapeamento (id38, região, faixa) → nome é injetivo.
 - `id38` da 1.2.0 preservado só com `metodo_hexagono="centroide"` (compatibilidade CL/AR/PY/BR).
+
+## Adendo 1 (2026-12-06): uma só biotemperatura térmica
+A sessão da biblioteca apontou dois efeitos da correção B: (1) faixa premontana ao nível do mar em baixadas quentes
+fora do equador (a BT real corrigida fica < 24 e a BT0 sem correção ≥ 24; ex.: lat 20°, T 26 °C, 0 m); (2) BT0 = 0
+quando T₀ > 30 °C em todos os meses (ex.: 26 °C a 1.000 m). A causa comum é usar biotemperaturas diferentes
+para a região e para a faixa.
+
+**Regra (substitui o item B.1):**
+- **BT térmica** (`BTt`) = média dos 12 meses de T limitada a [0, 30] °C (abaixo de 0 vale 0; **acima de 30 vale 30**),
+  **sem** correção de latitude. **BT0t** = a mesma fórmula com T + 6 °C/km × altitude.
+- No modo `"faixas"`, `BTt` e `BT0t` decidem tudo o que é térmico:
+  - região = fileira de `BT0t` (fuzzy só nas fileiras frias; tropical se `BT0t` ≥ 24; geada/linha crítica em 12–24);
+  - faixa = fileira de `BTt` comparada com a região;
+  - fileira do hexágono = fileira de `BTt`.
+- A BT de Holdridge com correção de latitude (a da 1.3.0) continua sendo a saída `biotemperatura` e entra em
+  ETP = 58,93 × BT e na razão ETP/P, ou seja, só na escolha do hexágono **dentro** da fileira (umidade).
+- Modo `"centroide"`: tudo igual à 1.3.0 (paridade com CL/AR/PY/BR).
+- Nova saída: `biotemperatura_termica` (`BTt`); `biotemperatura_nivel_mar` passa a ser `BT0t`.
+
+**Testes a acrescentar:**
+- Altitude 0 → faixa basal, para qualquer T e latitude (ex.: lat 20°, T 26 °C; lat 10°, T 28 °C; lat 30°, verão de 32 °C).
+- Monotonicidade: para o mesmo clima ao nível do mar, subir a altitude nunca leva a uma faixa mais quente.
+- 26 °C a 1.000 m: `BT0t` = 30 (não 0) → região tropical; `BTt` = 26 → faixa basal.
+- Yucatán típico (lat 20°, T 24–29 °C, 0 m, P 1.100 mm) → região tropical, faixa basal, hexágono da fileira tropical.
