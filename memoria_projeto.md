@@ -27,6 +27,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | D8 Nome | `holdridge_latam` |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
 | D10 Região | BT0 sem a correção de latitude dos meses quentes; tropical se BT0 ≥ 24 °C; fuzzy de Lugo só nas fileiras frias (2026-12-06) |
+| D11 BT térmica | Uma só biotemperatura térmica (sem correção de latitude, meses limitados a [0, 30], >30 vale 30) para região, faixa e fileira do hexágono; a BT corrigida de Holdridge só na ETP e na razão ETP (umidade). Ver Adendo 1 da especificação (2026-12-06) |
 | Prova de conceito | Costa Rica (`HOLDRIDGE_DOMINIO=CRI`, padrão do `config.py`) |
 | Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
 | Grade | CHELSA V2.1 nativa (~1 km), sem reamostragem, como na série |
@@ -51,3 +52,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
   id38*100+região*10+faixa; área exata na esfera). CRI classificada: 17 zonas completas, 9 id38. Encontrados os
   problemas (A) e (B) da biblioteca (ver Estado atual). Usuário avisou que a biblioteca está pronta (1.3.0).
 - Usuário concordou com as correções A e B → `espec_biblioteca_holdridge.md` (para o projeto da biblioteca); decisões D9 e D10.
+- A sessão da biblioteca apontou 2 efeitos da correção B (premontana ao nível do mar; BT0 = 0 com T₀ > 30) → decisão D11, Adendo 1 em `espec_biblioteca_holdridge.md`.
