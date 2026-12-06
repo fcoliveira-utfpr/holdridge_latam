@@ -28,7 +28,7 @@ TMP_DIR = C.RAIZ / "dados_brutos" / "_tmp"   # só trânsito; esvaziado após ca
 # opções GDAL para leitura remota eficiente
 GDAL_ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
                 GDAL_HTTP_MULTIRANGE="YES", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
-                VSI_CACHE="TRUE", GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
+                VSI_CACHE="TRUE", GDAL_CACHEMAX=256, GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
 
 # perfil COG para as saídas (leitura parcial por /vsicurl/)
 PERFIL_COG = dict(driver="COG", compress="DEFLATE", predictor=2, blocksize=512, overviews="AUTO", BIGTIFF="IF_SAFER")

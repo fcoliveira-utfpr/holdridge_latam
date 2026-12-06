@@ -13,12 +13,11 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-1. **Mapa oficial da CR (bloqueio, depende do usuário):** não há download direto. Atlas Digital de Costa Rica 2014
-   (ITCR; shape CRTM05; DVD/pedido), SNIT (inacessível daqui), SIREFOR WFS (sem a camada). Pedir ao TEC/SINAC/IMN ou
-   georreferenciar uma imagem do mapa. Depois: harmonizar a legenda e comparar (V5).
-   Argentina (Derguy et al. 2019): só PDF; pedir o raster aos autores.
-2. Inventário dos mapas nacionais (`mapas_nacionais/inventario.csv`).
-3. Linha de geada (p04b) e normal 1961–90 (método delta).
+1. **Rodando:** `p02_normais.py` LATAM (log `logs/p02_normais_latam_*.log`; ~1080 leituras de 208 MiB). Se cair, relançar:
+   `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p02_normais.py > ../logs/p02_normais_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
+   (pula os meses já no Release).
+2. `p03_limites.py` e `p04_classificar.py` adaptados para LATAM (faixas de linhas; DEM por tile) → rodar p03 já; p04 após o p02.
+3. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
 
 ## Decisões
 | Item | Decisão |
@@ -27,6 +26,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | D8 Nome | `holdridge_latam` |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
 | D10 Região | BT0 sem a correção de latitude dos meses quentes; tropical se BT0 ≥ 24 °C; fuzzy de Lugo só nas fileiras frias (2026-12-06) |
+| D12 Validação V5 | Sem acesso aos mapas nacionais digitais (CR, ARG etc.): a comparação com eles vai para a **discussão, com dados da literatura** (áreas/percentuais publicados por zona); a validação quantitativa usa os pontos (estações V1/V2, funcional V6, ecorregiões V7). Mapas digitais entram se aparecerem (2026-12-06) |
+| D13 Normais LATAM | Um COG por variável e mês no Release, inteiro escalado (tas int16 ×0,01; pr/pet uint16 ×0,1); máquina com 8 GiB de RAM e ~10 GB livres: leitura acumulada, no máx. 3 recortes em memória (2026-12-06) |
 | D11 BT térmica | Uma só biotemperatura térmica (sem correção de latitude, meses limitados a [0, 30], >30 vale 30) para região, faixa e fileira do hexágono; a BT corrigida de Holdridge só na ETP e na razão ETP (umidade). Ver Adendo 1 da especificação (2026-12-06) |
 | Prova de conceito | Costa Rica (`HOLDRIDGE_DOMINIO=CRI`, padrão do `config.py`) |
 | Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
@@ -55,3 +56,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - A sessão da biblioteca apontou 2 efeitos da correção B (premontana ao nível do mar; BT0 = 0 com T₀ > 30) → decisão D11, Adendo 1 em `espec_biblioteca_holdridge.md`.
 - Biblioteca 1.4.0 (correções A, B e Adendo 1) conferida com os casos da especificação; CRI reclassificada (resultado acima).
 - Busca dos mapas nacionais digitais: CR e ARG sem download direto (ver inventário). Aguardando decisão do usuário.
+- Usuário sem acesso aos mapas nacionais → D12 (literatura na discussão; validação por pontos). Lançada a normal LATAM (D13).

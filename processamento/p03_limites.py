@@ -9,7 +9,6 @@ Tudo lido remotamente (/vsicurl/); nada pesado fica na máquina:
 Ilhas oceânicas ficam fora (D1): partes de polígono com centroide em config.ILHAS_EXCLUIR são removidas.
 Rasterização com all_touched=True (padrão da série).
 """
-import math
 from concurrent.futures import ThreadPoolExecutor
 
 import geopandas as gpd
@@ -86,41 +85,78 @@ def limites(perfil):
     print(f"  {len(paises)} países, {len(adm1)} unidades de 1º nível, {n_pix:,} pixels de terra", flush=True)
 
 
+TILE_LIST = "https://copernicus-dem-90m.s3.amazonaws.com/tileList.txt"
+
+
+def _tiles_existentes():
+    """Tiles 1°×1° do GLO-90 que existem e caem no domínio (lat, lon do canto SW)."""
+    import requests
+    out = []
+    for nome in requests.get(TILE_LIST, timeout=60).text.split():
+        p = nome.split("_")                       # Copernicus_DSM_COG_30_N09_00_W084_00_DEM
+        lat = int(p[4][1:]) * (1 if p[4][0] == "N" else -1)
+        lon = int(p[6][1:]) * (1 if p[6][0] == "E" else -1)
+        if C.SUL - 1 < lat < C.NORTE and C.OESTE - 1 < lon < C.LESTE:
+            out.append((lat, lon))
+    return out
+
+
 def _tile(lat, lon, perfil):
+    """Elevação média do tile reamostrada (média) só na sub-janela da grade CHELSA que ele cobre."""
+    from rasterio.windows import from_bounds as fb, Window
     url = DEM_URL.format(ns="N" if lat >= 0 else "S", lat=abs(lat), ew="E" if lon >= 0 else "W", lon=abs(lon))
-    dst = np.full((perfil["height"], perfil["width"]), np.nan, "float32")
-    try:
-        with rasterio.Env(**R.GDAL_ENV), rasterio.open("/vsicurl/" + url) as src:
-            reproject(rasterio.band(src, 1), dst, dst_transform=perfil["transform"], dst_crs=perfil["crs"],
-                      dst_nodata=np.nan, resampling=Resampling.average)
-    except rasterio.errors.RasterioIOError:
-        return None                     # tile inexistente (oceano)
-    return dst if np.isfinite(dst).any() else None
+    import math
+    w = fb(lon, lat, lon + 1, lat + 1, transform=perfil["transform"])
+    c0, r0 = max(0, math.floor(w.col_off)), max(0, math.floor(w.row_off))
+    c1 = min(perfil["width"], math.ceil(w.col_off + w.width))
+    r1 = min(perfil["height"], math.ceil(w.row_off + w.height))
+    if c1 <= c0 or r1 <= r0:
+        return None
+    jan = Window(c0, r0, c1 - c0, r1 - r0)
+    dst = np.full((r1 - r0, c1 - c0), np.nan, "float32")
+    for t in range(4):
+        try:
+            with rasterio.Env(**R.GDAL_ENV), rasterio.open("/vsicurl/" + url) as src:
+                reproject(rasterio.band(src, 1), dst, dst_transform=rasterio.windows.transform(jan, perfil["transform"]),
+                          dst_crs=perfil["crs"], dst_nodata=np.nan, resampling=Resampling.average)
+            return jan, dst
+        except rasterio.errors.RasterioIOError:
+            import time
+            time.sleep(3 * (t + 1))
+    raise RuntimeError(f"falha no tile {url}")
 
 
 def dem(perfil):
     nome = f"dem_{DOM}.tif"
-    lats = range(math.floor(C.SUL), math.ceil(C.NORTE))
-    lons = range(math.floor(C.OESTE), math.ceil(C.LESTE))
-    tiles = [(la, lo) for la in lats for lo in lons]
-    print(f"DEM GLO-90: {len(tiles)} tiles candidatos...", flush=True)
-    soma = np.zeros((perfil["height"], perfil["width"]), "float64")
-    n = np.zeros(soma.shape, "uint8")
-    with ThreadPoolExecutor(8) as ex:
-        for d in ex.map(lambda t: _tile(*t, perfil), tiles):
-            if d is None:
+    tiles = _tiles_existentes()
+    print(f"DEM GLO-90: {len(tiles)} tiles no domínio...", flush=True)
+    forma = (perfil["height"], perfil["width"])
+    soma = np.zeros(forma, "float32")
+    n = np.zeros(forma, "uint8")
+    feitos = 0
+    with ThreadPoolExecutor(6) as ex:
+        for r in ex.map(lambda t: _tile(*t, perfil), tiles):
+            feitos += 1
+            if feitos % 200 == 0:
+                print(f"  {feitos}/{len(tiles)} tiles", flush=True)
+            if r is None:
                 continue
+            jan, d = r
+            sl = (slice(jan.row_off, jan.row_off + jan.height), slice(jan.col_off, jan.col_off + jan.width))
             ok = np.isfinite(d)
-            soma[ok] += d[ok]
-            n[ok] += 1
-    elev = np.where(n > 0, soma / np.maximum(n, 1), np.nan).astype("float32")
+            soma[sl][ok] += d[ok]
+            n[sl][ok] += 1
+    with np.errstate(invalid="ignore", divide="ignore"):
+        soma /= n
+    soma[n == 0] = np.nan
+    del n
     destino = R.temporario(nome)
     with rasterio.open(destino, "w", **{**perfil, "count": 1}) as dst:
-        dst.write(elev, 1)
+        dst.write(soma, 1)
         dst.set_band_description(1, "elev_m")
         dst.update_tags(fonte="Copernicus GLO-90 (média por pixel CHELSA)")
     R.publicar(destino)
-    print(f"  elevação: {np.nanmin(elev):.0f} a {np.nanmax(elev):.0f} m", flush=True)
+    print(f"  elevação: {np.nanmin(soma):.0f} a {np.nanmax(soma):.0f} m", flush=True)
 
 
 def main():
