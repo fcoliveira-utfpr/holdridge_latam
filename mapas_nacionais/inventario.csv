@@ -1,0 +1,8 @@
+pais,iso3,mapa,autores,ano,escala,variante_sistema,n_zonas,formato,licenca,link,situacao,observacoes
+Costa Rica,CRI,Mapa ecológico de Costa Rica,Bolaños & Watson,1993,,Holdridge 1967,,,,,levantar,prova de conceito
+Argentina,ARG,Zonas de vida de Argentina (IITF-GTR-51),Derguy et al.,2019,1 km,Holdridge 1967,83,raster?,,,confirmar raster,
+Peru,PER,Mapa ecológico del Perú,ONERN / Tosi,1976,,Holdridge,,,,GeoServidor MINAM,levantar,
+Colômbia,COL,Zonas de vida,Espinal & Montenegro / IGAC,1963,,Holdridge,,,,IGAC / SIAC,levantar,
+Equador,ECU,Mapa bioclimático,Cañadas,1983,,Holdridge,,,,MAE,levantar,
+Venezuela,VEN,Zonas de vida,Ewel & Madriz,1968,,Holdridge,,,,,digitalizar?,
+México,MEX,(regionais/estaduais; INEGI USV como alternativa),,,,,,,,,levantar,

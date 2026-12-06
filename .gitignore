@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+# dados pesados: ficam fora do git (Release/Zenodo)
+dados_brutos/
+logs/*.log
+*.tif
+*.nc
+!dados/camadas/*.tif
