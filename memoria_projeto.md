@@ -18,6 +18,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    (pula os meses já no Release).
 2. **Rodando:** `p03_limites.py` LATAM (log `logs/p03_limites_latam_*.log`): GADM dos 21 países + DEM GLO-90 por tile.
    Se cair: `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p03_limites.py > ../logs/p03_limites_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
+2b. **Quando o DEM terminar:** `gh release delete-asset dados-v0.1 limites_latam.tif -R fcoliveira-utfpr/holdridge_latam --yes` e rodar p03 de novo (refaz só os limites com a regra D14; o DEM é pulado).
 3. Depois de p02 e p03: `HOLDRIDGE_DOMINIO=LATAM ... p04_classificar.py` (em faixas de 1.200 linhas; testado na CRI: idêntico).
 4. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
 
@@ -30,6 +31,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | D10 Região | BT0 sem a correção de latitude dos meses quentes; tropical se BT0 ≥ 24 °C; fuzzy de Lugo só nas fileiras frias (2026-12-06) |
 | D12 Validação V5 | Sem acesso aos mapas nacionais digitais (CR, ARG etc.): a comparação com eles vai para a **discussão, com dados da literatura** (áreas/percentuais publicados por zona); a validação quantitativa usa os pontos (estações V1/V2, funcional V6, ecorregiões V7). Mapas digitais entram se aparecerem (2026-12-06) |
 | D13 Normais LATAM | Um COG por variável e mês no Release, inteiro escalado (tas int16 ×0,01; pr/pet uint16 ×0,1); máquina com 8 GiB de RAM e ~10 GB livres: leitura acumulada, no máx. 3 recortes em memória (2026-12-06) |
+| D14 Ilhas | Fica a parte ligada ao continente por cadeia de terras com saltos ≤ 100 km (`DIST_ILHA_KM`); fora também `ADM1_EXCLUIR` (San Andrés y Providencia, Dependencias Federales). Saem Galápagos, Juan Fernández/Desventuradas/Rapa Nui, Revillagigedo, Guadalupe, Islas del Cisne, Noronha, Trindade (2026-12-06) |
 | D11 BT térmica | Uma só biotemperatura térmica (sem correção de latitude, meses limitados a [0, 30], >30 vale 30) para região, faixa e fileira do hexágono; a BT corrigida de Holdridge só na ETP e na razão ETP (umidade). Ver Adendo 1 da especificação (2026-12-06) |
 | Prova de conceito | Costa Rica (`HOLDRIDGE_DOMINIO=CRI`, padrão do `config.py`) |
 | Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
@@ -60,3 +62,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Busca dos mapas nacionais digitais: CR e ARG sem download direto (ver inventário). Aguardando decisão do usuário.
 - Usuário sem acesso aos mapas nacionais → D12 (literatura na discussão; validação por pontos). Lançada a normal LATAM (D13).
 - p03 (DEM por tile, lista oficial GLO-90) e p04 (faixas de linhas, moda com sobreposição) reescritos para LATAM e conferidos na CRI (idênticos). p03 LATAM lançado.
+- Limites LATAM v1 tinham San Andrés e Dependencias Federales → regra de ilhas por cadeia ≤ 100 km (D14), testada país a país; refazer limites após o DEM.

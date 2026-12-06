@@ -40,13 +40,29 @@ def ler_gadm(iso, nivel):
         return gpd.read_file("/vsicurl/" + GADM_URL.format(iso=iso), layer=camada, engine="pyogrio")
 
 
-def sem_ilhas(gdf):
-    """Remove partes de polígono cujo centroide cai numa caixa de C.ILHAS_EXCLUIR ou fora do bbox."""
+def sem_ilhas(gdf, dist_km=C.DIST_ILHA_KM):
+    """Remove ilhas oceânicas (D1). Uma parte de polígono fica se estiver ligada ao continente por uma
+    cadeia de terras com saltos de até `dist_km` (buffer de dist_km/2 em projeção igual-área; continente =
+    componentes com pedaço contíguo ≥ 10.000 km²). Também saem as unidades de C.ADM1_EXCLUIR, as caixas de
+    C.ILHAS_EXCLUIR e o que cai fora do bbox. Ficam Chiloé, os arquipélagos patagônicos, Margarita, Cozumel;
+    saem Galápagos, Juan Fernández, Revillagigedo, Guadalupe, Noronha, San Andrés, Dependencias Federales..."""
+    from shapely.ops import unary_union
+    gdf = gdf[~gdf.NAME_1.isin(C.ADM1_EXCLUIR)]
     caixas = [box(*b) for b in C.ILHAS_EXCLUIR.values()]
     dominio = box(C.OESTE, C.SUL, C.LESTE, C.NORTE)
-    partes = gdf.explode(index_parts=False)
+    partes = gdf.explode(index_parts=False).reset_index(drop=True)
     cent = partes.geometry.representative_point()
-    manter = cent.within(dominio) & ~np.any([cent.within(b) for b in caixas], axis=0)
+    manter = np.array(cent.within(dominio) & ~np.any([cent.within(b) for b in caixas], axis=0), dtype=bool)
+    eq = partes.geometry.to_crs(C.CRS_AREA).simplify(500)
+    uniao = unary_union(eq[manter].buffer(200).values)
+    grandes = [g for g in getattr(uniao, "geoms", [uniao]) if g.area >= 1e10]
+    if grandes:
+        cadeias = unary_union(eq[manter].buffer(dist_km * 500).values)
+        cadeias = [c for c in getattr(cadeias, "geoms", [cadeias]) if any(c.intersects(g) for g in grandes)]
+        manter &= eq.intersects(unary_union(cadeias)).values
+        fora = partes[~manter & (partes.geometry.to_crs(C.CRS_AREA).area > 1e6).values]
+        if len(fora):
+            print("  ilhas removidas (> 1 km²):", ", ".join(sorted(set(fora.NAME_1))), flush=True)
     return partes[manter].dissolve(by=[c for c in gdf.columns if c != "geometry"], as_index=False)
 
 
