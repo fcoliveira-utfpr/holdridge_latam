@@ -5,6 +5,8 @@ Entradas (Release, lidas por /vsicurl/): normais tas/pr, dem_<dom>.tif, limites_
 ETP de Holdridge (58,93 × BT; ETP Penman-Monteith fica para a sensibilidade, V8). Geada: por ora a linha
 crítica de temperatura (geada=None); a máscara de dias de geada (p04b) entra quando existir.
 
+Hexágono pelo método "faixas" (D9); região/faixa pela BT térmica (D10, D11); agrometeorologiapy ≥ 1.4.0.
+
 Saídas:
   Release: holdridge_<dom>_<a0>_<a1>.tif  bandas uint16: zona (código id38*100+região*10+faixa, bruto),
            zona_moda3x3 (mapas), id38, regiao, faixa
@@ -16,6 +18,8 @@ import sys
 import numpy as np
 import pandas as pd
 import rasterio
+
+import agrometeorologiapy as amp
 
 import classif as K
 import config as C
@@ -66,7 +70,8 @@ def main(periodo="atual"):
             dst.write(v, i)
             dst.set_band_description(i, k)
         dst.update_tags(periodo=f"{a0}-{a1}", etp="Holdridge 58.93*BT", geada="linha critica (16.97 C)",
-                        fuzzy=str(C.FUZZY), lapse_rate=str(C.LAPSE_RATE), codigo="id38*100+regiao*10+faixa")
+                        fuzzy=str(C.FUZZY), metodo_hexagono=C.METODO_HEXAGONO,
+                        biblioteca=amp.__version__, lapse_rate=str(C.LAPSE_RATE), codigo="id38*100+regiao*10+faixa")
     R.publicar(destino)
 
     destino = R.temporario(saida_vars)

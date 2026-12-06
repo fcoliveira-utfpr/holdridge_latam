@@ -4,20 +4,18 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 **Para retomar:** leia "Estado atual" e "Próxima ação"; depois rode `./retomar.sh` para ver logs e processos.
 
 ## Estado atual
-- **Fase:** semana 1: prova de conceito na Costa Rica (CRI).
-- **Feito (tudo no Release `dados-v0.1`):** normais CHELSA 1991–2020 tas e pr (pet rodando/concluída: ver log);
-  `limites_cri.tif` (7 províncias, 62.353 px); `dem_cri.tif` (GLO-90, máx. 3.680 m; T × elev = −5,74 °C/km, r = −0,98);
-  `holdridge_cri_1991_2020.tif` + `holdridge_vars_cri_1991_2020.tif` (agrometeorologiapy 1.3.0). Tabelas em `dados/`.
-- **Bloqueio (biblioteca, decisão do usuário):** a classificação CRI expõe 2 problemas na 1.3.0:
-  (A) o hexágono sai do centroide mais próximo (3D), mas região/faixa saem dos limiares de BT → códigos diferentes
-      com o mesmo nome (2960/2970, 3660/3670); ex.: 2970 = terras baixas (49 m, BT 24–25) "muito úmida subtropical".
-  (B) com a correção de latitude nos meses > 24 °C, a BT0 na CR não passa de ~24,9 e a regra fuzzy exige 26,89 para
-      "tropical" → região tropical inalcançável pela BT0; **nenhum pixel na faixa premontana**; as encostas médias
-      (2960, ~850 m) saem "subtropical basal", e o mapa de Bolaños & Watson é dominado por zonas premontanas tropicais.
+- **Fase:** semana 1: prova de conceito na Costa Rica (CRI); classificação ok, falta a comparação com o mapa oficial.
+- **Feito (Release `dados-v0.1`):** normais CHELSA 1991–2020 tas/pr/pet; `limites_cri.tif`; `dem_cri.tif`;
+  `holdridge_cri_1991_2020.tif` + `holdridge_vars_cri_1991_2020.tif` com agrometeorologiapy **1.4.0**
+  (`metodo_hexagono="faixas"`, BT térmica; 272 testes da biblioteca passando).
+  CRI: 100% região tropical; faixas basal 58,6% · premontana 32,0% · montana baixa 6,7% · montana 2,6% · subalpina 0,1%;
+  11 zonas completas, nomes únicos. Maiores: úmida tropical 37,6%, muito úmida premontana 24,7%, muito úmida tropical 19,9%.
+- **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-1. Usuário aprovou as correções (A: `metodo_hexagono="faixas"`; B: BT0 sem correção dos meses quentes, tropical ≥ 24 °C, fuzzy só nas fileiras frias), especificadas em `espec_biblioteca_holdridge.md`, a implementar no projeto da biblioteca; depois: apagar `holdridge_*cri*` do Release e rodar `p04_classificar.py` de novo.
-2. Inventário dos mapas nacionais; obter Bolaños & Watson (1993) digital para comparar (V5).
+1. Obter o mapa oficial de zonas de vida da CR (Bolaños & Watson 1993 / Atlas Digital CR / SNIT) em formato digital,
+   harmonizar a legenda com os códigos (id38, região, faixa) e comparar (V5: concordância por eixo, Pontius, Mapcurves).
+2. Inventário dos mapas nacionais (`mapas_nacionais/inventario.csv`).
 3. Linha de geada (p04b) e normal 1961–90 (método delta).
 
 ## Decisões
@@ -53,3 +51,4 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
   problemas (A) e (B) da biblioteca (ver Estado atual). Usuário avisou que a biblioteca está pronta (1.3.0).
 - Usuário concordou com as correções A e B → `espec_biblioteca_holdridge.md` (para o projeto da biblioteca); decisões D9 e D10.
 - A sessão da biblioteca apontou 2 efeitos da correção B (premontana ao nível do mar; BT0 = 0 com T₀ > 30) → decisão D11, Adendo 1 em `espec_biblioteca_holdridge.md`.
+- Biblioteca 1.4.0 (correções A, B e Adendo 1) conferida com os casos da especificação; CRI reclassificada (resultado acima).
