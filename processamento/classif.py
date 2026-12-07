@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Holdridge completo sobre vetores de pixels (12, N), em blocos, com a agrometeorologiapy (≥ 1.3.0:
-`altitude`, `geada`, `regra_difusa`; ≥ 1.4.0: `metodo_hexagono`, BT térmica), filtro de moda e área exata dos pixels."""
+`altitude`, `geada`, `regra_difusa`; ≥ 1.4.0: `metodo_hexagono`, BT térmica; ≥ 1.5.0: `regiao_por`, BT0c/BTef), filtro de moda e área exata dos pixels."""
 import numpy as np
 import agrometeorologiapy as amp
 from scipy.ndimage import uniform_filter
@@ -9,7 +9,8 @@ import config as C
 
 R_TERRA_KM = 6371.0088
 HD_INT = ["id", "regiao", "faixa"]
-HD_FLOAT = ["biotemperatura", "biotemperatura_termica", "biotemperatura_nivel_mar", "P_anual", "ETP_anual", "razao_ETP"]
+HD_FLOAT = ["biotemperatura", "biotemperatura_termica", "biotemperatura_nivel_mar", "P_anual", "ETP_anual", "razao_ETP",
+            "biotemperatura_nivel_mar_corrigida", "biotemperatura_efetiva"]   # last two: library >= 1.5.0
 
 
 def _blocos(n):
@@ -22,7 +23,7 @@ def codigo_zona(id38, regiao, faixa):
     return np.where(id38 > 0, id38.astype("uint16") * 100 + regiao * 10 + faixa, 0).astype("uint16")
 
 
-def holdridge(T, P, lat, elev, geada=None, PET=None, fuzzy=C.FUZZY, metodo=C.METODO_HEXAGONO):
+def holdridge(T, P, lat, elev, geada=None, PET=None, fuzzy=C.FUZZY, metodo=C.METODO_HEXAGONO, regiao_por=C.REGIAO_POR):
     """T, P (12, N); lat, elev (N,). Retorna dict de vetores (N,) + 'zona' (código hierárquico)
     e um dict código -> (classe pt, classe en) com os nomes encontrados."""
     n = T.shape[1]
@@ -33,7 +34,7 @@ def holdridge(T, P, lat, elev, geada=None, PET=None, fuzzy=C.FUZZY, metodo=C.MET
         r = amp.classificacao_holdridge_grade(
             T[:, s], P[:, s], lat[s], ETP=None if PET is None else PET[:, s],
             geada=None if geada is None else geada[s], altitude=elev[s], regra_difusa=fuzzy,
-            metodo_hexagono=metodo)
+            metodo_hexagono=metodo, regiao_por=regiao_por)
         for k in out:
             out[k][s] = r[k]
         cod = codigo_zona(r["id"], r["regiao"], r["faixa"])

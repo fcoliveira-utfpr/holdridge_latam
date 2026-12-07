@@ -48,7 +48,7 @@ ILHAS_EXCLUIR = {
 }
 
 # --- clima ----------------------------------------------------------------------------------------
-VARIAVEIS = ["tas", "pr", "pet"]
+VARIAVEIS = ["tas", "pr", "pet", "tasmin"]   # tasmin: frost line (p04b)
 PERIODOS = {"atual": (1991, 2020), "referencia": (1961, 1990)}
 TENDENCIA = {"principal": (1981, 2024), "suplementar": (1951, 2024)}
 
@@ -60,6 +60,7 @@ LAPSE_RATE = 6.0              # °C/km
 LIMIAR_GEADA = 0.5            # dias/ano com Tmin < 0 °C (Lugo et al. 1999); sensibilidade 0,1 e 1
 FUZZY = True
 METODO_HEXAGONO = "faixas"  # D9; "centroide" só na sensibilidade (V8)
+REGIAO_POR = "corrigida"    # D17 (library 1.5.0, addendum 2): region from monotone latitude-corrected BT0; "termica" = sensitivity
 
 # --- áreas (D7) -----------------------------------------------------------------------------------
 # Lambert Azimutal Igual-Área centrada no domínio; conferir distorção no México e na Patagônia

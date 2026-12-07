@@ -32,7 +32,8 @@ import release as R
 POR_MES = C.DOMINIO != "CRI"
 N_THREADS = int(os.environ.get("HOLDRIDGE_THREADS", 3 if POR_MES else 8))
 MAX_TENTATIVAS = 6
-ESCALA = {"tas": ("int16", 0.01, -32768), "pr": ("uint16", 0.1, 65535), "pet": ("uint16", 0.1, 65535)}
+ESCALA = {"tas": ("int16", 0.01, -32768), "pr": ("uint16", 0.1, 65535), "pet": ("uint16", 0.1, 65535),
+          "tasmin": ("int16", 0.01, -32768)}
 
 
 def nome_normal_mes(var, mes, periodo="atual"):
@@ -76,7 +77,7 @@ def ler(var, ano, mes, jan):
                 esc, desl, nd = src.scales[0], src.offsets[0], src.nodata
             d = bruto.astype("float32")
             d *= esc
-            d += desl - (273.15 if var == "tas" else 0.0)
+            d += desl - (273.15 if var.startswith("tas") else 0.0)
             if nd is not None:
                 d[bruto == nd] = np.nan
             return d
@@ -126,7 +127,7 @@ def publicar_mes(var, mes, media, usados, perfil, periodo, a0, a1):
         dst.write(q.astype(dtype), 1)
         dst.set_band_description(1, f"{var}_{mes:02d}")
         dst.update_tags(variavel=var, mes=mes, periodo=f"{a0}-{a1}", fonte="CHELSA V2.1 mensal", escala=esc,
-                        unidade="degC" if var == "tas" else "mm/mes", anos=json.dumps(usados))
+                        unidade="degC" if var.startswith("tas") else "mm/mes", anos=json.dumps(usados))
     del q
     R.publicar(destino)
 

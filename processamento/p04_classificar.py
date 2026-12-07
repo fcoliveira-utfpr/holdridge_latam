@@ -15,6 +15,7 @@ Saídas:
            holdridge_vars_<dom>_<a0>_<a1>.tif  float32: biotemperatura, BT térmica, BT0, P_anual, ETP_anual, razao_ETP
   Git:     dados/legenda_zonas_<dom>.csv e dados/composicao_<dom>_<a0>_<a1>.csv (área por unidade × zona)
 """
+import os
 import sys
 import time
 
@@ -49,6 +50,22 @@ def _para_cog(gtiff, nome, categorico=False):
     R.publicar(destino)
 
 
+FROST_NAME = "frost_days_latam_1991_2020.tif"     # p04b; the LatAm map also serves the CRI (same CHELSA grid)
+
+
+def _frost(jan, tr):
+    """Frost (bool) for a window of the domain grid: mean frost days/yr >= C.LIMIAR_GEADA (Lugo et al. 1999).
+    None if the frost map does not exist yet (the library then uses the critical temperature line)."""
+    if not R.existe(FROST_NAME):
+        return None
+    from rasterio.windows import bounds, from_bounds
+    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(FROST_NAME)) as s:
+        w = from_bounds(*bounds(jan, tr), transform=s.transform).round_offsets().round_lengths()
+        d = s.read(1, window=w, boundless=True, fill_value=s.nodata, out_shape=(int(jan.height), int(jan.width)))
+        esc, nd = float(s.tags()["escala"]), s.nodata
+    return (d != nd) & (d * esc >= C.LIMIAR_GEADA)
+
+
 def main(periodo="atual"):
     a0, a1 = C.PERIODOS[periodo]
     saida = f"holdridge_{DOM}_{a0}_{a1}.tif"
@@ -56,6 +73,11 @@ def main(periodo="atual"):
     if R.existe(saida) and R.existe(saida_vars):
         print(f"{saida}: já no release, pulando")
         return
+    usa_geada = R.existe(FROST_NAME)
+    if not usa_geada and C.DOMINIO == "LATAM" and os.environ.get("HOLDRIDGE_SEM_GEADA") != "1":
+        sys.exit(f"{FROST_NAME} not in the Release yet (run p04b_frost.py); HOLDRIDGE_SEM_GEADA=1 to run without it")
+    print(f"frost: {'map ' + FROST_NAME if usa_geada else 'critical temperature line (16.97 C)'}; "
+          f"region by {C.REGIAO_POR}; library {amp.__version__}", flush=True)
 
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(f"dem_{DOM}.tif")) as s:
         perfil = s.profile
@@ -90,7 +112,9 @@ def main(periodo="atual"):
             ok = np.all(np.isfinite(T), 0) & np.all(np.isfinite(P), 0) & np.isfinite(elev[terra])
             idx = np.flatnonzero(terra)[ok]
             lat = np.broadcast_to(K.latitudes(tr, (H, 1))[r0:r0 + h], (h, W)).ravel()[idx]
-            r, nm = K.holdridge(T[:, ok], P[:, ok], lat, elev.ravel()[idx])
+            g = _frost(jan, tr)
+            g = None if g is None else g.ravel()[idx]
+            r, nm = K.holdridge(T[:, ok], P[:, ok], lat, elev.ravel()[idx], geada=g)
             nomes.update(nm)
             del T, P
 
@@ -123,7 +147,9 @@ def main(periodo="atual"):
                 continue
             moda = np.where(bloco > 0, K.filtro_moda(bloco), 0).astype("uint16")
             di.write(moda[r0 - a:r0 - a + h], 2, window=Window(0, r0, W, h))
-        di.update_tags(periodo=f"{a0}-{a1}", etp="Holdridge 58.93*BT", geada="linha critica (16.97 C)",
+        di.update_tags(periodo=f"{a0}-{a1}", etp="Holdridge 58.93*BT",
+                       geada=(f"{FROST_NAME} >= {C.LIMIAR_GEADA} d/yr" if usa_geada else "linha critica (16.97 C)"),
+                       regiao_por=C.REGIAO_POR,
                        fuzzy=str(C.FUZZY), metodo_hexagono=C.METODO_HEXAGONO, biblioteca=amp.__version__,
                        lapse_rate=str(C.LAPSE_RATE), codigo="id38*100+regiao*10+faixa")
     del zona_total

@@ -147,3 +147,57 @@ Mais três testes:
 
 A proposta preserva o tropical onde ele é certo (América Central, Amazônia, Andes tropicais) e tira o Chaco e o
 norte do México. A correção crua destrói o tropical (Bolívia 4%, Brasil 47%).
+
+---
+
+## Adendo 3 (07/12/2026): faixa pela BTt, não pela BTef (corrige um erro meu no adendo 2)
+
+### Problema
+A região pela BT0c (adendo 2) funcionou: o México e o Paraguai saem do tropical. O erro está no item 3 do adendo 2,
+que é meu: a faixa pela **BTef = BT0c − (BT0t − BTt)**.
+- A correção monotônica achata a BT0c logo acima de 24 em toda baixada a 8–12° de latitude. Na Costa Rica, a BT0c
+  fica entre 24,59 e 24,94 (p5–p95).
+- Com isso sobra menos de 1 °C de folga, e qualquer altitude de ~150 m já leva a BTef para baixo de 24: tudo vira
+  **premontano**.
+
+Faixa basal na Costa Rica (CHELSA 1991–2020, 1 km), por altitude:
+
+| Altitude | 1.4.0 (BTt) | 1.5.0 (BTef) |
+|---|---|---|
+| 0–200 m | 100% | 83% |
+| 200–400 m | 79% | **0%** |
+| 400–600 m | 22% | 0% |
+| ≥ 600 m | 0% | 0% |
+
+O mapa oficial (Bolaños e Watson, 1993) põe a transição basal–premontana por volta de 500–700 m. A 1.4.0 (BTt) é a
+mais próxima; a 1.5.0 joga a transição para ~150 m.
+
+### Correção
+Manter a região pela BT0c (adendo 2) e voltar a **faixa e a fileira do hexágono para a BTt** (como no adendo 1),
+com uma trava:
+1. Região latitudinal pela BT0c, como na 1.5.0, com a regra difusa e a geada iguais.
+2. Faixa pela BTt com os limites do adendo 1: nival < 1,5, alpina < 3, subalpina < 6, montana < 12, montana baixa
+   < 16,97 ou com geada, premontana < 24 (premontana só existe na região tropical).
+3. **Trava:** se a BTt cai na fileira da região ou numa fileira mais quente, a faixa é **basal** e a fileira do
+   hexágono é a da região.
+   - Esse é o caso do Chaco: BTt 24,4, mas região subtropical pela BT0c, então fica basal subtropical, sem
+     contradição.
+   - Fora disso, a fileira do hexágono é a da BTt.
+4. A `biotemperatura_efetiva` pode sair das saídas, ou ficar como diagnóstico (não decide nada).
+5. Não muda: BT0c, ETP/razão ETP, hexágono dentro da fileira, `regiao_por`, modo `"centroide"`.
+
+### Testes de aceitação
+| Caso | Entrada (12 meses iguais) | BT0c | BTt | Esperado | 1.5.0 dava |
+|---|---|---|---|---|---|
+| A | lat 0, T 27, alt 0 | 27,00 | 27,00 | tropical basal | igual |
+| B | lat 10, T 28, alt 0 | 24,83 | 28,00 | tropical basal | igual |
+| C | lat −23, T 29,28,27,24,21,19,19,21,23,26,27,29, alt 0 | 22,76 | 24,42 | subtropical basal (sem geada); temperado quente basal (com geada) | igual |
+| D | lat 5, T 15, alt 2000 | 25,65 | 15,00 | tropical montana baixa | igual |
+| E | lat 9,5, T 27, alt 0 | 24,88 | 27,00 | tropical basal | igual |
+| **F** | lat 9,5, T 25,2, alt 300 | 24,88 | 25,20 | **tropical basal** | premontana (BTef 23,08) |
+| **G** | lat 9,5, T 22, alt 800 | 24,88 | 22,00 | tropical premontana | premontana (BTef 20,08) |
+
+Testes globais:
+- **Paridade com a 1.4.0:** onde a região é tropical nas duas versões, faixa e zona devem ser **idênticas** às da
+  1.4.0. A Costa Rica inteira deve dar o mesmo mapa da 1.4.0.
+- **Altitude:** subir a altitude nunca dá uma faixa mais quente; a altitude 0 dá sempre basal.
