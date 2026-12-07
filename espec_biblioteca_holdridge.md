@@ -76,3 +76,74 @@ para a região e para a faixa.
 - Monotonicidade: para o mesmo clima ao nível do mar, subir a altitude nunca leva a uma faixa mais quente.
 - 26 °C a 1.000 m: `BT0t` = 30 (não 0) → região tropical; `BTt` = 26 → faixa basal.
 - Yucatán típico (lat 20°, T 24–29 °C, 0 m, P 1.100 mm) → região tropical, faixa basal, hexágono da fileira tropical.
+
+---
+
+## Adendo 2 (07/12/2026): região pela BT0 com correção de latitude monotônica
+
+### Problema
+Com o adendo 1, a região latitudinal sai da BT0t (meses ao nível do mar recortados em [0, 30], **sem** a correção
+de latitude). Fora do Equador, isso põe no tropical áreas que a literatura e os mapas nacionais tratam como
+subtropicais. Na América Latina 1991–2020 (CHELSA, 1 km, `metodo_hexagono="faixas"`) ficaram tropicais 92% do
+México (Sonora, Chihuahua, Baixa Califórnia), 71% do Paraguai (o Chaco inteiro) e 12% da Argentina.
+
+A correção de latitude crua (Holdridge 1967: T − 3·|lat|/100·(T − 24)² para T > 24) não serve para a região,
+porque não é monotônica. Acima do pico da parábola, uma terra baixa **mais quente** fica com BT **menor**; esse era
+o problema B. Ao nível do mar, a 10° de latitude: T = 27 dá 24,43, mas T = 28 dá 23,20.
+
+### Correção proposta
+1. **Correção monotônica da temperatura mensal ao nível do mar.**
+   - T0_m = T_m + lapse·altitude/1000, recortada em 0 por baixo.
+   - Se T0_m ≤ 24, f(T0_m) = T0_m.
+   - Se T0_m > 24: x = min(T0_m − 24, x*), com x* = 1/(0,06·|lat|) (o pico da parábola; x* = ∞ em lat = 0),
+     e f(T0_m) = 24 + x − 0,03·|lat|·x².
+   - Depois do pico, a curva fica plana em 24 + 1/(0,12·|lat|) em vez de descer.
+   - Recortar f em [0, 30].
+   - **BT0c** = média dos 12 f(T0_m).
+2. **Região latitudinal pela BT0c** (mesmos limites: 1,5 / 3 / 6 / 12 / 24; regra difusa de Lugo sobre a BT0c,
+   como hoje sobre a BT0t). A geada continua separando temperado quente × subtropical na fileira de 12–24.
+3. **Faixa altitudinal e fileira do hexágono pela BT efetiva**, BTef = BT0c − (BT0t − BTt).
+   - BT0t − BTt é o resfriamento pela altitude, calculado como no adendo 1, sem correção.
+   - Assim, na altitude 0 a BTef é igual à BT0c e a faixa é sempre basal; região e faixa nunca se contradizem.
+   - Subir a altitude nunca esquenta a faixa.
+   - Limites das faixas: os do adendo 1, aplicados à BTef.
+4. **Não muda:**
+   - a ETP e a razão ETP/P, que continuam com a BT corrigida do local;
+   - o hexágono dentro da fileira (P e ETP/P);
+   - `metodo_hexagono="centroide"`.
+5. **Novas saídas:** `biotemperatura_nivel_mar_corrigida` (BT0c) e `biotemperatura_efetiva` (BTef). Manter
+   `biotemperatura_termica` e `biotemperatura_nivel_mar` (BT0t) para comparação.
+6. **Opcional:** um parâmetro `regiao_por={"corrigida","termica"}` (padrão `"corrigida"`), para manter o
+   comportamento do adendo 1 na análise de sensibilidade.
+
+### Testes de aceitação (12 meses iguais, salvo indicação)
+| Caso | Entrada | BT0t | BT0c esperada | Região / faixa |
+|---|---|---|---|---|
+| A | lat 0, T = 27, alt 0 | 27,00 | 27,00 | tropical, basal |
+| B | lat 10, T = 28, alt 0 | 28,00 | **24,83** (a crua daria 23,20) | tropical, basal |
+| C | lat −23, T = 29,28,27,24,21,19,19,21,23,26,27,29, alt 0 | 24,42 | **22,76** | subtropical (sem geada) ou temperado quente (com geada), basal |
+| D | lat 5, T = 15, alt 2000 | 27,00 | 25,65 (BTef 13,65) | tropical, montana baixa |
+| E | lat 9,5, T = 27, alt 0 | 27,00 | 24,88 | tropical, basal (o caso da Costa Rica, problema B) |
+
+Mais três testes:
+- **Monotonicidade:** para lat ∈ {0, 5, 10, 20, 30} e T0 de 0 a 40 °C, f(T0) é não decrescente.
+- **Altitude:** para o mesmo T0, aumentar a altitude nunca dá uma faixa mais quente; a altitude 0 dá sempre faixa basal.
+- **Continuidade com o adendo 1:** com lat = 0, BT0c = BT0t e BTef = BTt.
+
+### Conferência com os dados (holdridge_latam, leitura a ~7 km, gradiente 6 °C/km)
+% da área com região tropical:
+
+| | Adendo 1 (BT0t) | Correção crua | **Monotônica (proposta)** |
+|---|---|---|---|
+| Costa Rica | 100 | 85 | **100** |
+| Panamá | 100 | 100 | **100** |
+| Colômbia | 100 | 86 | **100** |
+| Brasil | 93 | 47 | **87** |
+| Peru | 94 | 50 | **93** |
+| Bolívia | 100 | 4 | **93** |
+| México | 91 | 0 | **45** |
+| Paraguai | 71 | 0 | **5** |
+| Argentina | 12 | 0 | **3** |
+
+A proposta preserva o tropical onde ele é certo (América Central, Amazônia, Andes tropicais) e tira o Chaco e o
+norte do México. A correção crua destrói o tropical (Bolívia 4%, Brasil 47%).
