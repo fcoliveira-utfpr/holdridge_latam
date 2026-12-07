@@ -17,7 +17,9 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    faixa sobe e é baixada de novo para conferir o md5). 92 zonas completas (38 id38); % tropical México 47,2%, Paraguai 5,8%
    (esperado ~45% e ~5%); legenda sem nomes duplicados. Figuras refeitas (já leem o VRT). Extremo sul: dados íntegros
    (sem NaN; regiões 2–5); o cinza nos mapas é o traçado das fronteiras/costa nos fiordes (afinar linhas se incomodar).
-2. Conferir CRI × 1.4.0 (diferenças só por geada). (Commit dos CSVs/código das faixas feito em 07/12.)
+2. **Feito (07/12):** CRI 1.5.2 + geada × 1.4.0 (linha crítica): **idênticas pixel a pixel** (zona, id38, região, faixa).
+   Os 985 px com geada (≥ 0,5 d/ano) estão acima de 2433 m (mediana 2852 m), só nas faixas montana/subalpina, onde a geada
+   não muda a classe. Commit dos CSVs/código das faixas: 721c2fa.
 3. Geada: validar no sul do Brasil com estações INMET (BDMEP), já que o GHCN-D não tem TMIN diário no Brasil.
 4. Traduzir `processamento/` para inglês (D15) quando nada estiver rodando.
 5. Validação V1 (entradas × estações), V6 funcional, literatura dos mapas nacionais.
