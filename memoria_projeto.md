@@ -31,6 +31,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 |---|---|
 | D1 Domínio | México + América Central + América do Sul continental; sem Antilhas/ilhas oceânicas |
 | D8 Nome | `holdridge_latam` |
+| D16 GEE | processar com `ee.Initialize(project="mapbiomas-brazil")`; assets sobem em `projects/fcoliveira/assets/` |
 | D15 Idioma | Inglês em figuras, código, comentários (o artigo é em inglês); conversa e memória em português |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
 | D10 Região | BT0 sem a correção de latitude dos meses quentes; tropical se BT0 ≥ 24 °C; fuzzy de Lugo só nas fileiras frias (2026-12-06) |
@@ -83,3 +84,24 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
   premontana 17%. Maiores zonas: floresta úmida tropical 31,2%, seca tropical 17,6%, úmida premontana 7,5%.
   México 92% tropical, Bolívia 100%: suspeito para o norte do México → geada (p04b) e sensibilidade do lapse rate.
   Figuras LATAM de zonas em `figuras/exploratory/`.
+- **2026-12-07 (manhã):** diagnóstico do México tropical: a causa principal é a região pela BT0t sem correção de
+  latitude (D11); a correção crua traz de volta o problema B. Pedido à biblioteca: **Adendo 2** (correção monotônica,
+  BT0c para a região, BTef = BT0c − (BT0t − BTt) para a faixa) em `espec_biblioteca_holdridge.md`; aguardando 1.5.0.
+  Geada (p04b): ERA5-Land diário via GEE (mapbiomas-brazil) → `era5land_tmin_stats_latam_1991_2020.tif` no Release;
+  modelo Φ(−Tmin/σ) calibrado: k = 0,996, MAE 0,51 dia/ano, 96,9% de concordância geada/sem geada a 0,5 d/ano.
+  Rodando: p02 tasmin (~17 min/mês) → `encadear_p04b.sh` lança `p04b_frost.py frost` (mapa de dias de geada a 1 km).
+  Depois: biblioteca 1.5.0 + geada → refazer p04 CRI e LATAM (versão anterior vira sensibilidade).
+- **2026-12-07 (manhã, cont.):** biblioteca 1.5.0 conferida (281 testes, casos A–E, monotonicidade). Pipeline: `REGIAO_POR`,
+  novas saídas BT0c/BTef, geada lida de `frost_days_latam` quando existir (p04 LATAM exige o mapa de geada).
+  Rodadas antigas preservadas no Release com sufixo `_v140termica` (CRI, LATAM) e `_v150efetiva` (CRI); CSVs idem.
+  **Problema da 1.5.0:** a faixa pela BTef põe a premontana a ~150 m na CRI (BT0c achatada ~24,8 a 10°). Pedido
+  **Adendo 3** (faixa pela BTt com trava basal; paridade com 1.4.0 onde a região é tropical). Aguardando 1.5.1.
+  Lição: renomear um asset e subir outro com o mesmo nome → CDN serviu o antigo; `publicar` agora sempre confere o md5.
+- **2026-12-07 (cont.):** biblioteca 1.5.1 (Adendo 3) e 1.5.2 (montana baixa = BTt < 16,97 OU geada) conferidas.
+  V2 geada com GHCN-D: 1.423 estações (98% México; AR 25, UY 4; Brasil/Chile/Peru sem TMIN diário no GHCN).
+  Tmin estação − CHELSA = −2,4 °C (mediana, ajustada pela altitude; AR/UY −1,9). Mapa ERA5 cru perdia 51% das
+  geadas (concordância 75,8%); com b = −2,4 °C e k = 1,05: 87,8% (perde 17%, falsa 8%). `FROST_BIAS/FROST_K` no config.
+  Mapa cru preservado como `frost_days_latam_1991_2020_era5raw.tif`; CRI 1.5.1 como `_v151`.
+  Rodando `encadear_final.sh`: geada corrigida → CRI → LATAM (1.5.2). Pendente: estações do INMET (Brasil sul)
+  para validar a geada onde o GHCN não tem dados.
+

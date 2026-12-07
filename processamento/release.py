@@ -113,8 +113,8 @@ def publicar(caminho, tag=TAG, apagar=True):
     substitui = existe(caminho.name, tag)
     _gh("release", "upload", tag, str(caminho), "--clobber")
     ativos.cache_clear()
-    if substitui:
-        _esperar_cdn(caminho.name, _md5(caminho), tag)
+    # always check: a name may have been used before by an asset that was renamed or deleted (CDN cache)
+    _esperar_cdn(caminho.name, _md5(caminho), tag)
     if apagar:
         caminho.unlink()
     print(f"  ↑ release {tag}: {caminho.name}" + (" (substituído; CDN conferida)" if substitui else ""), flush=True)

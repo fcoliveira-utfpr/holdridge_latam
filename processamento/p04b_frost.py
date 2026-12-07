@@ -159,7 +159,9 @@ def frost(k=None):
     from scipy.ndimage import distance_transform_edt
     from scipy.stats import norm
     from p02_normais import ler_normal_mes
-    k = k or calibrate()
+    b = C.FROST_BIAS or 0.0
+    k = k or C.FROST_K or calibrate()
+    print(f"frost model: Tmin + {b:+.2f} °C, sd × {k:.3f}", flush=True)
     _, sd, _ = _era5_stats()
     # fill ocean/coast gaps with the nearest land value so coastal 1 km pixels get an sd
     for m in range(12):
@@ -188,14 +190,15 @@ def frost(k=None):
                 reproject(sd[m - 1], s_m, src_transform=tr_e, src_crs="EPSG:4326", dst_transform=tr_s,
                           dst_crs="EPSG:4326", resampling=Resampling.bilinear)
                 valid &= np.isfinite(tmin)
-                days += DAYS[m - 1] * norm.cdf(-tmin / (k * s_m)).astype("float32")
+                days += DAYS[m - 1] * norm.cdf(-(tmin + b) / (k * s_m)).astype("float32")
                 del tmin, s_m
             out = np.where(valid, np.round(days * 10), 65535).astype("uint16")
             dst.write(out, 1, window=jan)
             print(f"  rows {r0}–{r0 + hh}: {time.time() - t:.0f} s", flush=True)
         dst.set_band_description(1, "frost_days_per_year")
-        dst.update_tags(escala=0.1, units="days/yr", k=f"{k:.4f}", period="1991-2020",
-                        method="sum_m N_m*Phi(-Tmin_m/(k*sd_m)); Tmin CHELSA V2.1 normal, sd ERA5-Land daily")
+        dst.update_tags(escala=0.1, units="days/yr", k=f"{k:.4f}", bias=f"{b:.3f}", period="1991-2020",
+                        method="sum_m N_m*Phi(-(Tmin_m+bias)/(k*sd_m)); Tmin CHELSA V2.1 normal, sd ERA5-Land "
+                               "daily; bias and k from GHCN-D stations (v02_frost_stations.py)")
     cog = R.temporario(FROST_NAME)
     from rasterio.shutil import copy as rio_copy
     rio_copy(dest, cog, driver="COG", compress="DEFLATE", predictor=2, blocksize=512, overviews="AUTO",
