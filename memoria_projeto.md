@@ -13,18 +13,25 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-1. **Rodando:** `p02_normais.py` LATAM (log `logs/p02_normais_latam_*.log`; ~1080 leituras de 208 MiB). Se cair, relançar:
+1. **Feito (07/12 02h26):** p02 LATAM (36 normais mensais) e p04 LATAM (`holdridge_latam_1991_2020.tif` 6 MiB,
+   `holdridge_vars_latam_1991_2020.tif` 479 MiB; 107 zonas, 38 id38, 20,33 M km²; overviews sem códigos inventados;
+   bandas coerentes). **Problema a resolver:** México 92% "tropical" (49% do país é tropical acima de 1.000 m);
+   causa: BT0 com −6 °C/km nos planaltos (medido ~−4,8) e falta da linha de geada (p04b). Próximo: p04b geada.
+0. (antigo) `p02_normais.py` LATAM (log `logs/p02_normais_latam_*.log`; ~1080 leituras de 208 MiB). Se cair, relançar:
    `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p02_normais.py > ../logs/p02_normais_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
    (pula os meses já no Release).
 2. **Feito:** `limites_latam.tif` (v2, 370 unidades, sem ilhas oceânicas) e `dem_latam.tif` (−144 a 6.663 m) no Release.
 3. Depois de p02 e p03: `HOLDRIDGE_DOMINIO=LATAM ... p04_classificar.py` (em faixas de 1.200 linhas; testado na CRI: idêntico).
-4. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
+4. Quando p04 LATAM terminar: traduzir `processamento/` para inglês (D15) e acrescentar ao
+   `figuras/f01_exploratory.py` os mapas de zonas/faixas da LATAM.
+5. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
 
 ## Decisões
 | Item | Decisão |
 |---|---|
 | D1 Domínio | México + América Central + América do Sul continental; sem Antilhas/ilhas oceânicas |
 | D8 Nome | `holdridge_latam` |
+| D15 Idioma | Inglês em figuras, código, comentários (o artigo é em inglês); conversa e memória em português |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
 | D10 Região | BT0 sem a correção de latitude dos meses quentes; tropical se BT0 ≥ 24 °C; fuzzy de Lugo só nas fileiras frias (2026-12-06) |
 | D12 Validação V5 | Sem acesso aos mapas nacionais digitais (CR, ARG etc.): a comparação com eles vai para a **discussão, com dados da literatura** (áreas/percentuais publicados por zona); a validação quantitativa usa os pontos (estações V1/V2, funcional V6, ecorregiões V7). Mapas digitais entram se aparecerem (2026-12-06) |
@@ -68,3 +75,11 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - p03 (DEM por tile, lista oficial GLO-90) e p04 (faixas de linhas, moda com sobreposição) reescritos para LATAM e conferidos na CRI (idênticos). p03 LATAM lançado.
 - Limites LATAM v1 tinham San Andrés e Dependencias Federales → regra de ilhas por cadeia ≤ 100 km (D14), testada país a país; refazer limites após o DEM.
 - Overviews cúbicas inventavam códigos nos mapas de categorias → moda + `refazer_overviews.py` (limites CRI/LATAM, zonas CRI refeitos; conferidos via API = 0 inventados). Descoberto atraso da CDN após substituição → `publicar` espera o md5. Limites LATAM v2 (370 unidades, regra D14) e GeoJSON refeitos.
+- **2026-12-06 (noite):** pasta `figuras/` com figuras exploratórias em inglês (CRI: faixas, umidade, BT, heatmap
+  província×zona, espaço de Holdridge; LATAM: entradas, heatmap lat×mês, T×elevação, máscara por país).
+  Achado: gradiente T×elevação ajustado (acima de 500 m) fica entre −4,3 e −5,3 °C/km, abaixo do −6 usado (BT0);
+  vale sensibilidade do lapse rate (V8). Área da máscara 20,5 M km² (Brasil 8,56). Decisão D15: tudo em inglês.
+- **2026-12-07 (madrugada):** normais LATAM completas; p04 LATAM rodou em 38 min. Tropical 80,3% da área; faixas basal 69,4%,
+  premontana 17%. Maiores zonas: floresta úmida tropical 31,2%, seca tropical 17,6%, úmida premontana 7,5%.
+  México 92% tropical, Bolívia 100%: suspeito para o norte do México → geada (p04b) e sensibilidade do lapse rate.
+  Figuras LATAM de zonas em `figuras/exploratory/`.

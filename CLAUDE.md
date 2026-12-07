@@ -15,7 +15,10 @@ os mapas nacionais e mudanças observadas. Projeto da série ClimaTec (CL · AR 
   (pular arquivos já baixados/gerados), para sobreviver a quedas.
 
 ## Convenções
-- Textos, código e comentários em português; saídas do site em ES · PT · EN.
+- **Inglês** (decisão de 06/12/2026; o artigo é em inglês): figuras, código novo, comentários, docstrings e nomes.
+  O código antigo (`processamento/`) será traduzido quando não houver processo rodando. Conversa com o usuário e
+  `memoria_projeto.md` seguem em português. Saídas do site em ES · PT · EN.
+- Figuras exploratórias em `figuras/` (`f01_exploratory.py` → `figuras/exploratory/*.png`).
 - Estrutura `processamento/pNN_*.py` + `executar_tudo.py`, como em `~/Python/chile_clima/climate_chile/processamento/`.
 - **Arquivos pesados nunca ficam na máquina:** saídas vão ao GitHub Release via `processamento/release.py`
   (`temporario` → `publicar`, que apaga o local) e são lidas por `release.vsi(nome)` (`/vsicurl/`). Entradas remotas
