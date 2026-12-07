@@ -13,14 +13,11 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-1. **Rodando (07/12):** `processamento/encadear_final.sh` (log `logs/encadear_final.log`): geada corrigida
-   (`frost_days_latam_1991_2020.tif`, b −2,4 °C, k 1,05) → p04 CRI → p04 LATAM, biblioteca 1.5.2.
-   Ao retomar: `cat logs/encadear_final.log` e `pgrep -fl "p04|encadear"`. Se parou no meio, relançar
-   `nohup processamento/encadear_final.sh > logs/encadear_final.log 2>&1 &` **depois** de conferir no Release o que
-   já subiu (p04b e p04 pulam o que já existe; se `frost_days_latam_1991_2020.tif` já existir, apagar só a linha do p04b).
-2. Conferir: CRI × 1.4.0 (região 100%; diferenças só por geada); LATAM: % tropical por país (esperado México ~45%,
-   Paraguai ~5%), zonas, legenda, overviews; refazer figuras (`figuras/f01_exploratory.py latam_zones cri_zones`);
-   commit dos CSVs.
+1. **Feito (07/12 20:05):** p04 LATAM 1.5.2 + geada corrigida no Release (10 faixas de vars + `.vrt`; ~3 h, cada
+   faixa sobe e é baixada de novo para conferir o md5). 92 zonas completas (38 id38); % tropical México 47,2%, Paraguai 5,8%
+   (esperado ~45% e ~5%); legenda sem nomes duplicados. Figuras refeitas (já leem o VRT). Extremo sul: dados íntegros
+   (sem NaN; regiões 2–5); o cinza nos mapas é o traçado das fronteiras/costa nos fiordes (afinar linhas se incomodar).
+2. Conferir CRI × 1.4.0 (diferenças só por geada). (Commit dos CSVs/código das faixas feito em 07/12.)
 3. Geada: validar no sul do Brasil com estações INMET (BDMEP), já que o GHCN-D não tem TMIN diário no Brasil.
 4. Traduzir `processamento/` para inglês (D15) quando nada estiver rodando.
 5. Validação V1 (entradas × estações), V6 funcional, literatura dos mapas nacionais.
@@ -42,12 +39,15 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
 | Grade | CHELSA V2.1 nativa (~1 km), sem reamostragem, como na série |
 | **Arquivos pesados** | **Nada pesado fica na máquina.** Entradas CHELSA lidas por `/vsicurl/` (só a janela), normais calculadas em memória; saídas gravadas como COG em `dados_brutos/_tmp/`, enviadas ao GitHub Release (`processamento/release.py`, tag `dados-v0.1`) e apagadas; leitura posterior pela URL do Release via `/vsicurl/`. Repositório precisa ser público. Limite de 2 GiB por asset (2026-12-06) |
+| **Variáveis do p04 em faixas** | `holdridge_vars_<dom>_<per>.vrt` no Release junta `..._rNNNNN.tif` (um COG por faixa de 1200 linhas, sobe e é apagado na hora; fontes relativas ao VRT). Pico em disco ~1 GB em vez de ~8 GB (o disco tem ~9 GB livres). Zonas (uint16, ~10 MB) seguem num .tif só. Ler com `release.mosaico_ou_tif(nome.tif)`. GEE fica para a validação (mapas finais em `projects/fcoliveira/assets`), não como armazenamento (2026-12-07) |
 
 ## Lições
 - **Overviews de COG:** mapas de categorias (limites, zonas) precisam de overviews por moda (`release.PERFIL_COG_CAT`);
   a interpolação padrão inventa códigos. Ao regravar um COG, usar `OVERVIEWS=IGNORE_EXISTING` (senão o GDAL copia as antigas).
 - **CDN do Release:** depois de substituir um asset de mesmo nome, o link público serve a versão antiga por alguns minutos.
   `release.publicar` agora espera o link bater com o arquivo local (md5) antes de apagar a cópia.
+- **PATH do shell do Claude Code** é só `/usr/bin:/bin:/usr/sbin:/sbin`: o `gh` (`/usr/local/bin`) some e `release.py`
+  falha. Lançar processos com `PATH=/usr/local/bin:$PATH`.
 
 ## Ambiente
 - Python do sistema: `/opt/anaconda3/bin/python3` (3.10.13); `agrometeorologiapy` 1.2.0 em modo editável de `~/Python/agrobiblioteca`.
@@ -55,6 +55,12 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-07
+- p04 LATAM (1.5.2) interrompido por desligamento da máquina às 09:04 (shutdown_stall, não panic); geada e CRI já tinham subido.
+- Usuário sugeriu GEE para não ocupar disco; decidido: GEE para validação, e o disco resolvido gravando as
+  variáveis do p04 em faixas + VRT. Testado na CRI: VRT por `/vsicurl/` idêntico ao .tif antigo (resolução cheia e
+  overviews; transform exata). LATAM relançado às 09:39.
 
 ### 2026-12-06
 - Repositório iniciado: `plan.md` (v2, LATAM) + esqueleto (pastas do plan.md §4, `.gitignore`, `CLAUDE.md`,

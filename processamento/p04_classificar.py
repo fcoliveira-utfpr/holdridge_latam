@@ -6,13 +6,17 @@ ETP de Holdridge (58,93 × BT; ETP Penman-Monteith fica para a sensibilidade, V8
 crítica de temperatura (geada=None); a máscara de dias de geada (p04b) entra quando existir.
 Hexágono pelo método "faixas" (D9); região/faixa pela BT térmica (D10, D11); agrometeorologiapy ≥ 1.4.0.
 
-Processa em faixas de linhas (FAIXA_LINHAS) para caber em 8 GiB; as saídas são montadas em GTiff
-temporário e convertidas para COG antes de subir.
+Processa em faixas de linhas (FAIXA_LINHAS) para caber em 8 GiB. O mapa de zonas (pequeno) é montado em GTiff
+temporário e convertido para COG; as variáveis (float32, grandes) saem uma faixa por vez (COG que sobe e é apagado
+na hora) e um .vrt no Release junta as faixas: o pico em disco fica em ~1 GB em vez de ~8 GB.
 
 Saídas:
   Release: holdridge_<dom>_<a0>_<a1>.tif  bandas uint16: zona (código id38*100+região*10+faixa, bruto),
            zona_moda3x3 (mapas), id38, regiao, faixa
-           holdridge_vars_<dom>_<a0>_<a1>.tif  float32: biotemperatura, BT térmica, BT0, P_anual, ETP_anual, razao_ETP
+           holdridge_vars_<dom>_<a0>_<a1>.vrt  mosaic of holdridge_vars_<dom>_<a0>_<a1>_rNNNNN.tif (one COG per
+           row stripe, NNNNN = first row) float32 (K.HD_FLOAT): biotemperatura, BT térmica, BT0, P_anual, ETP_anual, razao_ETP,
+           BT0 corrigida, BT efetiva
+           (runs before 07/12/2026 have a single holdridge_vars_<dom>_<a0>_<a1>.tif; see release.mosaico_ou_tif)
   Git:     dados/legenda_zonas_<dom>.csv e dados/composicao_<dom>_<a0>_<a1>.csv (área por unidade × zona)
 """
 import os
@@ -50,6 +54,34 @@ def _para_cog(gtiff, nome, categorico=False):
     R.publicar(destino)
 
 
+def _vars_stripe_name(saida_vars, r0):
+    return saida_vars.replace(".vrt", f"_r{r0:05d}.tif")
+
+
+def _write_vars_vrt(path, saida_vars, stripes, W, H, perfil, descriptions):
+    """VRT mosaic of the stripe COGs. Sources are relative to the VRT, so it works from the Release URL
+    (/vsicurl/) and survives a change of tag; GDAL uses the stripes' own overviews for reduced reads."""
+    from xml.sax.saxutils import escape
+    gt = ",".join(repr(float(v)) for v in perfil["transform"].to_gdal())   # full precision (== the .tif grid)
+    out = [f'<VRTDataset rasterXSize="{W}" rasterYSize="{H}">',
+           f"  <SRS>{escape(perfil['crs'].to_wkt())}</SRS>", f"  <GeoTransform>{gt}</GeoTransform>"]
+    for b, desc in enumerate(descriptions, 1):
+        out += [f'  <VRTRasterBand dataType="Float32" band="{b}">', f"    <Description>{desc}</Description>",
+                "    <NoDataValue>nan</NoDataValue>"]
+        for r0, h in stripes:
+            out += ["    <SimpleSource>",
+                    f'      <SourceFilename relativeToVRT="1">{_vars_stripe_name(saida_vars, r0)}</SourceFilename>',
+                    f"      <SourceBand>{b}</SourceBand>",
+                    f'      <SourceProperties RasterXSize="{W}" RasterYSize="{h}" DataType="Float32" '
+                    'BlockXSize="512" BlockYSize="512"/>',
+                    f'      <SrcRect xOff="0" yOff="0" xSize="{W}" ySize="{h}"/>',
+                    f'      <DstRect xOff="0" yOff="{r0}" xSize="{W}" ySize="{h}"/>',
+                    "    </SimpleSource>"]
+        out.append("  </VRTRasterBand>")
+    out.append("</VRTDataset>")
+    path.write_text("\n".join(out) + "\n")
+
+
 FROST_NAME = "frost_days_latam_1991_2020.tif"     # p04b; the LatAm map also serves the CRI (same CHELSA grid)
 
 
@@ -69,7 +101,7 @@ def _frost(jan, tr):
 def main(periodo="atual"):
     a0, a1 = C.PERIODOS[periodo]
     saida = f"holdridge_{DOM}_{a0}_{a1}.tif"
-    saida_vars = f"holdridge_vars_{DOM}_{a0}_{a1}.tif"
+    saida_vars = f"holdridge_vars_{DOM}_{a0}_{a1}.vrt"
     if R.existe(saida) and R.existe(saida_vars):
         print(f"{saida}: já no release, pulando")
         return
@@ -85,19 +117,15 @@ def main(periodo="atual"):
     base = dict(driver="GTiff", width=W, height=H, crs=perfil["crs"], transform=tr, tiled=True,
                 blockxsize=512, blockysize=512, compress="deflate", BIGTIFF="IF_SAFER")
     tmp_int = R.temporario(saida.replace(".tif", "_tmp.tif"))
-    tmp_var = R.temporario(saida_vars.replace(".tif", "_tmp.tif"))
+    stripes = []                                  # (first row, rows) of the vars stripes written
     nomes, comp = {}, []
     zona_total = np.zeros((H, W), "uint16")       # para o filtro de moda no domínio inteiro (2 B/pixel)
     area_lin = K.area_km2(tr, (H, 1))[:, 0]
     bandas_int = ["zona", "zona_moda3x3", "id38", "regiao", "faixa"]
 
-    with rasterio.open(tmp_int, "w", **base, count=5, dtype="uint16", nodata=0, predictor=2) as di, \
-         rasterio.open(tmp_var, "w", **base, count=len(K.HD_FLOAT), dtype="float32", nodata=np.nan,
-                       predictor=3) as dv:
+    with rasterio.open(tmp_int, "w", **base, count=5, dtype="uint16", nodata=0, predictor=2) as di:
         for i, k in enumerate(bandas_int, 1):
             di.set_band_description(i, k)
-        for i, k in enumerate(K.HD_FLOAT, 1):
-            dv.set_band_description(i, k)
         for r0 in range(0, H, FAIXA_LINHAS):
             t = time.time()
             h = min(FAIXA_LINHAS, H - r0)
@@ -129,8 +157,17 @@ def main(periodo="atual"):
             di.write(grade(r["id"], "uint16", 0), 3, window=jan)
             di.write(grade(r["regiao"], "uint16", 0), 4, window=jan)
             di.write(grade(r["faixa"], "uint16", 0), 5, window=jan)
-            for i, k in enumerate(K.HD_FLOAT, 1):
-                dv.write(grade(r[k], "float32", np.nan), i, window=jan)
+            # vars: this stripe as its own COG, uploaded and deleted right away (keeps the disk peak small)
+            nome_faixa = _vars_stripe_name(saida_vars, r0)
+            tmp_faixa = R.temporario(nome_faixa.replace(".tif", "_tmp.tif"))
+            perfil_faixa = {**base, "height": h, "transform": rasterio.windows.transform(jan, tr)}
+            with rasterio.open(tmp_faixa, "w", **perfil_faixa, count=len(K.HD_FLOAT), dtype="float32",
+                               nodata=np.nan, predictor=3) as dv:
+                for i, k in enumerate(K.HD_FLOAT, 1):
+                    dv.set_band_description(i, k)
+                    dv.write(grade(r[k], "float32", np.nan), i)
+            _para_cog(tmp_faixa, nome_faixa)
+            stripes.append((r0, h))
             lin = idx // W
             comp.append(pd.DataFrame({"id_adm1": adm1.ravel()[idx], "codigo": r["zona"],
                                       "area_km2": area_lin[r0 + lin]})
@@ -155,7 +192,9 @@ def main(periodo="atual"):
     del zona_total
 
     _para_cog(tmp_int, saida, categorico=True)
-    _para_cog(tmp_var, saida_vars)
+    vrt = R.temporario(saida_vars)
+    _write_vars_vrt(vrt, saida_vars, stripes, W, H, perfil, K.HD_FLOAT)
+    R.publicar(vrt)
 
     leg = pd.DataFrame([(c, c // 100, (c // 10) % 10, c % 10, pt, en) for c, (pt, en) in sorted(nomes.items())],
                        columns=["codigo", "id38", "regiao", "faixa", "classe_pt", "classe_en"])

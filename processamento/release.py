@@ -26,7 +26,7 @@ TAG = "dados-v0.1"                       # trocar a cada versão de dados (dados
 TMP_DIR = C.RAIZ / "dados_brutos" / "_tmp"   # só trânsito; esvaziado após cada upload
 
 # opções GDAL para leitura remota eficiente
-GDAL_ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
+GDAL_ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.vrt",
                 GDAL_HTTP_MULTIRANGE="YES", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
                 VSI_CACHE="TRUE", GDAL_CACHEMAX=256, GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
 
@@ -45,6 +45,13 @@ def vsi(nome, tag=TAG):
     """Caminho GDAL para ler o asset remoto (usa a cópia temporária se ainda não subiu)."""
     local = TMP_DIR / nome
     return str(local) if local.exists() else "/vsicurl/" + url(nome, tag)
+
+
+def mosaico_ou_tif(nome_tif, tag=TAG):
+    """Striped outputs (p04 vars) are published as row-stripe COGs plus a .vrt mosaic; older runs as one .tif.
+    Returns the .vrt name if it is in the Release, otherwise the .tif name."""
+    vrt = nome_tif.replace(".tif", ".vrt")
+    return vrt if existe(vrt, tag) else nome_tif
 
 
 def temporario(nome):

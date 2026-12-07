@@ -269,13 +269,13 @@ def latam_mask():
 # ======================================================================================================
 def cri_zones():
     """Altitudinal belts, humidity (PET ratio), biotemperature, composition per province, Holdridge space."""
-    if not _available("holdridge_cri_1991_2020.tif", "holdridge_vars_cri_1991_2020.tif"):
+    if not _available("holdridge_cri_1991_2020.tif", R.mosaico_ou_tif("holdridge_vars_cri_1991_2020.tif")):
         return
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi("holdridge_cri_1991_2020.tif")) as s:
         belt = s.read(5)
         ext = (s.bounds.left, s.bounds.right, s.bounds.bottom, s.bounds.top)
         land = s.read(1) > 0
-    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi("holdridge_vars_cri_1991_2020.tif")) as s:
+    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(R.mosaico_ou_tif("holdridge_vars_cri_1991_2020.tif"))) as s:
         v = {d: s.read(i + 1) for i, d in enumerate(s.descriptions)}
 
     # 1) altitudinal belt (ordinal: basal → nival)
@@ -348,11 +348,11 @@ REGIONS = {1: "polar", 2: "subpolar", 3: "boreal", 4: "cool temperate", 5: "warm
 
 def latam_zones():
     """Latitudinal regions, altitudinal belts, humidity (PET ratio); country × life-zone heatmap."""
-    if not _available("holdridge_latam_1991_2020.tif", "holdridge_vars_latam_1991_2020.tif"):
+    if not _available("holdridge_latam_1991_2020.tif", R.mosaico_ou_tif("holdridge_vars_latam_1991_2020.tif")):
         return
     region, ext = read_reduced("holdridge_latam_1991_2020.tif", 4)
     belt, _ = read_reduced("holdridge_latam_1991_2020.tif", 5)
-    ratio, _ = read_reduced("holdridge_vars_latam_1991_2020.tif", 6)
+    ratio, _ = read_reduced(R.mosaico_ou_tif("holdridge_vars_latam_1991_2020.tif"), 6)
     land = region.filled(0) > 0
 
     reg_present = [k for k in REGIONS if (region.filled(0) == k).any()]
