@@ -13,18 +13,17 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-1. **Feito (07/12 02h26):** p02 LATAM (36 normais mensais) e p04 LATAM (`holdridge_latam_1991_2020.tif` 6 MiB,
-   `holdridge_vars_latam_1991_2020.tif` 479 MiB; 107 zonas, 38 id38, 20,33 M km²; overviews sem códigos inventados;
-   bandas coerentes). **Problema a resolver:** México 92% "tropical" (49% do país é tropical acima de 1.000 m);
-   causa: BT0 com −6 °C/km nos planaltos (medido ~−4,8) e falta da linha de geada (p04b). Próximo: p04b geada.
-0. (antigo) `p02_normais.py` LATAM (log `logs/p02_normais_latam_*.log`; ~1080 leituras de 208 MiB). Se cair, relançar:
-   `cd processamento && HOLDRIDGE_DOMINIO=LATAM nohup caffeinate -i ../.venv/bin/python -u -W ignore p02_normais.py > ../logs/p02_normais_latam_$(date +%Y%m%d_%H%M).log 2>&1 &`
-   (pula os meses já no Release).
-2. **Feito:** `limites_latam.tif` (v2, 370 unidades, sem ilhas oceânicas) e `dem_latam.tif` (−144 a 6.663 m) no Release.
-3. Depois de p02 e p03: `HOLDRIDGE_DOMINIO=LATAM ... p04_classificar.py` (em faixas de 1.200 linhas; testado na CRI: idêntico).
-4. Quando p04 LATAM terminar: traduzir `processamento/` para inglês (D15) e acrescentar ao
-   `figuras/f01_exploratory.py` os mapas de zonas/faixas da LATAM.
-5. Validação por pontos (V1/V2 estações GHCN-D/GSOD) e funcional (V6); literatura dos mapas nacionais para a discussão.
+1. **Rodando (07/12):** `processamento/encadear_final.sh` (log `logs/encadear_final.log`): geada corrigida
+   (`frost_days_latam_1991_2020.tif`, b −2,4 °C, k 1,05) → p04 CRI → p04 LATAM, biblioteca 1.5.2.
+   Ao retomar: `cat logs/encadear_final.log` e `pgrep -fl "p04|encadear"`. Se parou no meio, relançar
+   `nohup processamento/encadear_final.sh > logs/encadear_final.log 2>&1 &` **depois** de conferir no Release o que
+   já subiu (p04b e p04 pulam o que já existe; se `frost_days_latam_1991_2020.tif` já existir, apagar só a linha do p04b).
+2. Conferir: CRI × 1.4.0 (região 100%; diferenças só por geada); LATAM: % tropical por país (esperado México ~45%,
+   Paraguai ~5%), zonas, legenda, overviews; refazer figuras (`figuras/f01_exploratory.py latam_zones cri_zones`);
+   commit dos CSVs.
+3. Geada: validar no sul do Brasil com estações INMET (BDMEP), já que o GHCN-D não tem TMIN diário no Brasil.
+4. Traduzir `processamento/` para inglês (D15) quando nada estiver rodando.
+5. Validação V1 (entradas × estações), V6 funcional, literatura dos mapas nacionais.
 
 ## Decisões
 | Item | Decisão |
