@@ -16,7 +16,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-os.environ.setdefault("HOLDRIDGE_DOMINIO", "LATAM")
+os.environ.setdefault("HOLDRIDGE_DOMAIN", "LATAM")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "processamento"))
 
 import geopandas as gpd  # noqa: E402
@@ -35,8 +35,8 @@ import release as R  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "exploratory"
 OUT.mkdir(parents=True, exist_ok=True)
-CACHE = C.BRUTOS / "_cache_figures"
-DATA = C.RAIZ / "dados"
+CACHE = C.RAW_DIR / "_cache_figures"
+DATA = C.ROOT / "dados"
 REDUCTION = 8                 # read the 1/8 overview of the LatAm layers (~7 km)
 
 # --- colours (sequential = one hue light→dark; diverging = two poles + grey midpoint) -----------------
@@ -64,14 +64,14 @@ def _save(fig, name):
 
 
 def _available(*names):
-    missing = [n for n in names if not R.existe(n)]
+    missing = [n for n in names if not R.exists(n)]
     if missing:
         print(f"  (skipped: missing {', '.join(missing[:3])}{'…' if len(missing) > 3 else ''})")
     return not missing
 
 
 def _monthly(var):
-    return [C.nome_normal(var).replace(".tif", f"_m{m:02d}.tif") for m in range(1, 13)]
+    return [C.normal_name(var).replace(".tif", f"_m{m:02d}.tif") for m in range(1, 13)]
 
 
 def read_reduced(name, band=1, f=REDUCTION):
@@ -269,13 +269,13 @@ def latam_mask():
 # ======================================================================================================
 def cri_zones():
     """Altitudinal belts, humidity (PET ratio), biotemperature, composition per province, Holdridge space."""
-    if not _available("holdridge_cri_1991_2020.tif", R.mosaico_ou_tif("holdridge_vars_cri_1991_2020.tif")):
+    if not _available("holdridge_cri_1991_2020.tif", R.vrt_or_tif("holdridge_vars_cri_1991_2020.tif")):
         return
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi("holdridge_cri_1991_2020.tif")) as s:
         belt = s.read(5)
         ext = (s.bounds.left, s.bounds.right, s.bounds.bottom, s.bounds.top)
         land = s.read(1) > 0
-    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(R.mosaico_ou_tif("holdridge_vars_cri_1991_2020.tif"))) as s:
+    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(R.vrt_or_tif("holdridge_vars_cri_1991_2020.tif"))) as s:
         v = {d: s.read(i + 1) for i, d in enumerate(s.descriptions)}
 
     # 1) altitudinal belt (ordinal: basal → nival)
@@ -348,11 +348,11 @@ REGIONS = {1: "polar", 2: "subpolar", 3: "boreal", 4: "cool temperate", 5: "warm
 
 def latam_zones():
     """Latitudinal regions, altitudinal belts, humidity (PET ratio); country × life-zone heatmap."""
-    if not _available("holdridge_latam_1991_2020.tif", R.mosaico_ou_tif("holdridge_vars_latam_1991_2020.tif")):
+    if not _available("holdridge_latam_1991_2020.tif", R.vrt_or_tif("holdridge_vars_latam_1991_2020.tif")):
         return
     region, ext = read_reduced("holdridge_latam_1991_2020.tif", 4)
     belt, _ = read_reduced("holdridge_latam_1991_2020.tif", 5)
-    ratio, _ = read_reduced(R.mosaico_ou_tif("holdridge_vars_latam_1991_2020.tif"), 6)
+    ratio, _ = read_reduced(R.vrt_or_tif("holdridge_vars_latam_1991_2020.tif"), 6)
     land = region.filled(0) > 0
 
     reg_present = [k for k in REGIONS if (region.filled(0) == k).any()]

@@ -11,7 +11,7 @@ before and after.
 Station files are read one by one from the NOAA open-data bucket (no local copy kept).
 Output (git): dados/v02_frost_stations.csv (one row per station) and the fitted b, k in the printout.
 
-Usage: HOLDRIDGE_DOMINIO=LATAM python v02_frost_stations.py
+Usage: HOLDRIDGE_DOMAIN=LATAM python v02_frost_stations.py
 """
 import io
 from concurrent.futures import ThreadPoolExecutor
@@ -25,7 +25,7 @@ import config as C
 import release as R
 
 BUCKET = "https://noaa-ghcn-pds.s3.amazonaws.com"
-OUT = C.RAIZ / "dados" / "v02_frost_stations.csv"
+OUT = C.ROOT / "dados" / "v02_frost_stations.csv"
 DAYS = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 MIN_YEARS = 15
 
@@ -38,9 +38,9 @@ def stations():
                       sep=r"\s+", header=None, names=["id", "lat", "lon", "el", "y0", "y1"])
     inv = inv[(inv.el == "TMIN") & (inv.y0 <= 2006) & (inv.y1 >= 2005)]
     st = st[st.id.isin(inv.id)]
-    st = st[(st.lon > C.OESTE) & (st.lon < C.LESTE) & (st.lat > C.SUL) & (st.lat < C.NORTE)]
+    st = st[(st.lon > C.WEST) & (st.lon < C.EAST) & (st.lat > C.SOUTH) & (st.lat < C.NORTH)]
     # inside the land mask
-    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(f"limites_{C.DOMINIO.lower()}.tif")) as s:
+    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(f"limites_{C.DOMAIN.lower()}.tif")) as s:
         st["id_adm1"] = [v[1] for v in s.sample(zip(st.lon, st.lat))]
     return st[st.id_adm1 > 0].reset_index(drop=True)
 
@@ -75,14 +75,14 @@ def gridded(st):
     g = {}
     with rasterio.Env(**R.GDAL_ENV):
         with rasterio.open(R.vsi("frost_days_latam_1991_2020.tif")) as s:
-            g["frost_grid"] = [v[0] * float(s.tags()["escala"]) if v[0] != s.nodata else np.nan for v in s.sample(pts)]
+            g["frost_grid"] = [v[0] * float(s.tags()[R.SCALE_TAG]) if v[0] != s.nodata else np.nan for v in s.sample(pts)]
         with rasterio.open(R.vsi("era5land_tmin_stats_latam_1991_2020.tif")) as s:
             e = np.array([v for v in s.sample(pts)])
         for m in range(1, 13):
             g[f"sd_m{m:02d}"] = e[:, 12 + m - 1]
-            with rasterio.open(R.vsi(C.nome_normal("tasmin").replace(".tif", f"_m{m:02d}.tif"))) as s:
+            with rasterio.open(R.vsi(C.normal_name("tasmin").replace(".tif", f"_m{m:02d}.tif"))) as s:
                 g[f"tmin_grid_m{m:02d}"] = [v[0] * 0.01 if v[0] != s.nodata else np.nan for v in s.sample(pts)]
-        with rasterio.open(R.vsi(f"dem_{C.DOMINIO.lower()}.tif")) as s:
+        with rasterio.open(R.vsi(f"dem_{C.DOMAIN.lower()}.tif")) as s:
             g["elev_grid"] = [v[0] for v in s.sample(pts)]
     return pd.DataFrame(g)
 
@@ -115,7 +115,7 @@ def main():
           f"median {np.nanmedian(bias):+.2f} °C", flush=True)
 
     obs = st.frost_obs.to_numpy()
-    thr = C.LIMIAR_GEADA
+    thr = C.FROST_THRESHOLD
 
     def report(nome, pred):
         a = np.mean((obs >= thr) == (pred >= thr))
@@ -140,7 +140,7 @@ def main():
         a = np.mean((obs >= lim) == (st.frost_fit >= lim))
         print(f"  agreement at {nome} d/yr with the correction: {100 * a:.1f}%")
     st.round(3).to_csv(OUT, index=False)
-    print(f"→ {OUT.relative_to(C.RAIZ)}  (b = {b:+.2f}, k = {k:.2f})")
+    print(f"→ {OUT.relative_to(C.ROOT)}  (b = {b:+.2f}, k = {k:.2f})")
 
 
 if __name__ == "__main__":

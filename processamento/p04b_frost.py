@@ -3,7 +3,7 @@
 
 The library uses frost only to split the 12–24 °C rows (warm temperate with frost × subtropical without) and the
 lower montane × premontane belts. Lugo et al. (1999) call a site frosty with ≥ 0.5 frost days per year
-(C.LIMIAR_GEADA; sensitivity 0.1 and 1).
+(C.FROST_THRESHOLD; sensitivity 0.1 and 1).
 
 Method (no daily 1 km data needed):
   1. ERA5-Land daily Tmin (Earth Engine, 0.1°): for each calendar month, mean and standard deviation of the
@@ -19,7 +19,7 @@ Outputs (Release):
   frost_days_latam_1991_2020.tif            uint16 × 0.1 day/yr at the CHELSA grid
 Resumable: per-month checkpoints in dados_brutos/_tmp/era5_frost/; each published asset is skipped.
 
-Usage: HOLDRIDGE_DOMINIO=LATAM python p04b_frost.py [era5|calibrate|frost|all]
+Usage: HOLDRIDGE_DOMAIN=LATAM python p04b_frost.py [era5|calibrate|frost|all]
 """
 import io
 import sys
@@ -33,20 +33,20 @@ from rasterio.transform import from_origin
 import config as C
 import release as R
 
-DOM = C.DOMINIO.lower()
+DOM = C.DOMAIN.lower()
 GEE_PROJECT = "mapbiomas-brazil"
 ERA5_RES = 0.1
 YEARS = range(1991, 2021)
-CKPT = R.temporario("era5_frost")
+CKPT = R.temp_path("era5_frost")
 ERA5_NAME = f"era5land_tmin_stats_{DOM}_1991_2020.tif"
 FROST_NAME = f"frost_days_{DOM}_1991_2020.tif"
 DAYS = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 
 
 def era5_grid():
-    w = int(round((C.LESTE - C.OESTE) / ERA5_RES))
-    h = int(round((C.NORTE - C.SUL) / ERA5_RES))
-    return w, h, from_origin(C.OESTE, C.NORTE, ERA5_RES, ERA5_RES)
+    w = int(round((C.EAST - C.WEST) / ERA5_RES))
+    h = int(round((C.NORTH - C.SOUTH) / ERA5_RES))
+    return w, h, from_origin(C.WEST, C.NORTH, ERA5_RES, ERA5_RES)
 
 
 def _year_month(year, month):
@@ -60,8 +60,8 @@ def _year_month(year, month):
                         col.map(lambda i: i.lt(0)).sum().rename("f"), col.count().rename("n")]).toFloat()
     req = {"expression": img, "fileFormat": "NPY",
            "grid": {"dimensions": {"width": w, "height": h},
-                    "affineTransform": {"scaleX": ERA5_RES, "shearX": 0, "translateX": C.OESTE,
-                                        "shearY": 0, "scaleY": -ERA5_RES, "translateY": C.NORTE},
+                    "affineTransform": {"scaleX": ERA5_RES, "shearX": 0, "translateX": C.WEST,
+                                        "shearY": 0, "scaleY": -ERA5_RES, "translateY": C.NORTH},
                     "crsCode": "EPSG:4326"}}
     for t in range(6):
         try:
@@ -75,7 +75,7 @@ def _year_month(year, month):
 
 
 def era5():
-    if R.existe(ERA5_NAME):
+    if R.exists(ERA5_NAME):
         print(f"{ERA5_NAME}: already in the Release")
         return
     import ee
@@ -102,10 +102,10 @@ def era5():
         np.savez_compressed(f, mean=mean.astype("float32"), sd=sd.astype("float32"), frac=frac.astype("float32"))
         print(f"  ERA5-Land month {m:02d}: {(time.time() - t) / 60:.1f} min", flush=True)
 
-    dest = R.temporario(ERA5_NAME)
-    perfil = dict(width=w, height=h, count=36, dtype="float32", crs="EPSG:4326", transform=tr, nodata=np.nan,
-                  **{**R.PERFIL_COG, "predictor": 3})
-    with rasterio.open(dest, "w", **perfil) as dst:
+    dest = R.temp_path(ERA5_NAME)
+    profile = dict(width=w, height=h, count=36, dtype="float32", crs="EPSG:4326", transform=tr, nodata=np.nan,
+                  **{**R.COG_PROFILE, "predictor": 3})
+    with rasterio.open(dest, "w", **profile) as dst:
         for m in range(1, 13):
             z = np.load(CKPT / f"m{m:02d}.npz")
             for j, k in enumerate(("mean", "sd", "frac")):
@@ -114,7 +114,7 @@ def era5():
                 dst.set_band_description(b, f"{dict(mean='tmin_mean', sd='tmin_sd', frac='frost_frac')[k]}_m{m:02d}")
         dst.update_tags(source="ERA5-Land DAILY_AGGR temperature_2m_min (Earth Engine)", period="1991-2020",
                         units="degC; frost_frac = fraction of days with Tmin < 0")
-    R.publicar(dest)
+    R.publish(dest)
 
 
 def _era5_stats():
@@ -141,7 +141,7 @@ def calibrate():
     days_mod = np.nansum(np.where(ok, norm.cdf(-mean / (k * sd)), np.nan) * DAYS[:, None, None], 0)
     land = ok.any(0)
     o, p = days_obs[land], days_mod[land]
-    thr = C.LIMIAR_GEADA
+    thr = C.FROST_THRESHOLD
     agree = np.mean((o >= thr) == (p >= thr))
     print(f"k = {k:.3f}; frost days/yr model vs ERA5-Land: r = {np.corrcoef(o, p)[0, 1]:.3f}, "
           f"MAE = {np.mean(np.abs(p - o)):.2f} d; frost/no-frost agreement at {thr} d/yr = {100 * agree:.1f}%")
@@ -150,7 +150,7 @@ def calibrate():
 
 def frost(k=None):
     """Frost days per year at 1 km from the CHELSA tasmin normals and the ERA5-Land daily sd."""
-    if R.existe(FROST_NAME):
+    if R.exists(FROST_NAME):
         print(f"{FROST_NAME}: already in the Release")
         return
     from rasterio.enums import Resampling
@@ -158,7 +158,7 @@ def frost(k=None):
     from rasterio.windows import Window
     from scipy.ndimage import distance_transform_edt
     from scipy.stats import norm
-    from p02_normais import ler_normal_mes
+    from p02_normals import read_monthly_normal
     b = C.FROST_BIAS or 0.0
     k = k or C.FROST_K or calibrate()
     print(f"frost model: Tmin + {b:+.2f} °C, sd × {k:.3f}", flush=True)
@@ -170,22 +170,22 @@ def frost(k=None):
         sd[m] = sd[m][tuple(idx)]
     w, h, tr_e = era5_grid()
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(f"dem_{DOM}.tif")) as s:
-        perfil = s.profile
-    H, W, tr = perfil["height"], perfil["width"], perfil["transform"]
-    dest = R.temporario(FROST_NAME.replace(".tif", "_tmp.tif"))
-    base = dict(driver="GTiff", width=W, height=H, crs=perfil["crs"], transform=tr, tiled=True, blockxsize=512,
+        profile = s.profile
+    H, W, tr = profile["height"], profile["width"], profile["transform"]
+    dest = R.temp_path(FROST_NAME.replace(".tif", "_tmp.tif"))
+    base = dict(driver="GTiff", width=W, height=H, crs=profile["crs"], transform=tr, tiled=True, blockxsize=512,
                 blockysize=512, compress="deflate", predictor=2, count=1, dtype="uint16", nodata=65535)
     STRIP = 1200
     with rasterio.open(dest, "w", **base) as dst:
         for r0 in range(0, H, STRIP):
             t = time.time()
             hh = min(STRIP, H - r0)
-            jan = Window(0, r0, W, hh)
-            tr_s = rasterio.windows.transform(jan, tr)
+            win = Window(0, r0, W, hh)
+            tr_s = rasterio.windows.transform(win, tr)
             days = np.zeros((hh, W), "float32")
             valid = np.ones((hh, W), bool)
             for m in range(1, 13):
-                tmin = ler_normal_mes("tasmin", m, "atual", jan)
+                tmin = read_monthly_normal("tasmin", m, "current", win)
                 s_m = np.empty((hh, W), "float32")
                 reproject(sd[m - 1], s_m, src_transform=tr_e, src_crs="EPSG:4326", dst_transform=tr_s,
                           dst_crs="EPSG:4326", resampling=Resampling.bilinear)
@@ -193,18 +193,18 @@ def frost(k=None):
                 days += DAYS[m - 1] * norm.cdf(-(tmin + b) / (k * s_m)).astype("float32")
                 del tmin, s_m
             out = np.where(valid, np.round(days * 10), 65535).astype("uint16")
-            dst.write(out, 1, window=jan)
+            dst.write(out, 1, window=win)
             print(f"  rows {r0}–{r0 + hh}: {time.time() - t:.0f} s", flush=True)
         dst.set_band_description(1, "frost_days_per_year")
-        dst.update_tags(escala=0.1, units="days/yr", k=f"{k:.4f}", bias=f"{b:.3f}", period="1991-2020",
+        dst.update_tags(**{R.SCALE_TAG: 0.1}, units="days/yr", k=f"{k:.4f}", bias=f"{b:.3f}", period="1991-2020",
                         method="sum_m N_m*Phi(-(Tmin_m+bias)/(k*sd_m)); Tmin CHELSA V2.1 normal, sd ERA5-Land "
                                "daily; bias and k from GHCN-D stations (v02_frost_stations.py)")
-    cog = R.temporario(FROST_NAME)
+    cog = R.temp_path(FROST_NAME)
     from rasterio.shutil import copy as rio_copy
     rio_copy(dest, cog, driver="COG", compress="DEFLATE", predictor=2, blocksize=512, overviews="AUTO",
              resampling="AVERAGE", BIGTIFF="IF_SAFER")
     dest.unlink()
-    R.publicar(cog)
+    R.publish(cog)
 
 
 if __name__ == "__main__":

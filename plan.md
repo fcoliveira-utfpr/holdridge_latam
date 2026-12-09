@@ -211,17 +211,17 @@ holdridge_latam/
 │   ├── config.py · classif.py
 │   ├── p00_externos.py         # GADM, GHCN-D/GSOD, RESOLVE, MapBiomas, MODIS/GEDI/CCI (via GEE), mapas nacionais
 │   ├── p01_baixar_clima.py     # CHELSA (mensal + W5E5 Tmin diária), CRU, TerraClimate/ERA5-Land/CHIRPS (GEE)
-│   ├── p02_normais.py          # 1961–90, 1991–2020, normais móveis (método delta)
-│   ├── p03_limites.py          # países + nível 1, rasterização, máscara (sem ilhas oceânicas)
-│   ├── p04_classificar.py      # Holdridge completo + id38 + pertinência
-│   ├── p04b_geada.py           # linha de geada
+│   ├── p02_normals.py          # 1961–90, 1991–2020, normais móveis (método delta)
+│   ├── p03_boundaries.py       # países + nível 1, rasterização, máscara (sem ilhas oceânicas)
+│   ├── p04_classify.py         # Holdridge completo + id38 + pertinência
+│   ├── p04b_frost.py           # linha de geada
 │   ├── p05_estabilidade.py
 │   ├── p06_unidades.py         # países/estados: composição, médias, CSV
 │   ├── p07_camadas.py
 │   ├── p08_validacao.py        # V1–V10 (V5 = mapas nacionais)
 │   ├── p09_tendencias.py       # 3.4 A–G
 │   ├── p10_artigo.py
-│   └── executar_tudo.py
+│   └── run_all.py
 ├── mapas_nacionais/            # inventário + rasters harmonizados (legenda comum)
 ├── gee/                        # holdridge.js (paridade), app.js, export_*.js
 ├── dados/ · atlas/ · artigo/

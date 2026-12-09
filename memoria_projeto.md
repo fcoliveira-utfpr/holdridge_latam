@@ -20,8 +20,11 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 2. **Feito (07/12):** CRI 1.5.2 + geada × 1.4.0 (linha crítica): **idênticas pixel a pixel** (zona, id38, região, faixa).
    Os 985 px com geada (≥ 0,5 d/ano) estão acima de 2433 m (mediana 2852 m), só nas faixas montana/subalpina, onde a geada
    não muda a classe. Commit dos CSVs/código das faixas: 721c2fa.
-3. Geada: validar no sul do Brasil com estações INMET (BDMEP), já que o GHCN-D não tem TMIN diário no Brasil.
-4. Traduzir `processamento/` para inglês (D15) quando nada estiver rodando.
+3. Geada: validar no sul do Brasil com estações INMET, já que o GHCN-D não tem TMIN diário no Brasil.
+   **Bloqueado (08/12):** o portal do INMET (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`, horários
+   das automáticas desde 2000) recusa o user-agent do curl/requests; o download com user-agent de navegador foi
+   barrado pelo modo automático do Claude Code. Falta o usuário decidir: liberar esse acesso ou baixar os zips à mão.
+4. **Feito (08/12):** `processamento/` em inglês (D15). Ver Diário.
 5. Validação V1 (entradas × estações), V6 funcional, literatura dos mapas nacionais.
 
 ## Decisões
@@ -30,18 +33,18 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 | D1 Domínio | México + América Central + América do Sul continental; sem Antilhas/ilhas oceânicas |
 | D8 Nome | `holdridge_latam` |
 | D16 GEE | processar com `ee.Initialize(project="mapbiomas-brazil")`; assets sobem em `projects/fcoliveira/assets/` |
-| D15 Idioma | Inglês em figuras, código, comentários (o artigo é em inglês); conversa e memória em português |
+| D15 Idioma | Inglês em figuras, código, comentários (o artigo é em inglês); conversa e memória em português. Contrato dos dados fica como está: nomes de assets, chaves de tags (`escala`…), nomes/colunas dos CSVs em `dados/`, chaves da agrometeorologiapy (2026-12-08) |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
 | D10 Região | BT0 sem a correção de latitude dos meses quentes; tropical se BT0 ≥ 24 °C; fuzzy de Lugo só nas fileiras frias (2026-12-06) |
 | D12 Validação V5 | Sem acesso aos mapas nacionais digitais (CR, ARG etc.): a comparação com eles vai para a **discussão, com dados da literatura** (áreas/percentuais publicados por zona); a validação quantitativa usa os pontos (estações V1/V2, funcional V6, ecorregiões V7). Mapas digitais entram se aparecerem (2026-12-06) |
 | D13 Normais LATAM | Um COG por variável e mês no Release, inteiro escalado (tas int16 ×0,01; pr/pet uint16 ×0,1); máquina com 8 GiB de RAM e ~10 GB livres: leitura acumulada, no máx. 3 recortes em memória (2026-12-06) |
 | D14 Ilhas | Fica a parte ligada ao continente por cadeia de terras com saltos ≤ 100 km (`DIST_ILHA_KM`); fora também `ADM1_EXCLUIR` (San Andrés y Providencia, Dependencias Federales). Saem Galápagos, Juan Fernández/Desventuradas/Rapa Nui, Revillagigedo, Guadalupe, Islas del Cisne, Noronha, Trindade (2026-12-06) |
 | D11 BT térmica | Uma só biotemperatura térmica (sem correção de latitude, meses limitados a [0, 30], >30 vale 30) para região, faixa e fileira do hexágono; a BT corrigida de Holdridge só na ETP e na razão ETP (umidade). Ver Adendo 1 da especificação (2026-12-06) |
-| Prova de conceito | Costa Rica (`HOLDRIDGE_DOMINIO=CRI`, padrão do `config.py`) |
+| Prova de conceito | Costa Rica (`HOLDRIDGE_DOMAIN=CRI`, padrão do `config.py`) |
 | Ambiente | `.venv` do projeto (o Python do Anaconda tem `affine` incompatível com rasterio) |
 | Grade | CHELSA V2.1 nativa (~1 km), sem reamostragem, como na série |
 | **Arquivos pesados** | **Nada pesado fica na máquina.** Entradas CHELSA lidas por `/vsicurl/` (só a janela), normais calculadas em memória; saídas gravadas como COG em `dados_brutos/_tmp/`, enviadas ao GitHub Release (`processamento/release.py`, tag `dados-v0.1`) e apagadas; leitura posterior pela URL do Release via `/vsicurl/`. Repositório precisa ser público. Limite de 2 GiB por asset (2026-12-06) |
-| **Variáveis do p04 em faixas** | `holdridge_vars_<dom>_<per>.vrt` no Release junta `..._rNNNNN.tif` (um COG por faixa de 1200 linhas, sobe e é apagado na hora; fontes relativas ao VRT). Pico em disco ~1 GB em vez de ~8 GB (o disco tem ~9 GB livres). Zonas (uint16, ~10 MB) seguem num .tif só. Ler com `release.mosaico_ou_tif(nome.tif)`. GEE fica para a validação (mapas finais em `projects/fcoliveira/assets`), não como armazenamento (2026-12-07) |
+| **Variáveis do p04 em faixas** | `holdridge_vars_<dom>_<per>.vrt` no Release junta `..._rNNNNN.tif` (um COG por faixa de 1200 linhas, sobe e é apagado na hora; fontes relativas ao VRT). Pico em disco ~1 GB em vez de ~8 GB (o disco tem ~9 GB livres). Zonas (uint16, ~10 MB) seguem num .tif só. Ler com `release.vrt_or_tif(name.tif)`. GEE fica para a validação (mapas finais em `projects/fcoliveira/assets`), não como armazenamento (2026-12-07) |
 
 ## Lições
 - **Overviews de COG:** mapas de categorias (limites, zonas) precisam de overviews por moda (`release.PERFIL_COG_CAT`);
@@ -57,6 +60,17 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-08
+- `processamento/` traduzido para o inglês (D15): identificadores, docstrings, comentários e mensagens. Arquivos
+  renomeados com `git mv`: `p02_normals`, `p03_boundaries`, `p04_classify`, `run_all`, `rebuild_overviews`,
+  `chain_*.sh`. `config`: `DOMAIN`, `WEST/SOUTH/EAST/NORTH`, `FROST_THRESHOLD`, `HEXAGON_METHOD`, `REGION_BY`,
+  `normal_name`, períodos `current`/`reference`; `release`: `temp_path`, `publish`, `exists`, `vrt_or_tif`,
+  `COG_PROFILE(_CAT)`, `SCALE_TAG`. Variável de ambiente `HOLDRIDGE_DOMAIN` (a antiga ainda vale);
+  `HOLDRIDGE_SEM_GEADA` → `HOLDRIDGE_NO_FROST`. `f01_exploratory.py`, `CLAUDE.md` e `plan.md` atualizados.
+  Conferência: p04 CRI rodado com o código novo sem publicar → idêntico ao Release pixel a pixel (5 bandas de
+  zonas + 8 de variáveis); CSVs de `dados/` iguais.
+- Validação da geada com INMET: bloqueada no download (ver Próxima ação 3).
 
 ### 2026-12-07
 - p04 LATAM (1.5.2) interrompido por desligamento da máquina às 09:04 (shutdown_stall, não panic); geada e CRI já tinham subido.
