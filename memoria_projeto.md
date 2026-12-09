@@ -24,8 +24,27 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    **Bloqueado (08/12):** o portal do INMET (`portal.inmet.gov.br/uploads/dadoshistoricos/<ano>.zip`, horários
    das automáticas desde 2000) recusa o user-agent do curl/requests; o download com user-agent de navegador foi
    barrado pelo modo automático do Claude Code. Falta o usuário decidir: liberar esse acesso ou baixar os zips à mão.
-4. **Feito (08/12):** `processamento/` em inglês (D15). Ver Diário.
-5. Validação V1 (entradas × estações), V6 funcional, literatura dos mapas nacionais.
+4. **Feito (08/12):** `processamento/` em inglês (D15); commit 7610b8e (09/12).
+5. **Rodando sozinho desde 09/12 17:27 — `processamento/chain_validation.sh`** (log `logs/chain_validation_20261209.log`,
+   sob `caffeinate`): espera a agregação INMET Tmin → cancela os exports em lote do GEE (fila do mapbiomas-brazil
+   parada > 1 h) → roda **v02b** (`v02b_frost_official.py`: dias de geada INMET diário + OMM Argentina + GHCN-D ×
+   mapa publicado e modelo reajustado por conjunto → `dados/v02b_frost_{official,fit}.csv`) → espera o V1 →
+   2ª passada de download (refaz falhas de rede) → análise V1 (`dados/v01_inputs_{t,p,tmin,summary}_latam.csv`).
+   **Ao voltar:** ler os logs `v02b_frost_official_*`, `v01_inputs_latam_*_analyse`; decidir com o usuário a
+   correção regional da geada (b por região) e, se mudar, refazer p04b + p04 LATAM. Commitar scripts novos
+   (`v01_input_stations`, `wmo_normals`, `gee_inmet_tmin`, `v02b_frost_official`, `chain_validation.sh`, `release.py`).
+   Detalhes do V1: V1 LATAM, `processamento/v01_input_stations.py` (relançado após a correção do CA do
+   GDAL; retoma do cache `dados_brutos/v01_cache_latam/`). Camadas, nessa prioridade na deduplicação (nº WMO ou < 2 km):
+   **normais oficiais 1991–2020** (INMET em `inmet/`, coordenadas em `inmet/estacoes_inmet.csv` vindas do asset GEE;
+   OMM/NCEI dos outros países em `wmo/` → `dados/wmo_normals_9120_latam.csv` por `processamento/wmo_normals.py`),
+   GHCN-D, GSOD. Variáveis t, p e tmin (tmin só oficiais, × `tasmin` CHELSA). Log `logs/v01_inputs_latam_20261209_1605.log`.
+   **Achado (teste tmin, 698 estações oficiais):** CHELSA mais quente na Tmin em todo o domínio: ME +0,69 °C BRA
+   (INMET), +1,51 ARG, +0,48 COL, +0,75 PER, +1,1 PRY, +1,2 URY; ao sul de 22°S no JJA mediana +1,3 °C. O
+   `FROST_BIAS = −2,4` (GHCN-D, 98% México) provavelmente exagera a geada no Sul → **pendente decidir correção
+   regional** depois de validar com dias de geada reais: OMM Argentina (99 estações, parâmetro 13 ≤ 0 °C; os outros
+   países usam 5/10/15 °C no mesmo código) e Tmin diária do asset GEE `observados_inmet/Tmin` (só `preenchido == 0`).
+   Se mudar: refazer p04b + p04 LATAM (~3 h).
+6. Depois: V6 funcional, literatura dos mapas nacionais.
 
 ## Decisões
 | Item | Decisão |
@@ -60,6 +79,15 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-09
+- Fontes oficiais de normais 1991–2020: INMET (planilhas em `inmet/`, 146–234 estações convencionais, método OMM
+  1203, TMC = média compensada; sem geada) e normais OMM/NCEI (accession 0253808; 11 países da AS + MEX, GTM, BLZ,
+  SLV, CRI; faltam EC, BO, HN, NI, PA, GF). Bug do ambiente: GDAL do rasterio não reconhecia a cadeia nova da
+  Let's Encrypt (YR2) de release-assets.githubusercontent.com → `GDAL_CURL_CA_BUNDLE=certifi.where()` em `release.py`.
+- Commit da tradução (7610b8e). V1 escrito (`v01_input_stations.py`, critérios da série como no Chile p08) e
+  lançado para LATAM. GHCN-D no domínio: 4.094 estações na máscara (≈ 2.900 no México); GSOD completa o resto
+  (≈ 260 no Brasil). INMET (geada) segue aguardando a decisão do usuário.
 
 ### 2026-12-08
 - `processamento/` traduzido para o inglês (D15): identificadores, docstrings, comentários e mensagens. Arquivos

@@ -21,6 +21,8 @@ import subprocess
 import time
 from pathlib import Path
 
+import certifi
+
 import config as C
 
 REPO = "fcoliveira-utfpr/holdridge_latam"
@@ -29,7 +31,10 @@ TMP_DIR = C.ROOT / "dados_brutos" / "_tmp"   # transit only; emptied after each 
 SCALE_TAG = "escala"                     # raster tag holding the integer scale factor (data contract)
 
 # GDAL options for efficient remote reading
-GDAL_ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.vrt",
+# GDAL_CURL_CA_BUNDLE: the CA bundle shipped inside the rasterio wheel lacks the newer Let's Encrypt chain that
+# release-assets.githubusercontent.com uses since Dec 2026 ("SSL certificate problem" on every /vsicurl/ read)
+GDAL_ENV = dict(GDAL_CURL_CA_BUNDLE=certifi.where(),
+                GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif,.vrt",
                 GDAL_HTTP_MULTIRANGE="YES", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
                 VSI_CACHE="TRUE", GDAL_CACHEMAX=256, GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="3")
 

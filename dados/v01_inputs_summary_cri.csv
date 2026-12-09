@@ -1,0 +1,21 @@
+variable,group,grid,stations,scale,n,ME,MAE,RMSE,r,d,c,same_log2_interval_%
+t,all (pooled),raw,4,annual,4,-1.5109,1.5109,1.6017,0.9815,0.8995,0.8828,100.0
+t,all (pooled),raw,4,monthly normals,48,-1.5109,1.5109,1.6407,0.975,0.9029,0.8803,
+t,all (pooled),elevation-adjusted,4,annual,4,-1.5139,1.5139,1.5862,0.9854,0.9028,0.8896,100.0
+t,all (pooled),elevation-adjusted,4,monthly normals,48,-1.5139,1.5139,1.6256,0.9785,0.9058,0.8864,
+t,network ghcnd,raw,2,annual,2,-1.3813,1.3813,1.5385,1.0,0.9262,0.9262,100.0
+t,network ghcnd,raw,2,monthly normals,24,-1.3813,1.3813,1.6005,0.9913,0.9266,0.9186,
+t,network ghcnd,elevation-adjusted,2,annual,2,-1.4253,1.4253,1.5473,1.0,0.9275,0.9275,100.0
+t,network ghcnd,elevation-adjusted,2,monthly normals,24,-1.4253,1.4253,1.6089,0.9915,0.9278,0.9199,
+t,network gsod,raw,4,annual,4,-1.4938,1.4938,1.5799,0.9823,0.9028,0.8868,100.0
+t,network gsod,raw,4,monthly normals,48,-1.4938,1.4938,1.6197,0.9757,0.9058,0.8838,
+t,network gsod,elevation-adjusted,4,annual,4,-1.5169,1.5169,1.59,0.9852,0.9022,0.8889,100.0
+t,network gsod,elevation-adjusted,4,monthly normals,48,-1.5169,1.5169,1.6295,0.9784,0.9052,0.8857,
+t,elevation <500 m,raw,2,annual,2,-1.7149,1.7149,1.7491,1.0,0.5734,0.5734,100.0
+t,elevation <500 m,raw,2,monthly normals,24,-1.7149,1.7149,1.7875,0.9637,0.6586,0.6346,
+t,elevation <500 m,elevation-adjusted,2,annual,2,-1.6826,1.6826,1.7176,1.0,0.5786,0.5786,100.0
+t,elevation <500 m,elevation-adjusted,2,monthly normals,24,-1.6826,1.6826,1.7567,0.9636,0.6646,0.6403,
+t,elevation 500–1500 m,raw,2,annual,2,-1.3069,1.3069,1.4394,-1.0,0.2644,-0.2644,100.0
+t,elevation 500–1500 m,raw,2,monthly normals,24,-1.3069,1.3069,1.4794,0.3521,0.4204,0.1481,
+t,elevation 500–1500 m,elevation-adjusted,2,annual,2,-1.3453,1.3453,1.443,-1.0,0.2847,-0.2847,100.0
+t,elevation 500–1500 m,elevation-adjusted,2,monthly normals,24,-1.3453,1.3453,1.4829,0.4637,0.4346,0.2016,
