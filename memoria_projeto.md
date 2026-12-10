@@ -13,6 +13,18 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+00. **Feito (10/12 ~21h): V2 biotemperatura** (`processamento/v02g_biotemperature.py`, log
+   `logs/v02g_biotemperature_20261210_1941.log`; Release `v02g_biotemperature_{stations,summary}.csv`; figura
+   `figuras/validation/v02g_biotemperature.png`). 2731 estações (2320 GHCN-D, 2374 no México; só 264 na América do Sul
+   e 12 acima de 3000 m → cauda fria mal amostrada). **Método (BT das normais mensais × BT horária da própria
+   estação, senoide TMIN–TMAX, 0–30 °C):** mensal superestima +0,40 °C (MAE 0,41; P95 1,1); +0,77 na fileira ≥ 24 °C
+   e +0,69 abaixo de 500 m (horas > 30 °C escondidas em meses de média < 30); −0,2 a −0,3 nas fileiras frias (horas
+   < 0 °C). Regressão BT_hora = 1,12 + 0,93·BT_mês. **6,3% das estações trocam de fileira** (8,6% na fileira 12–24 →
+   o mensal empurra para ≥ 24 °C, o limite tropical/subtropical). Diária sem curva horária já pega quase tudo
+   (BT_dia − BT_hora +0,36). **Total (mapa CHELSA × BT horária):** ME +0,60, MAE 1,17 °C, 12,4% trocam de fileira;
+   ajuste de altitude 6 °C/km não melhora (como no V1). GSOD (América do Sul) mapa −0,47 °C; GHCN-D (México) +0,79.
+   **Decisão pendente do usuário:** manter a BT mensal (como Holdridge/Lugo usaram para fixar os limites; recomendado,
+   com o viés no artigo) ou rodar variante V8 com BT horária estimada de tasmax/tasmin do CHELSA (~2 h p04).
 0a. **Feito (10/12 19:16): geada calibrada (D20) + validação GSOD + sensibilidade V8** — `chain_frost_calibrated.sh`
    (log `logs/chain_frost_calibrated_20261210_b.log`; 1ª tentativa caiu por rede no CHELSA → `release.retry`).
    **Mudança de zona do mapa principal (v02d):** × campo da Tmin (`_tminfield`) 1,0% da LATAM (200 mil km²), × b −2,4
@@ -117,6 +129,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-10
+- Noite (2): V2 biotemperatura (v02g) — resultados no item 00. Commit da geada calibrada (06c2cd4) enviado.
 - Noite: GSOD diário (v02e) achou geada exagerada no Paraguai → campo calibrado pela geada (v02f, D20); cadeia
   `chain_frost_calibrated.sh` refez p04b/p04 LATAM/CRI, validação e sensibilidade V8 (limiar 0,1/1 d e linha
   crítica). Resultados no item 0a. `release.retry` nas leituras remotas (p02, p04) após queda de rede.
