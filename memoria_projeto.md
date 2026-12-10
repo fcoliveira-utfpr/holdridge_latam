@@ -13,7 +13,28 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-0. **Feito (10/12 12:20): geada com campo regional de viés (D17)** — `chain_frost_field.sh` (p04b ~26 min; p04 só
+0a. **Feito (10/12 19:16): geada calibrada (D20) + validação GSOD + sensibilidade V8** — `chain_frost_calibrated.sh`
+   (log `logs/chain_frost_calibrated_20261210_b.log`; 1ª tentativa caiu por rede no CHELSA → `release.retry`).
+   **Mudança de zona do mapa principal (v02d):** × campo da Tmin (`_tminfield`) 1,0% da LATAM (200 mil km²), × b −2,4
+   1,0% (210 mil km²). Paraguai 23,2% / 21,8% (área com geada 266 / 230 → **179 mil km²**; temperado quente →
+   subtropical úmido e seco), México 2,1% / 3,1%, Chile 1,8%, Bolívia 0,8–1,0%, Brasil 0,4% (nos dois sentidos),
+   Argentina 0,2%, CRI 0. **GSOD (v02e, ao sul de 10°S):** acerto 93,6% (Tmin 91,6; b −2,4 92,6), estações
+   independentes 94,4% (92,1 / 92,1); Paraguai 91,7% (66,7 com o campo da Tmin), MAE 0,26 d; Bolívia 100% (95,5);
+   Brasil 95% (MAE 0,10 d). **v02b no mapa novo** (dentro da amostra; o justo é a CV do v02f): geral 89,6%, Brasil
+   97,6% (MAE 0,09 d), Argentina 96,6%, México 87,4%. **Sensibilidade do limiar (× 0,5 d/ano):** 0,1 d/ano → 2,8% da
+   LATAM troca (Paraguai 49%, México 7,2%, Brasil 1,9%); 1 d/ano → 1,6% (Paraguai 28,6%, México 3,5%, Argentina 1,2%).
+   **Sem geada (linha da temperatura crítica da biblioteca, `_critline`):** 18% da LATAM troca (Uruguai 91%,
+   Argentina 58%, México 50%, Paraguai 44%, Chile 26%; subtropical → temperado quente) → a geada pesa muito no Cone Sul
+   e no México. O Paraguai fica na fronteira da geada: é a zona mais sensível ao limiar → discutir no artigo.
+   Figuras de zonas refeitas. Variantes no Release e em `dados/` com sufixos `_tminfield`, `_b-2.4`, `_frost0.1`,
+   `_frost1`, `_critline`.
+   Por quê do D20: v02e mostrou geada exagerada no centro-sul do Paraguai nas duas versões anteriores (Assunção 0,1 obs ×
+   1,2 mapa; Pilar 0,2–0,6 × 2,5) → erro na cauda fria do modelo, não no viés médio. Campo calibrado: b_i resolve
+   modelo = dias de geada observados em 1897 estações (INMET, OMM-AR, GHCN-D, GSOD); sem geada só limita b por baixo;
+   kernel h 100 km, w0 0,5, k 1,15, recua para o campo da Tmin (v02c) onde faltam estações. CV (estação fora): geral
+   89,7% (b −2,4: 89,7; Tmin: 88,7); Paraguai 84,2% (63,2 / 57,9); GSOD 92,3% (88,5 / 86,9); México 87,4% (87,6 /
+   86,4); Brasil 97,6%, MAE 0,11 d. Campo da Tmin em `frost_bias_latam_1991_2020_tmin.tif`.
+0. **Feito (10/12 12:20): geada com campo regional de viés (D18)** — `chain_frost_field.sh` (p04b ~26 min; p04 só
    zonas). v02d (× b −2,4): **0,7% da área LATAM trocou de zona** (134 mil km²): Paraguai 8,9% (36 mil km²;
    subtropical → temperado quente, área com geada 230 → 266 mil km²), México 3,5% (70 mil km²; idem e premontano →
    montano baixo), Chile 1,2%, Bolívia 0,7%, Brasil 0,1% (10,5 mil km²; nos dois sentidos, geada 451 → 445 mil km²);
@@ -21,7 +42,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    Figuras de zonas refeitas. Versão anterior no Release com sufixo `_b-2.4` e em `dados/*_b-2.4.csv`.
    Contexto: v02b mostrou que b = −2,4 (GHCN-D México) não muda o acerto presença/ausência de geada no Sul
    (Brasil 97,6%, Argentina 97,8%), mas o viés medido da Tmin é regional (México −2,5; Argentina −1,5; Brasil −0,6).
-   **Usuário decidiu corrigir (10/12)** → D17. V1 (3020 est. t / 3459 p / 697 tmin): T ME +0,21 °C, MAE 1,0,
+   **Usuário decidiu corrigir (10/12)** → D18. V1 (3020 est. t / 3459 p / 697 tmin): T ME +0,21 °C, MAE 1,0,
    d 0,97 (oficiais: MAE 0,5); P viés mediano +3,9%, ≥ 3000 m +36%; Tmin CHELSA +0,8 °C; ajuste por altitude não ajuda.
 1. **Feito (07/12 20:05):** p04 LATAM 1.5.2 + geada corrigida no Release (10 faixas de vars + `.vrt`; ~3 h, cada
    faixa sobe e é baixada de novo para conferir o md5). 92 zonas completas (38 id38); % tropical México 47,2%, Paraguai 5,8%
@@ -62,8 +83,10 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 |---|---|
 | D1 Domínio | México + América Central + América do Sul continental; sem Antilhas/ilhas oceânicas |
 | D8 Nome | `holdridge_latam` |
-| D17 Viés da geada | Campo regional b(x) (kernel gaussiano do viés estação − CHELSA da Tmin, h 100 km, encolhido para a mediana −1,72 °C com w0 = 5; média anual; k = 1,15), escolhido por validação cruzada deixando cada estação de fora nos dias de geada de 1767 estações (`v02c_frost_bias_field.py` → `frost_bias_latam_1991_2020.tif`). CV: acerto Brasil 97,6% e Argentina 97,8% (= b único), MAE em dias menor em todos; México 86,3% × 87,6% (b −2,4 ajustado dentro da amostra). b único −2,4 fica como sensibilidade (`_b-2.4`) (2026-12-10) |
-| D18 Tabelas da validação | CSVs da validação (v01, v02*, normais OMM), planilhas do INMET (`inmet_*`) e normais brutas da OMM (`wmo_normals_9120_raw.zip`) no Release; scripts leem com `release.read_csv`/`read_bytes` e gravam com `release.write_csv`. Fora do git (`.gitignore`). Ficam no git só as tabelas do p03/p04 (legenda, composição, unidades, adm1) (2026-12-10) |
+| D17 Região | `REGION_BY = "corrigida"`: região pela BT0 corrigida pela latitude, monótona (biblioteca 1.5.0, adendo 2); `termica` fica como sensibilidade (registrado a partir do `config.py`) |
+| D18 Viés da geada | Campo regional b(x) (kernel gaussiano do viés estação − CHELSA da Tmin, h 100 km, encolhido para a mediana −1,72 °C com w0 = 5; média anual; k = 1,15), escolhido por validação cruzada deixando cada estação de fora nos dias de geada de 1767 estações (`v02c_frost_bias_field.py` → `frost_bias_latam_1991_2020.tif`). CV: acerto Brasil 97,6% e Argentina 97,8% (= b único), MAE em dias menor em todos; México 86,3% × 87,6% (b −2,4 ajustado dentro da amostra). b único −2,4 fica como sensibilidade (`_b-2.4`) (2026-12-10) |
+| D20 Geada calibrada | Campo principal do viés = calibrado pelos dias de geada observados (`v02f_frost_calibrated_field.py`), com o campo da Tmin (D18) como fundo; ver Próxima ação 0a (2026-12-10) |
+| D19 Tabelas da validação | CSVs da validação (v01, v02*, normais OMM), planilhas do INMET (`inmet_*`) e normais brutas da OMM (`wmo_normals_9120_raw.zip`) no Release; scripts leem com `release.read_csv`/`read_bytes` e gravam com `release.write_csv`. Fora do git (`.gitignore`). Ficam no git só as tabelas do p03/p04 (legenda, composição, unidades, adm1) (2026-12-10) |
 | D16 GEE | processar com `ee.Initialize(project="mapbiomas-brazil")`; assets sobem em `projects/fcoliveira/assets/` |
 | D15 Idioma | Inglês em figuras, código, comentários (o artigo é em inglês); conversa e memória em português. Contrato dos dados fica como está: nomes de assets, chaves de tags (`escala`…), nomes/colunas dos CSVs em `dados/`, chaves da agrometeorologiapy (2026-12-08) |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
@@ -94,9 +117,12 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-10
+- Noite: GSOD diário (v02e) achou geada exagerada no Paraguai → campo calibrado pela geada (v02f, D20); cadeia
+  `chain_frost_calibrated.sh` refez p04b/p04 LATAM/CRI, validação e sensibilidade V8 (limiar 0,1/1 d e linha
+  crítica). Resultados no item 0a. `release.retry` nas leituras remotas (p02, p04) após queda de rede.
 - Retomada: `chain_validation.sh` terminou sem erro (v02b, 2ª passada e análise do V1). Resultados no item 0 da
   Próxima ação. O bloqueio do portal INMET (item 3) ficou contornado pelo asset GEE `observados_inmet/Tmin`.
-- Usuário decidiu corrigir a geada regionalmente (D17) e mandar CSVs/planilhas ao Release (D18). Feito: helpers
+- Usuário decidiu corrigir a geada regionalmente (D18) e mandar CSVs/planilhas ao Release (D19). Feito: helpers
   `release.src/read_bytes/read_csv/write_csv`; v01, v02, v02b, wmo_normals, gee_inmet_tmin leem/gravam no Release
   (leitura conferida igual aos arquivos locais antes de apagar `inmet/`, `wmo/` e os CSVs). Novo `v02c` (campo de
   viés; CV em `v02c_frost_bias_{cv,sets}.csv`), `v02d` (mudança × b −2,4); p04b usa o campo (`C.FROST_BIAS_FIELD`);

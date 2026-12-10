@@ -45,6 +45,20 @@ COG_PROFILE = dict(driver="COG", compress="DEFLATE", predictor=2, blocksize=512,
 COG_PROFILE_CAT = {**COG_PROFILE, "resampling": "MODE"}
 
 
+def retry(fn, *args, tries=6, wait=20, **kw):
+    """Calls fn, retrying remote read errors (a /vsicurl/ read can fail after GDAL's own retries when the network
+    hiccups; a multi-hour run should not die on it)."""
+    import rasterio.errors
+    for t in range(tries):
+        try:
+            return fn(*args, **kw)
+        except (rasterio.errors.RasterioIOError, OSError) as e:
+            if t == tries - 1:
+                raise
+            print(f"    read retry {t + 1}/{tries - 1} in {wait * (t + 1)} s: {str(e)[:100]}", flush=True)
+            time.sleep(wait * (t + 1))
+
+
 def url(name, tag=TAG):
     return f"https://github.com/{REPO}/releases/download/{tag}/{name}"
 

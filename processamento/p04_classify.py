@@ -39,11 +39,19 @@ import release as R
 from p02_normals import read_monthly_normal
 
 DOM = C.DOMAIN.lower()
+# sensitivity variants (V8): HOLDRIDGE_VARIANT is appended to the zone map and its tables (e.g. "_frost0.1"); the
+# variables are shared. HOLDRIDGE_NO_FROST=1 ignores the frost map (critical temperature line of the library).
+VARIANT = os.environ.get("HOLDRIDGE_VARIANT", "")
+NO_FROST = os.environ.get("HOLDRIDGE_NO_FROST") == "1"
 STRIPE_ROWS = 1200
 FROST_NAME = "frost_days_latam_1991_2020.tif"     # p04b; the LatAm map also serves the CRI (same CHELSA grid)
 
 
 def _read(name, band, win):
+    return R.retry(_read_once, name, band, win)
+
+
+def _read_once(name, band, win):
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(name)) as s:
         return s.read(band, window=win), s.profile
 
@@ -88,18 +96,22 @@ def _write_vars_vrt(path, vars_name, stripes, W, H, profile, descriptions):
 def _frost(win, tr):
     """Frost (bool) for a window of the domain grid: mean frost days/yr >= C.FROST_THRESHOLD (Lugo et al. 1999).
     None if the frost map does not exist yet (the library then uses the critical temperature line)."""
-    if not R.exists(FROST_NAME):
+    if NO_FROST or not R.exists(FROST_NAME):
         return None
-    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(FROST_NAME)) as s:
-        w = from_bounds(*bounds(win, tr), transform=s.transform).round_offsets().round_lengths()
-        d = s.read(1, window=w, boundless=True, fill_value=s.nodata, out_shape=(int(win.height), int(win.width)))
-        scale, nd = float(s.tags()[R.SCALE_TAG]), s.nodata
+
+    def read():
+        with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(FROST_NAME)) as s:
+            w = from_bounds(*bounds(win, tr), transform=s.transform).round_offsets().round_lengths()
+            d = s.read(1, window=w, boundless=True, fill_value=s.nodata,
+                       out_shape=(int(win.height), int(win.width)))
+            return d, float(s.tags()[R.SCALE_TAG]), s.nodata
+    d, scale, nd = R.retry(read)
     return (d != nd) & (d * scale >= C.FROST_THRESHOLD)
 
 
 def main(period="current"):
     a0, a1 = C.PERIODS[period]
-    out_name = f"holdridge_{DOM}_{a0}_{a1}.tif"
+    out_name = f"holdridge_{DOM}_{a0}_{a1}{VARIANT}.tif"
     vars_name = f"holdridge_vars_{DOM}_{a0}_{a1}.vrt"
     if R.exists(out_name) and R.exists(vars_name):
         print(f"{out_name}: already in the Release, skipping")
@@ -108,8 +120,8 @@ def main(period="current"):
     write_vars = not R.exists(vars_name)
     if not write_vars:
         print(f"{vars_name}: already in the Release, writing the zones only", flush=True)
-    use_frost = R.exists(FROST_NAME)
-    if not use_frost and C.DOMAIN == "LATAM" and os.environ.get("HOLDRIDGE_NO_FROST") != "1":
+    use_frost = R.exists(FROST_NAME) and not NO_FROST
+    if not use_frost and C.DOMAIN == "LATAM" and not NO_FROST:
         sys.exit(f"{FROST_NAME} not in the Release yet (run p04b_frost.py); HOLDRIDGE_NO_FROST=1 to run without it")
     print(f"frost: {'map ' + FROST_NAME if use_frost else 'critical temperature line (16.97 C)'}; "
           f"region by {C.REGION_BY}; library {amp.__version__}", flush=True)
@@ -204,13 +216,13 @@ def main(period="current"):
 
     leg = pd.DataFrame([(c, c // 100, (c // 10) % 10, c % 10, pt, en) for c, (pt, en) in sorted(names.items())],
                        columns=["codigo", "id38", "regiao", "faixa", "classe_pt", "classe_en"])
-    leg.to_csv(C.ROOT / "dados" / f"legenda_zonas_{DOM}.csv", index=False)
+    leg.to_csv(C.ROOT / "dados" / f"legenda_zonas_{DOM}{VARIANT}.csv", index=False)
     units = pd.read_csv(C.ROOT / "dados" / f"unidades_{DOM}.csv")
     comp = pd.concat(comp).groupby(["id_adm1", "codigo"], as_index=False).area_km2.sum()
     comp["pct"] = 100 * comp.area_km2 / comp.groupby("id_adm1").area_km2.transform("sum")
     comp = comp.merge(units[["id_adm1", "GID_0", "GID_1", "NAME_1"]], on="id_adm1").merge(
         leg[["codigo", "classe_pt", "classe_en"]], on="codigo")
-    comp.to_csv(C.ROOT / "dados" / f"composicao_{DOM}_{a0}_{a1}.csv", index=False, float_format="%.3f")
+    comp.to_csv(C.ROOT / "dados" / f"composicao_{DOM}_{a0}_{a1}{VARIANT}.csv", index=False, float_format="%.3f")
 
     tot = comp.groupby("codigo").area_km2.sum().sort_values(ascending=False)
     print(f"{len(tot)} full zones ({leg.id38.nunique()} id38); total area {tot.sum():,.0f} km²")

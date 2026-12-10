@@ -61,7 +61,8 @@ BASE_URL = ("https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/monthly/"
 
 # --- Holdridge (3.0) ------------------------------------------------------------------------------
 LAPSE_RATE = 6.0              # °C/km
-FROST_THRESHOLD = 0.5         # days/yr with Tmin < 0 °C (Lugo et al. 1999); sensitivity 0.1 and 1
+# days/yr with Tmin < 0 °C (Lugo et al. 1999); sensitivity 0.1 and 1 via HOLDRIDGE_FROST_THRESHOLD (p04 variants)
+FROST_THRESHOLD = float(os.environ.get("HOLDRIDGE_FROST_THRESHOLD", "0.5"))
 FUZZY = True
 # frost model correction from GHCN-D stations (v02_frost_stations.py): Tmin_station ≈ Tmin_CHELSA + FROST_BIAS,
 # daily sd ≈ FROST_K × ERA5-Land sd. None = not calibrated yet (b = 0, k from ERA5-Land itself)

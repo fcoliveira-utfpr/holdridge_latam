@@ -41,7 +41,12 @@ def monthly_normal_name(var, month, period="current"):
 
 
 def read_monthly_normal(var, month, period="current", window=None):
-    """Normal of one month in physical units (float32, NaN = no data), from either of the two formats."""
+    """Normal of one month in physical units (float32, NaN = no data), from either of the two formats.
+    Remote read errors are retried (release.retry)."""
+    return R.retry(_read_monthly_normal, var, month, period, window)
+
+
+def _read_monthly_normal(var, month, period, window):
     with rasterio.Env(**R.GDAL_ENV):
         if PER_MONTH:
             with rasterio.open(R.vsi(monthly_normal_name(var, month, period))) as s:
