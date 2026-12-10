@@ -40,6 +40,7 @@ YEARS = range(1991, 2021)
 CKPT = R.temp_path("era5_frost")
 ERA5_NAME = f"era5land_tmin_stats_{DOM}_1991_2020.tif"
 FROST_NAME = f"frost_days_{DOM}_1991_2020.tif"
+BIAS_NAME = f"frost_bias_{DOM}_1991_2020.tif"       # regional Tmin bias field (v02c); scalar C.FROST_BIAS without it
 DAYS = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 
 
@@ -159,9 +160,18 @@ def frost(k=None):
     from scipy.ndimage import distance_transform_edt
     from scipy.stats import norm
     from p02_normals import read_monthly_normal
-    b = C.FROST_BIAS or 0.0
-    k = k or C.FROST_K or calibrate()
-    print(f"frost model: Tmin + {b:+.2f} °C, sd × {k:.3f}", flush=True)
+    use_field = R.exists(BIAS_NAME) and C.FROST_BIAS_FIELD
+    if use_field:
+        with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(BIAS_NAME)) as s:
+            bias_field, tr_b, ftags = s.read(1), s.transform, s.tags()
+        k = k or float(ftags["k"])
+        b = float(ftags["b_median"])                      # for the tags only
+        print(f"frost model: Tmin + bias field {BIAS_NAME} ({ftags['season']}, h {ftags['h_km']} km, "
+              f"{bias_field.min():+.2f} … {bias_field.max():+.2f} °C), sd × {k:.3f}", flush=True)
+    else:
+        b = C.FROST_BIAS or 0.0
+        k = k or C.FROST_K or calibrate()
+        print(f"frost model: Tmin + {b:+.2f} °C, sd × {k:.3f}", flush=True)
     _, sd, _ = _era5_stats()
     # fill ocean/coast gaps with the nearest land value so coastal 1 km pixels get an sd
     for m in range(12):
@@ -184,21 +194,28 @@ def frost(k=None):
             tr_s = rasterio.windows.transform(win, tr)
             days = np.zeros((hh, W), "float32")
             valid = np.ones((hh, W), bool)
+            b_s = b                                       # scalar, or this stripe of the bias field
+            if use_field:
+                b_s = np.empty((hh, W), "float32")
+                reproject(bias_field, b_s, src_transform=tr_b, src_crs="EPSG:4326", dst_transform=tr_s,
+                          dst_crs="EPSG:4326", resampling=Resampling.bilinear)
             for m in range(1, 13):
                 tmin = read_monthly_normal("tasmin", m, "current", win)
                 s_m = np.empty((hh, W), "float32")
                 reproject(sd[m - 1], s_m, src_transform=tr_e, src_crs="EPSG:4326", dst_transform=tr_s,
                           dst_crs="EPSG:4326", resampling=Resampling.bilinear)
                 valid &= np.isfinite(tmin)
-                days += DAYS[m - 1] * norm.cdf(-(tmin + b) / (k * s_m)).astype("float32")
+                days += DAYS[m - 1] * norm.cdf(-(tmin + b_s) / (k * s_m)).astype("float32")
                 del tmin, s_m
             out = np.where(valid, np.round(days * 10), 65535).astype("uint16")
             dst.write(out, 1, window=win)
             print(f"  rows {r0}–{r0 + hh}: {time.time() - t:.0f} s", flush=True)
         dst.set_band_description(1, "frost_days_per_year")
-        dst.update_tags(**{R.SCALE_TAG: 0.1}, units="days/yr", k=f"{k:.4f}", bias=f"{b:.3f}", period="1991-2020",
+        dst.update_tags(**{R.SCALE_TAG: 0.1}, units="days/yr", k=f"{k:.4f}", period="1991-2020",
+                        bias=(f"field {BIAS_NAME} (median {b:.3f})" if use_field else f"{b:.3f}"),
                         method="sum_m N_m*Phi(-(Tmin_m+bias)/(k*sd_m)); Tmin CHELSA V2.1 normal, sd ERA5-Land "
-                               "daily; bias and k from GHCN-D stations (v02_frost_stations.py)")
+                               "daily; " + ("regional bias field and k from v02c_frost_bias_field.py" if use_field
+                                            else "bias and k from GHCN-D stations (v02_frost_stations.py)"))
     cog = R.temp_path(FROST_NAME)
     from rasterio.shutil import copy as rio_copy
     rio_copy(dest, cog, driver="COG", compress="DEFLATE", predictor=2, blocksize=512, overviews="AUTO",

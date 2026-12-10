@@ -9,7 +9,7 @@ CHELSA Tmin, °C) and a scale k on the sd — and reports how well frost / no fr
 before and after.
 
 Station files are read one by one from the NOAA open-data bucket (no local copy kept).
-Output (git): dados/v02_frost_stations.csv (one row per station) and the fitted b, k in the printout.
+Output (Release): v02_frost_stations.csv (one row per station) and the fitted b, k in the printout.
 
 Usage: HOLDRIDGE_DOMAIN=LATAM python v02_frost_stations.py
 """
@@ -25,7 +25,7 @@ import config as C
 import release as R
 
 BUCKET = "https://noaa-ghcn-pds.s3.amazonaws.com"
-OUT = C.ROOT / "dados" / "v02_frost_stations.csv"
+OUT = "v02_frost_stations.csv"                    # Release asset
 DAYS = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
 MIN_YEARS = 15
 
@@ -139,8 +139,8 @@ def main():
     for nome, lim in (("0.1", 0.1), ("1", 1.0)):
         a = np.mean((obs >= lim) == (st.frost_fit >= lim))
         print(f"  agreement at {nome} d/yr with the correction: {100 * a:.1f}%")
-    st.round(3).to_csv(OUT, index=False)
-    print(f"→ {OUT.relative_to(C.ROOT)}  (b = {b:+.2f}, k = {k:.2f})")
+    R.write_csv(st.round(3), OUT)
+    print(f"→ Release: {OUT}  (b = {b:+.2f}, k = {k:.2f})")
 
 
 if __name__ == "__main__":

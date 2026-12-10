@@ -2,31 +2,32 @@
 """V2b (frost): observed frost days of the national networks × the gridded frost model (p04b), 1991–2020.
 
 Complements v02_frost_stations.py (GHCN-D, 98% Mexico) where GHCN-D has no daily TMIN:
-  Brazil     INMET daily Tmin, observed days only (gee_inmet_tmin.py → dados/v02_inmet_tmin_monthly.csv):
+  Brazil     INMET daily Tmin, observed days only (gee_inmet_tmin.py → Release v02_inmet_tmin_monthly.csv):
              frost days/yr = mean over complete years (≥ 330 observed days) of days with Tmin < 0 °C;
              monthly mean Tmin from months with ≥ 25 observed days; station kept with ≥ MIN_YEARS complete years.
   Argentina  WMO 1991–2020 normals (wmo_normals.py): days with Tmin ≤ 0 °C and mean Tmin, monthly.
-  GHCN-D     the v02 table (dados/v02_frost_stations.csv), for the same report by region.
-For each set: the published map (b = FROST_BIAS, k = FROST_K) and the model refitted on that set (b, k by grid
+  GHCN-D     the v02 table (Release v02_frost_stations.csv), for the same report by region.
+For each set: the published map (bias field of v02c since 10/12/2026; before, b = FROST_BIAS, k = FROST_K) and the model refitted on that set (b, k by grid
 search maximising frost / no-frost agreement at FROST_THRESHOLD), plus the elevation-adjusted monthly Tmin bias.
 
-Output (git): dados/v02b_frost_official.csv (one row per station) and dados/v02b_frost_fit.csv (one row per set).
+Output (Release): v02b_frost_official.csv (one row per station) and v02b_frost_fit.csv (one row per set).
 Usage: HOLDRIDGE_DOMAIN=LATAM python v02b_frost_official.py
 """
 import numpy as np
 import pandas as pd
 
 import config as C
+import release as R
 import v02_frost_stations as V2
 
 MIN_YEARS = 15
-OUT = C.ROOT / "dados" / "v02b_frost_official.csv"
-OUT_FIT = C.ROOT / "dados" / "v02b_frost_fit.csv"
+OUT = "v02b_frost_official.csv"                   # Release assets
+OUT_FIT = "v02b_frost_fit.csv"
 MONTHS = [f"m{m:02d}" for m in range(1, 13)]
 
 
 def inmet():
-    m = pd.read_csv(C.ROOT / "dados" / "v02_inmet_tmin_monthly.csv", dtype={"cod_estacao": str})
+    m = R.read_csv("v02_inmet_tmin_monthly.csv", dtype={"cod_estacao": str})
     m = m[m.ano.between(*C.PERIODS["current"])]
     yr = m.groupby(["cod_estacao", "ano"]).agg(n=("n", "sum"), f0=("f0", "sum"))
     yr = yr[yr.n >= 330]
@@ -40,7 +41,7 @@ def inmet():
 
 
 def argentina():
-    w = pd.read_csv(C.ROOT / "dados" / f"wmo_normals_9120_{C.DOMAIN.lower()}.csv", dtype={"wmo_id": str})
+    w = R.read_csv(f"wmo_normals_9120_{C.DOMAIN.lower()}.csv", dtype={"wmo_id": str})
     w = w[w.country == "Argentina"]
     f = w[w.param == "frost0"].set_index("wmo_id")
     t = w[w.param == "tmin"].set_index("wmo_id")[MONTHS]
@@ -51,7 +52,7 @@ def argentina():
 
 
 def ghcnd():
-    g = pd.read_csv(C.ROOT / "dados" / "v02_frost_stations.csv")
+    g = R.read_csv(V2.OUT)
     keep = ["id", "name", "lat", "lon", "elev", "years", "frost_obs"] + [f"tmin_obs_{c}" for c in MONTHS]
     g = g[keep].assign(set=np.where(g.id.str[:2] == "MX", "Mexico (GHCN-D)", "other GHCN-D (AR, UY)"))
     return g
@@ -96,7 +97,7 @@ def main():
         a, b, k, _ = fit(g)
         base = {"set": name, "stations": len(g), "with_frost": int((obs >= thr).sum()),
                 "tmin_bias_median": g.tmin_bias_annual.median(), "tmin_bias_jja_median": g.tmin_bias_jja.median()}
-        rows.append({**base, "model": f"published map (b {C.FROST_BIAS:+.1f}, k {C.FROST_K:.2f})",
+        rows.append({**base, "model": "published map (frost_days_latam_1991_2020.tif)",
                      **scores(obs, g.frost_grid.to_numpy(), thr)})
         rows.append({**base, "model": "no correction (b 0, k 1)", **scores(obs, V2.model(g, 0, 1), thr)})
         rows.append({**base, "model": f"refit on this set (b {b:+.1f}, k {k:.2f})", "b": b, "k": k,
@@ -104,9 +105,9 @@ def main():
     res = pd.DataFrame(rows)
     pd.set_option("display.width", 220)
     print(res.drop(columns=["b", "k"], errors="ignore").round(2).to_string(index=False))
-    df.drop(columns=[c for c in df.columns if c.startswith("sd_m")]).round(3).to_csv(OUT, index=False)
-    res.round(3).to_csv(OUT_FIT, index=False)
-    print(f"→ {OUT.relative_to(C.ROOT)}, {OUT_FIT.relative_to(C.ROOT)}")
+    R.write_csv(df.drop(columns=[c for c in df.columns if c.startswith("sd_m")]).round(3), OUT)
+    R.write_csv(res.round(3), OUT_FIT)
+    print(f"→ Release: {OUT}, {OUT_FIT}")
 
 
 if __name__ == "__main__":

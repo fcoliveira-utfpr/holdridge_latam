@@ -67,6 +67,9 @@ FUZZY = True
 # daily sd ≈ FROST_K × ERA5-Land sd. None = not calibrated yet (b = 0, k from ERA5-Land itself)
 FROST_BIAS = -2.4          # median station − CHELSA monthly Tmin, elevation-adjusted (1423 stations)
 FROST_K = 1.05
+# since 10/12/2026: regional bias field frost_bias_<dom>_1991_2020.tif (v02c_frost_bias_field.py, with its own k);
+# False = scalar FROST_BIAS/FROST_K above (kept as sensitivity: frost_days_latam_1991_2020_b-2.4.tif)
+FROST_BIAS_FIELD = True
 HEXAGON_METHOD = "faixas"   # D9 (library value: hexagon by belts); "centroide" only in the sensitivity (V8)
 REGION_BY = "corrigida"     # D17 (library 1.5.0, addendum 2): region from monotone latitude-corrected BT0; "termica" = sensitivity
 

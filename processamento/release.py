@@ -55,6 +55,43 @@ def vsi(name, tag=TAG):
     return str(local) if local.exists() else "/vsicurl/" + url(name, tag)
 
 
+def src(name, tag=TAG):
+    """Path or URL of a non-raster asset (CSV, xlsx, zip): the transit copy if present, else the public URL."""
+    local = TMP_DIR / name
+    return str(local) if local.exists() else url(name, tag)
+
+
+def read_bytes(name, tag=TAG):
+    """Content of an asset as an in-memory buffer (requests + certifi: avoids the CA problem of urllib)."""
+    import io
+    import requests
+    s = src(name, tag)
+    if not s.startswith("http"):
+        return open(s, "rb")
+    for t in range(5):
+        try:
+            r = requests.get(s, timeout=300)
+            r.raise_for_status()
+            return io.BytesIO(r.content)
+        except requests.RequestException:
+            if t == 4:
+                raise
+            time.sleep(5 * (t + 1))
+
+
+def read_csv(name, tag=TAG, **kw):
+    """Tables of the validation live in the Release (not in git): read them straight from the URL."""
+    import pandas as pd
+    return pd.read_csv(read_bytes(name, tag), **kw)
+
+
+def write_csv(df, name, tag=TAG, **kw):
+    """Writes a table to the Release (via the transit folder, deleted after the upload)."""
+    path = temp_path(name)
+    df.to_csv(path, index=False, **kw)
+    publish(path, tag)
+
+
 def vrt_or_tif(tif_name, tag=TAG):
     """Striped outputs (p04 vars) are published as row-stripe COGs plus a .vrt mosaic; older runs as one .tif.
     Returns the .vrt name if it is in the Release, otherwise the .tif name."""

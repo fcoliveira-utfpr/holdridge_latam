@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """WMO Climatological Standard Normals 1991–2020 (national submissions, NOAA NCEI accession 0253808) for the domain.
 
-Downloads the per-station CSV sheets of the domain countries to wmo/<Country>/ (small; resumable: files already there
-are skipped) and writes one tidy table with the parameters used in the validation:
+Downloads the per-station CSV sheets of the domain countries to dados_brutos/_tmp/wmo/<Country>/ (transit; resumable:
+files already there are skipped; afterwards zipped to the Release as wmo_normals_9120_raw.zip) and writes one tidy table with the parameters used in the validation:
   1  Precipitation_Total (Sum, mm)                          → V1 precipitation
   3  Daily_Maximum_Temperature (Mean, °C)
   4  Daily_Minimum_Temperature (Mean, °C)                   → frost bias check (CHELSA tasmin)
@@ -11,7 +11,7 @@ are skipped) and writes one tidy table with the parameters used in the validatio
      (in 1991–2020 only Argentina; the others submitted ≤ 5/10/15 °C under the same code)
 with the number of years (NOY) behind each monthly value.
 
-Output (git): dados/wmo_normals_9120_<domain>.csv — one row per station × parameter: wmo_id, country, name, lat, lon,
+Output (Release): wmo_normals_9120_<domain>.csv — one row per station × parameter: wmo_id, country, name, lat, lon,
 elev, param, m01..m12, annual, noy_min (smallest monthly NOY; NaN if not given).
 Usage: HOLDRIDGE_DOMAIN=LATAM python wmo_normals.py [download|table]   (default: both)
 """
@@ -27,14 +27,16 @@ import pandas as pd
 import requests
 
 import config as C
+import release as R
 
 BASE = "https://www.ncei.noaa.gov/data/oceans/archive/arc0216/0253808/1.1/data/0-data"
 COUNTRIES = {"Region-3-WMO-Normals-9120": ["Argentina", "Brazil", "Chile", "Colombia", "Ecuador", "Guyana",
                                            "Paraguay", "Peru", "Suriname", "Uruguay", "Venezuela"],
              "Region-4-WMO-Normals-9120": ["Mexico", "Guatemala", "Belize", "ElSalvador", "CostaRica"]}
 PARAMS = {1: ("Sum", "prcp"), 3: ("Mean", "tmax"), 4: ("Mean", "tmin"), 5: ("Mean", "tavg"), 13: ("Count", "frost0")}
-DIR = C.ROOT / "wmo"
-OUT = C.ROOT / "dados" / f"wmo_normals_9120_{C.DOMAIN.lower()}.csv"
+DIR = R.TMP_DIR / "wmo"                           # transit: the raw sheets go to the Release as one zip
+RAW_ZIP = "wmo_normals_9120_raw.zip"
+OUT = f"wmo_normals_9120_{C.DOMAIN.lower()}.csv"   # Release asset
 MISSING = -9999.0
 
 
@@ -51,6 +53,7 @@ def _get(url, tries=6):
 
 
 def download():
+    restore_raw()
     jobs = []
     for region, countries in COUNTRIES.items():
         for c in countries:
@@ -124,6 +127,7 @@ def parse(path, country):
 
 
 def table():
+    restore_raw()
     recs = []
     for c in sum(COUNTRIES.values(), []):
         for f in sorted((DIR / c).glob("*.csv")):
@@ -135,9 +139,25 @@ def table():
     df = df[(df.lon > C.WEST) & (df.lon < C.EAST) & (df.lat > C.SOUTH) & (df.lat < C.NORTH)]
     cols = ["wmo_id", "country", "name", "lat", "lon", "elev", "param"] + [f"m{m:02d}" for m in range(1, 13)]
     df = df[cols + ["annual", "noy_min"]]
-    df.round(4).to_csv(OUT, index=False)
     print(df.groupby(["param", "country"]).size().unstack(0).fillna(0).astype(int).to_string())
-    print(f"→ {OUT.relative_to(C.ROOT)}")
+    R.write_csv(df.round(4), OUT)
+    archive_raw()
+    print(f"→ Release: {OUT}, {RAW_ZIP}")
+
+
+def archive_raw():
+    """Raw sheets → one zip in the Release; the transit folder is deleted."""
+    import shutil
+    z = shutil.make_archive(str(R.temp_path(RAW_ZIP))[:-4], "zip", DIR)
+    R.publish(z)
+    shutil.rmtree(DIR, ignore_errors=True)
+
+
+def restore_raw():
+    """Brings the raw sheets back from the Release zip (to rebuild the table without downloading again)."""
+    import zipfile
+    if R.exists(RAW_ZIP) and not DIR.exists():
+        zipfile.ZipFile(R.read_bytes(RAW_ZIP)).extractall(DIR)
 
 
 if __name__ == "__main__":

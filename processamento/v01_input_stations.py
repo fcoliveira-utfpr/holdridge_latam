@@ -266,19 +266,19 @@ def official_normals(var):
     """National 1991–2020 normals (WMO 1203 rules, ≥ 10 years): INMET for Brazil, WMO submissions elsewhere.
     Only stations with all 12 months."""
     tabs = []
-    f = C.ROOT / "inmet" / f"Normal-Climatologica-{INMET_FILES[var]}.xlsx"
-    if f.exists():
-        d = pd.read_excel(f, header=None)
+    f = f"inmet_Normal-Climatologica-{INMET_FILES[var]}.xlsx"         # INMET sheets: Release assets
+    if R.exists(f):
+        d = pd.read_excel(R.read_bytes(f), header=None)
         d = d[pd.to_numeric(d[0], errors="coerce").notna()]
         nm = pd.DataFrame({"id": d[0].astype(int).astype(str).to_numpy()})
         for m in range(1, 13):
             nm[f"obs_m{m:02d}"] = pd.to_numeric(d[2 + m], errors="coerce").to_numpy()
-        st = pd.read_csv(C.ROOT / "inmet" / "estacoes_inmet.csv", dtype={"cod_estacao": str})
+        st = R.read_csv("inmet_estacoes_inmet.csv", dtype={"cod_estacao": str})
         st = st.rename(columns={"cod_estacao": "id", "alt": "elev", "municipio": "name"})
         tabs.append(nm.merge(st[["id", "name", "lat", "lon", "elev"]], on="id").assign(network="inmet"))
-    f = C.ROOT / "dados" / f"wmo_normals_9120_{DOM}.csv"
-    if f.exists():
-        w = pd.read_csv(f, dtype={"wmo_id": str})
+    f = f"wmo_normals_9120_{DOM}.csv"
+    if R.exists(f):
+        w = R.read_csv(f, dtype={"wmo_id": str})
         w = w[(w.param == WMO_PARAMS[var]) & (w.country != "Brazil")]          # Brazil: INMET's own (larger) set
         w = w.rename(columns={"wmo_id": "id", **{f"m{m:02d}": f"obs_m{m:02d}" for m in range(1, 13)}})
         tabs.append(w[["id", "name", "lat", "lon", "elev"] + [f"obs_m{m:02d}" for m in range(1, 13)]]
@@ -361,7 +361,7 @@ def analyse():
         if df is None:
             print(f"\n=== {var}: no station passes the criteria ===")
             continue
-        df.round(3).to_csv(C.ROOT / "dados" / f"v01_inputs_{var}_{DOM}.csv", index=False)
+        R.write_csv(df.round(3), f"v01_inputs_{var}_{DOM}.csv")
         s = summarise(df, var)
         out.append(s)
         show = s[(s.scale == "annual") & ~s.group.str.startswith("country")]
@@ -370,8 +370,8 @@ def analyse():
               f"{len(df)} stations ({(~df.duplicate).sum()} after removing duplicates) ===")
         print(show.drop(columns=["variable", "scale"]).round(2).to_string(index=False))
     s = pd.concat(out, ignore_index=True)
-    s.round(4).to_csv(C.ROOT / "dados" / f"v01_inputs_summary_{DOM}.csv", index=False)
-    print(f"\n→ dados/v01_inputs_{{t,p,tmin,summary}}_{DOM}.csv")
+    R.write_csv(s.round(4), f"v01_inputs_summary_{DOM}.csv")
+    print(f"\n→ Release: v01_inputs_{{t,p,tmin,summary}}_{DOM}.csv")
 
 
 if __name__ == "__main__":

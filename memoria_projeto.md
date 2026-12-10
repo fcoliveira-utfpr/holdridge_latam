@@ -13,6 +13,16 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+0. **Feito (10/12 12:20): geada com campo regional de viés (D17)** — `chain_frost_field.sh` (p04b ~26 min; p04 só
+   zonas). v02d (× b −2,4): **0,7% da área LATAM trocou de zona** (134 mil km²): Paraguai 8,9% (36 mil km²;
+   subtropical → temperado quente, área com geada 230 → 266 mil km²), México 3,5% (70 mil km²; idem e premontano →
+   montano baixo), Chile 1,2%, Bolívia 0,7%, Brasil 0,1% (10,5 mil km²; nos dois sentidos, geada 451 → 445 mil km²);
+   CRI sem mudança. v02b no mapa novo: Brasil 97,6% (MAE 0,26 d), Argentina 97,8% (MAE 7,6 d), México 86,2%.
+   Figuras de zonas refeitas. Versão anterior no Release com sufixo `_b-2.4` e em `dados/*_b-2.4.csv`.
+   Contexto: v02b mostrou que b = −2,4 (GHCN-D México) não muda o acerto presença/ausência de geada no Sul
+   (Brasil 97,6%, Argentina 97,8%), mas o viés medido da Tmin é regional (México −2,5; Argentina −1,5; Brasil −0,6).
+   **Usuário decidiu corrigir (10/12)** → D17. V1 (3020 est. t / 3459 p / 697 tmin): T ME +0,21 °C, MAE 1,0,
+   d 0,97 (oficiais: MAE 0,5); P viés mediano +3,9%, ≥ 3000 m +36%; Tmin CHELSA +0,8 °C; ajuste por altitude não ajuda.
 1. **Feito (07/12 20:05):** p04 LATAM 1.5.2 + geada corrigida no Release (10 faixas de vars + `.vrt`; ~3 h, cada
    faixa sobe e é baixada de novo para conferir o md5). 92 zonas completas (38 id38); % tropical México 47,2%, Paraguai 5,8%
    (esperado ~45% e ~5%); legenda sem nomes duplicados. Figuras refeitas (já leem o VRT). Extremo sul: dados íntegros
@@ -30,8 +40,9 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    parada > 1 h) → roda **v02b** (`v02b_frost_official.py`: dias de geada INMET diário + OMM Argentina + GHCN-D ×
    mapa publicado e modelo reajustado por conjunto → `dados/v02b_frost_{official,fit}.csv`) → espera o V1 →
    2ª passada de download (refaz falhas de rede) → análise V1 (`dados/v01_inputs_{t,p,tmin,summary}_latam.csv`).
-   **Ao voltar:** ler os logs `v02b_frost_official_*`, `v01_inputs_latam_*_analyse`; decidir com o usuário a
-   correção regional da geada (b por região) e, se mudar, refazer p04b + p04 LATAM. Commitar scripts novos
+   **Ao voltar:** ler os logs `v02b_frost_official_*`, `v01_inputs_latam_*_analyse`. **Aprovado pelo usuário
+   (09/12):** se o v02b confirmar que b = −2,4 exagera a geada no Sul, adotar correção regional do viés e refazer
+   p04b + p04 CRI + p04 LATAM (versão atual preservada no Release como sensibilidade). Commitar scripts novos
    (`v01_input_stations`, `wmo_normals`, `gee_inmet_tmin`, `v02b_frost_official`, `chain_validation.sh`, `release.py`).
    Detalhes do V1: V1 LATAM, `processamento/v01_input_stations.py` (relançado após a correção do CA do
    GDAL; retoma do cache `dados_brutos/v01_cache_latam/`). Camadas, nessa prioridade na deduplicação (nº WMO ou < 2 km):
@@ -51,6 +62,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 |---|---|
 | D1 Domínio | México + América Central + América do Sul continental; sem Antilhas/ilhas oceânicas |
 | D8 Nome | `holdridge_latam` |
+| D17 Viés da geada | Campo regional b(x) (kernel gaussiano do viés estação − CHELSA da Tmin, h 100 km, encolhido para a mediana −1,72 °C com w0 = 5; média anual; k = 1,15), escolhido por validação cruzada deixando cada estação de fora nos dias de geada de 1767 estações (`v02c_frost_bias_field.py` → `frost_bias_latam_1991_2020.tif`). CV: acerto Brasil 97,6% e Argentina 97,8% (= b único), MAE em dias menor em todos; México 86,3% × 87,6% (b −2,4 ajustado dentro da amostra). b único −2,4 fica como sensibilidade (`_b-2.4`) (2026-12-10) |
+| D18 Tabelas da validação | CSVs da validação (v01, v02*, normais OMM), planilhas do INMET (`inmet_*`) e normais brutas da OMM (`wmo_normals_9120_raw.zip`) no Release; scripts leem com `release.read_csv`/`read_bytes` e gravam com `release.write_csv`. Fora do git (`.gitignore`). Ficam no git só as tabelas do p03/p04 (legenda, composição, unidades, adm1) (2026-12-10) |
 | D16 GEE | processar com `ee.Initialize(project="mapbiomas-brazil")`; assets sobem em `projects/fcoliveira/assets/` |
 | D15 Idioma | Inglês em figuras, código, comentários (o artigo é em inglês); conversa e memória em português. Contrato dos dados fica como está: nomes de assets, chaves de tags (`escala`…), nomes/colunas dos CSVs em `dados/`, chaves da agrometeorologiapy (2026-12-08) |
 | D9 Hexágono | `metodo_hexagono="faixas"` (fileira pela BT real, hexágono por P e razão ETP dentro da fileira); `centroide` só na sensibilidade (2026-12-06) |
@@ -79,6 +92,15 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-10
+- Retomada: `chain_validation.sh` terminou sem erro (v02b, 2ª passada e análise do V1). Resultados no item 0 da
+  Próxima ação. O bloqueio do portal INMET (item 3) ficou contornado pelo asset GEE `observados_inmet/Tmin`.
+- Usuário decidiu corrigir a geada regionalmente (D17) e mandar CSVs/planilhas ao Release (D18). Feito: helpers
+  `release.src/read_bytes/read_csv/write_csv`; v01, v02, v02b, wmo_normals, gee_inmet_tmin leem/gravam no Release
+  (leitura conferida igual aos arquivos locais antes de apagar `inmet/`, `wmo/` e os CSVs). Novo `v02c` (campo de
+  viés; CV em `v02c_frost_bias_{cv,sets}.csv`), `v02d` (mudança × b −2,4); p04b usa o campo (`C.FROST_BIAS_FIELD`);
+  p04 pula as vars se já estão no Release. Assets antigos renomeados pela API para `_b-2.4`.
 
 ### 2026-12-09
 - Fontes oficiais de normais 1991–2020: INMET (planilhas em `inmet/`, 146–234 estações convencionais, método OMM

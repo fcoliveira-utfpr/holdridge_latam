@@ -9,7 +9,7 @@ Batch export to an asset (D16; project mapbiomas-brazil):
   projects/fcoliveira/assets/holdridge_latam/inmet_tmin_monthly_9120 — one feature per station × year × month:
       cod_estacao, ano, mes, n (observed days), s (sum of Tmin, °C), f0 (days Tmin < 0 °C), f0e (days Tmin ≤ 0 °C)
   projects/fcoliveira/assets/holdridge_latam/inmet_tmin_stations — cod_estacao, lat, lon, alt, uf, municipio
-Then `python gee_inmet_tmin.py fetch` reads both (small) into dados/v02_inmet_tmin_monthly.csv for v02.
+Then `python gee_inmet_tmin.py fetch` reads both (small) into the Release asset v02_inmet_tmin_monthly.csv for v02b.
 
 Usage: python gee_inmet_tmin.py [export|status|fetch|interactive]
 (interactive = same table without the batch queue, one request per year; used when the export waits too long)
@@ -20,12 +20,13 @@ import ee
 import pandas as pd
 
 import config as C
+import release as R
 
 SRC = "projects/fcoliveira/assets/observados_inmet/Tmin"
 FOLDER = "projects/fcoliveira/assets/holdridge_latam"
 MONTHLY = f"{FOLDER}/inmet_tmin_monthly_9120"
 STATIONS = f"{FOLDER}/inmet_tmin_stations"
-OUT = C.ROOT / "dados" / "v02_inmet_tmin_monthly.csv"
+OUT = "v02_inmet_tmin_monthly.csv"                # Release asset
 TASKS = C.RAW_DIR / "gee_inmet_tmin_tasks.txt"      # ids of the last export (the project has thousands of tasks)
 Y0, Y1 = C.PERIODS["current"]
 
@@ -110,9 +111,9 @@ def interactive():
             ["cod_estacao", "lat", "lon", "alt", "uf", "municipio"]), "fileFormat": "PANDAS_DATAFRAME"})
         st = st.drop(columns="geo", errors="ignore").drop_duplicates("cod_estacao")
         df = m.merge(st, on="cod_estacao", how="left")
-        df.sort_values(["cod_estacao", "ano", "mes"]).to_csv(OUT, index=False)
+        R.write_csv(df.sort_values(["cod_estacao", "ano", "mes"]), OUT)
         print(f"{df.cod_estacao.nunique()} stations ({df.lat.isna().groupby(df.cod_estacao).any().sum()} without "
-              f"coordinates), {len(df)} station-months → {OUT.relative_to(C.ROOT)}")
+              f"coordinates), {len(df)} station-months → Release {OUT}")
 
 
 def status():
@@ -133,8 +134,8 @@ def fetch():
     m = _read(MONTHLY)
     st = _read(STATIONS)
     df = m.merge(st, on="cod_estacao", how="left")
-    df.sort_values(["cod_estacao", "ano", "mes"]).to_csv(OUT, index=False)
-    print(f"{df.cod_estacao.nunique()} stations, {len(df)} station-months → {OUT.relative_to(C.ROOT)}")
+    R.write_csv(df.sort_values(["cod_estacao", "ano", "mes"]), OUT)
+    print(f"{df.cod_estacao.nunique()} stations, {len(df)} station-months → Release {OUT}")
 
 
 if __name__ == "__main__":

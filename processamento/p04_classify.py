@@ -104,6 +104,10 @@ def main(period="current"):
     if R.exists(out_name) and R.exists(vars_name):
         print(f"{out_name}: already in the Release, skipping")
         return
+    # the variables do not depend on frost: when only the zones are redone (e.g. a new frost map), keep them
+    write_vars = not R.exists(vars_name)
+    if not write_vars:
+        print(f"{vars_name}: already in the Release, writing the zones only", flush=True)
     use_frost = R.exists(FROST_NAME)
     if not use_frost and C.DOMAIN == "LATAM" and os.environ.get("HOLDRIDGE_NO_FROST") != "1":
         sys.exit(f"{FROST_NAME} not in the Release yet (run p04b_frost.py); HOLDRIDGE_NO_FROST=1 to run without it")
@@ -157,16 +161,17 @@ def main(period="current"):
             di.write(grid(r["regiao"], "uint16", 0), 4, window=win)
             di.write(grid(r["faixa"], "uint16", 0), 5, window=win)
             # vars: this stripe as its own COG, uploaded and deleted right away (keeps the disk peak small)
-            stripe_name = _vars_stripe_name(vars_name, r0)
-            tmp_stripe = R.temp_path(stripe_name.replace(".tif", "_tmp.tif"))
-            stripe_profile = {**base, "height": h, "transform": rasterio.windows.transform(win, tr)}
-            with rasterio.open(tmp_stripe, "w", **stripe_profile, count=len(K.HD_FLOAT), dtype="float32",
-                               nodata=np.nan, predictor=3) as dv:
-                for i, k in enumerate(K.HD_FLOAT, 1):
-                    dv.set_band_description(i, k)
-                    dv.write(grid(r[k], "float32", np.nan), i)
-            _to_cog(tmp_stripe, stripe_name)
-            stripes.append((r0, h))
+            if write_vars:
+                stripe_name = _vars_stripe_name(vars_name, r0)
+                tmp_stripe = R.temp_path(stripe_name.replace(".tif", "_tmp.tif"))
+                stripe_profile = {**base, "height": h, "transform": rasterio.windows.transform(win, tr)}
+                with rasterio.open(tmp_stripe, "w", **stripe_profile, count=len(K.HD_FLOAT), dtype="float32",
+                                   nodata=np.nan, predictor=3) as dv:
+                    for i, k in enumerate(K.HD_FLOAT, 1):
+                        dv.set_band_description(i, k)
+                        dv.write(grid(r[k], "float32", np.nan), i)
+                _to_cog(tmp_stripe, stripe_name)
+                stripes.append((r0, h))
             row = idx // W
             comp.append(pd.DataFrame({"id_adm1": adm1.ravel()[idx], "codigo": r["zona"],
                                       "area_km2": row_area[r0 + row]})
@@ -192,9 +197,10 @@ def main(period="current"):
     del zone_all
 
     _to_cog(tmp_int, out_name, categorical=True)
-    vrt = R.temp_path(vars_name)
-    _write_vars_vrt(vrt, vars_name, stripes, W, H, profile, K.HD_FLOAT)
-    R.publish(vrt)
+    if write_vars:
+        vrt = R.temp_path(vars_name)
+        _write_vars_vrt(vrt, vars_name, stripes, W, H, profile, K.HD_FLOAT)
+        R.publish(vrt)
 
     leg = pd.DataFrame([(c, c // 100, (c // 10) % 10, c % 10, pt, en) for c, (pt, en) in sorted(names.items())],
                        columns=["codigo", "id38", "regiao", "faixa", "classe_pt", "classe_en"])

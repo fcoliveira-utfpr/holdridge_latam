@@ -9,3 +9,9 @@ logs/*.log
 *.tif
 *.nc
 !dados/camadas/*.tif
+
+# validation tables and raw station data: GitHub Release (release.read_csv)
+dados/v0*_*.csv
+dados/wmo_normals_*.csv
+inmet/
+wmo/
