@@ -34,6 +34,17 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0e. **Feito (11/12): §3.4 E atribuição T × P e §3.4 A intensidade** (`p09b_attribution.py`).
+   - **E (10 000 pontos do V3):** 1961–90 refeito no ponto pelo delta (= mapa 1961–90 em 100% dos pontos, confere o p02).
+     Contrafactuais: só T (+ geada de 1961–90) × só P. **Da área que mudou de zona: 50% só pela temperatura, 35% só pela
+     chuva, 13% por ambas, 2% só pela combinação.** Térmico domina em CRI 89, GTM 100, VEN 73, MEX 69, COL 68, CHL 67;
+     hídrico domina em PRY 81, ECU 79, BOL 66, BRA 50 (BRA 43/50 quase empate). **Cuidado:** os pontos do V6 são
+     afinados (1 por célula de 10 px por zona) e sobre-representam bordas → % absoluto 17,5 × 11,8 do mapa; usar as
+     **partes** (shares) sobre o valor do p05. Release `p09b_attribution_{points,latam}.csv`.
+   - **A (Aldwaik & Pontius, 1 intervalo):** intensidade do intervalo 11,8%; 65 de 94 zonas ativas no ganho e 68 na perda.
+     Maiores trocas (swap): floresta seca tropical 826 mil km² (perde 13%, ganha 16%), úmida tropical 426 mil, úmida
+     premontana tropical perde 30% (sobe para basal com o aquecimento), muito seca tropical ganha 28%.
+     Release `p09b_intensity_{category,transition}.csv`.
 0d. **Feito (11/12): §3.4 B tendências 1981–2024** (`p09_trends.py`; figura `figuras/results/r09_trends_1981_2024.png`).
    TerraClimate anual via GEE, média para 0,1° (180 mil células); BTt (térmica), BT corrigida, log₂P, log₂ razão ETP.
    MK com correção Hamed–Rao + Sen + BH FDR q 0,10 (implementação vetorizada = pymannkendall, conferido); Pettitt nas
@@ -42,8 +53,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    monotônica — reforça usar BTt nas faixas/linhas; discutir). log₂P: queda significativa em 12% (ARG 33, BOL 39, PRY 40),
    alta em 3% (ECU/SUR/PER costa); razão ETP sobe (mais seco) em 12% (ARG 39, BOL 33, PRY 21). Pettitt na média do domínio:
    BTt muda após 2008 (p < 0,001); P e razão após 2011 (p 0,02–0,04). Release `p09_{annual,trends}_latam_1981_2024.tif`,
-   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Faltam: §3.4 A (análise de intensidade), C (vetores no
-   espaço de Holdridge), D (velocidade e subida das faixas), E (atribuição T × P), F (normais móveis), G (sinal × ruído).
+   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Faltam: C (vetores no
+   espaço de Holdridge), D (velocidade e subida das faixas), F (normais móveis), G (sinal × ruído).
 0c. **Feito (11/12): V3, V9 e V10** (figuras `figuras/results/r07_v09_monte_carlo.png`, `r08_v10_stability.png`).
    - **V3 (`v03_gee_parity.py` + porte GEE `holdridge_ee.py`, base do app):** 10 000 pontos dos V6 (estratificados por
      zona), mesmas entradas (CHELSA tas/pr, DEM, geada) lidas no pixel: GEE × Python **100%** (zona, id38, região, faixa),
@@ -231,7 +242,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-11
-- Noite: tendências 1981–2024 (§3.4 B), item 0d.
+- Noite: tendências 1981–2024 (§3.4 B), item 0d; atribuição T × P e intensidade (§3.4 E, A), item 0e.
 - Tarde: V3 (GEE × Python 100%), V9 Monte Carlo e V10 estabilidade; figuras r07–r08. Item 0c.
 - Fila da noite terminou (só `_hex-centroid` falhou, corrigido e relançado). Resultados no item 0. Novo
   `figuras/f02_results.py` com as figuras de resultados em `figuras/results/`.
