@@ -22,6 +22,15 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    **Ao terminar:** `HOLDRIDGE_DOMAIN=LATAM python p05_change.py` (mudança 1961–90 → 1991–2020 por país e eixo;
    Release `p05_{change,transitions}_latam.csv`) e `python v05_literature.py _1961_1990` (mapas nacionais × 1961–90).
    Se cair: relançar `chain_reference.sh` (etapas publicadas são puladas).
+0000a. **Feito (10/12 ~22:20): V7 ecorregiões** — `processamento/v07_ecoregions.py` (log `logs/v07_ecoregions_*`): RESOLVE 2017
+   rasterizada no GEE direto na grade CHELSA (computePixels; Release `resolve_ecoregions_latam.{tif,csv}`), contingência
+   por área (Release `v07_ecoregions_{assoc,biome_country,zone_biome}.csv`). Zona × bioma: V de Cramér 0,57, NMI 0,39,
+   Mapcurves GOF 0,27 (zonas→biomas) / 0,56 (biomas→zonas); zona × ecorregião V 0,35, NMI 0,49. Só o hexágono (id38)
+   × bioma V 0,48; região × bioma 0,43; faixa 0,34. Por país (zona × bioma): CHL 0,79 · PER 0,60 · ARG 0,59 · ECU 0,58 ·
+   BOL 0,57 · MEX 0,51 · COL 0,47 · BRA 0,44 · PRY 0,31 (URY/SUR quase um bioma só). Bioma dominante cobre 66% da área de
+   cada zona (média ponderada); florestas tropicais úmida/muito úmida/pluvial → 88–94% floresta úmida; o bioma
+   savana (Cerrado/Chaco/Llanos) parte zonas "dry/moist forest" (tropical seca 41% savana) — esperado: o fogo e o solo
+   que definem as savanas não entram no Holdridge.
 0000. **Feito (10/12 ~22h): V5 mapas nacionais pela literatura (D12)** — `processamento/v05_literature.py`; dados curados em
    `mapas_nacionais/areas_literatura.csv` (fonte e ressalvas por linha; inventário atualizado); Release
    `v05_literature_{shares,agreement}{,_critline,_bthourly}.csv`. Fontes com tabela: CRI Bolaños & Watson 1993 (áreas em
