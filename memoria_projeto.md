@@ -32,6 +32,14 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    **Ao terminar:** `HOLDRIDGE_DOMAIN=LATAM python p05_change.py` (mudança 1961–90 → 1991–2020 por país e eixo;
    Release `p05_{change,transitions}_latam.csv`) e `python v05_literature.py _1961_1990` (mapas nacionais × 1961–90).
    Se cair: relançar `chain_reference.sh` (etapas publicadas são puladas).
+0b. **Feito (10/12 ~22:50): V4 entre produtos** (`v04_products.py`, log `logs/v04_products_20261210_2217b.log`; Release
+   `v04_products_{agreement,country}.csv`, `v04_zones_005deg.tif`). A 0,05°, mesmo relevo/geada/biblioteca, × CHELSA:
+   zona completa — CHIRPS+CHELSA-T 78,7% (κ 0,75) · ERA5-Land 73,0 (0,69) · WorldClim 1.4 69,5 (0,65) · TerraClimate
+   69,3 (0,64). **Eixo térmico 91–93%** (região 96–97%, faixa 90–93%); **umidade 74–79%, quase toda alocação
+   (18–21 pontos) e pouca quantidade (3–6)** → a P é a maior fonte de incerteza entre produtos, sobretudo em onde fica
+   cada limite. Entropia média do conjunto 0,51 bit. Efeito de escala (CHELSA 0,05° × 1 km por moda): 95,4%. Por país
+   (zona): BRA 80–90%, URY ~100%, MEX 67–81%; mais baixos nos Andes (PER 53–56, ECU 43–57, BOL 52–65, CHL 42–70) e
+   SLV 28–60. ERA5-Land sem correção de relevo (0,1°).
 0000a. **Feito (10/12 ~22:20): V7 ecorregiões** — `processamento/v07_ecoregions.py` (log `logs/v07_ecoregions_*`): RESOLVE 2017
    rasterizada no GEE direto na grade CHELSA (computePixels; Release `resolve_ecoregions_latam.{tif,csv}`), contingência
    por área (Release `v07_ecoregions_{assoc,biome_country,zone_biome}.csv`). Zona × bioma: V de Cramér 0,57, NMI 0,39,
