@@ -15,7 +15,9 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Próxima ação
 0. **FILA DA NOITE (10→11/12, lançada ~22:30): `processamento/chain_night_20261210.sh`** (log `logs/chain_night_20261210.log`;
    cada etapa com log próprio `logs/<etapa>_<data>.log`; falha é registrada e a fila segue). Espera `chain_reference.sh`
-   (mapa 1961–90) → `p05_change.py` → `v05_literature.py _1961_1990` → V8 LATAM só zonas (p04 + v02d + v05 cada):
+   (mapa 1961–90; **1ª tentativa do p04 1961–90 caiu às 22:55 na faixa 7200 por erro de E/S — disco 3,9 GB livres com
+   swap de 3,6 GB enquanto o V4 rodava junto → a fila foi relançada às 22:55 com o p04 1961–90 como 1ª etapa e checagem de
+   disco antes de cada p04**) → `p05_change.py` → `v05_literature.py _1961_1990` → V8 LATAM só zonas (p04 + v02d + v05 cada):
    `_t+0.5`, `_t-0.5`, `_p+10`, `_p-10` (T/P em todos os meses, geada fixa), `_hex-centroid`, `_region-thermal`,
    `_pet-pm` (ETP Penman-Monteith do CHELSA). Novas chaves do p04: `HOLDRIDGE_T_OFFSET`, `HOLDRIDGE_P_FACTOR`,
    `HOLDRIDGE_HEX_METHOD`, `HOLDRIDGE_REGION_BY`, `HOLDRIDGE_PET=pm` (exigem `HOLDRIDGE_VARIANT`). CRI `_pet-pm` já feito
