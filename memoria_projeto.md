@@ -54,8 +54,10 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    de umidade dentro de cada região × faixa:** Spearman ponderado ρ 0,40–0,50 nos naturais (0,52–0,69 em todos), positivo e
    significativo em 83–93% das fileiras. **Dunn-Holm entre hexágonos vizinhos (naturais):** 35–55% dos pares diferem,
    quase sempre com o mais úmido maior. NPP satura nas florestas muito úmidas e pluviais tropicais (~1,1 kg C m⁻² ano⁻¹).
-   Limitações: os p-valores ignoram a autocorrelação espacial (ε² é descritivo); o plano pede bootstrap em blocos
-   espaciais para os IC (falta); Hansen 2023 está obsoleto no GEE (há a v1.13 de 2025).
+   **IC 95% por bootstrap em blocos espaciais de 2° (370 blocos, 500 reps; `v06_functional.py bootstrap`, Release
+   `v06_functional_bootstrap.csv`):** ε² NPP 0,69 (0,64–0,75) · GEDI 0,41 (0,36–0,51) · CCI 0,76 (0,71–0,79) · altura
+   0,66 (0,56–0,74) · cobertura 0,78 (0,74–0,83); ρ ponderado 0,40–0,50, todos os IC > 0,30. Hansen 2023 está
+   obsoleto no GEE (há a v1.13 de 2025).
 00. **Feito (10/12 ~21h): V2 biotemperatura** (`processamento/v02g_biotemperature.py`, log
    `logs/v02g_biotemperature_20261210_1941.log`; Release `v02g_biotemperature_{stations,summary}.csv`; figura
    `figuras/validation/v02g_biotemperature.png`). 2731 estações (2320 GHCN-D, 2374 no México; só 264 na América do Sul

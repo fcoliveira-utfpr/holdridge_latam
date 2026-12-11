@@ -20,7 +20,7 @@
               the humidity province (−log2 of the PET-ratio lower limit; desert → rain forest), weighted summary
               Dunn (Holm) between hexagons adjacent in humidity inside the same row: share of pairs that differ
             Release: v06_functional_{points_values,kw,gradient,dunn}.csv; figure figuras/validation/v06_functional.png.
-Usage: HOLDRIDGE_DOMAIN=LATAM python v06_functional.py [sample|gee|analyse]   (default: all)
+Usage: HOLDRIDGE_DOMAIN=LATAM python v06_functional.py [sample|gee|analyse|bootstrap]   (default: all)
 """
 import sys
 
@@ -196,6 +196,45 @@ def analyse():
     figure(d[d.natural])
 
 
+def bootstrap(n_boot=500, block_deg=2.0):
+    """Spatial block bootstrap (plan, 'Estatística espacial'): blocks of block_deg × block_deg degrees resampled with
+    replacement; 95% intervals of ε² (zone, natural points) and of the weighted humidity-gradient ρ."""
+    d = R.read_csv("v06_functional_points_values.csv")
+    d = d[d.natural]
+    d["block"] = (np.floor(d.lat / block_deg) * 1000 + np.floor(d.lon / block_deg)).astype(int)
+    blocks = d.block.unique()
+    groups = {b: g for b, g in d.groupby("block")}
+    rng = np.random.default_rng(SEED)
+
+    def stats_of(x):
+        out = {}
+        for v in VARS:
+            y = x.dropna(subset=[v])
+            out[f"{v} eps2"] = _kw(y, v).get("eps2", np.nan)
+            rs, ws = [], []
+            for _, g in y[y.faixa != 1].groupby(["regiao", "faixa"]):
+                g = g.groupby("id38").filter(lambda t: len(t) >= MIN_N)
+                if g.id38.nunique() >= 3:
+                    rs.append(stats.spearmanr(g.humidity, g[v])[0])
+                    ws.append(len(g))
+            out[f"{v} rho"] = np.average(rs, weights=ws) if rs else np.nan
+        return out
+
+    est = stats_of(d)
+    reps = []
+    for i in range(n_boot):
+        x = pd.concat([groups[b] for b in rng.choice(blocks, len(blocks))], ignore_index=True)
+        reps.append(stats_of(x))
+        if (i + 1) % 50 == 0:
+            print(f"  bootstrap {i + 1}/{n_boot}", flush=True)
+    reps = pd.DataFrame(reps)
+    res = pd.DataFrame({"estimate": pd.Series(est), "ci2.5": reps.quantile(0.025), "ci97.5": reps.quantile(0.975)})
+    res = res.rename_axis("stat").reset_index().assign(blocks=len(blocks), block_deg=block_deg, n_boot=n_boot)
+    R.write_csv(res, "v06_functional_bootstrap.csv")
+    with pd.option_context("display.float_format", "{:.3f}".format):
+        print(res.to_string(index=False))
+
+
 def _holm(q):
     q = q.to_numpy()
     o = np.argsort(q)
@@ -239,3 +278,5 @@ if __name__ == "__main__":
         gee()
     if step in ("analyse", "all"):
         analyse()
+    if step in ("bootstrap", "all"):
+        bootstrap()
