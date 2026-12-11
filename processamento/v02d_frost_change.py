@@ -33,6 +33,7 @@ VARIANTS = {"_b-2.4": ("frost_days_latam_1991_2020_b-2.4.tif", C.FROST_THRESHOLD
 
 
 def main(OLD="_b-2.4"):
+    VARIANTS.setdefault(OLD, (FROST, C.FROST_THRESHOLD))   # other V8 variants share the main frost map
     zones = {v: f"holdridge_{DOM}_1991_2020{v}.tif" for v in (OLD, NEW)}
     frost = {OLD: VARIANTS[OLD][0] or FROST, NEW: FROST}
     thr = {OLD: VARIANTS[OLD][1] if VARIANTS[OLD][0] else np.inf, NEW: C.FROST_THRESHOLD}

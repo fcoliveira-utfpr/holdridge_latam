@@ -47,6 +47,15 @@ NO_FROST = os.environ.get("HOLDRIDGE_NO_FROST") == "1"
 # hourly values of a sinusoid between tasmin and Tmax = 2·tas − tasmin, limited to 0–30 °C; the variables then differ
 # from the main ones and are not written (zones and tables only, with the variant suffix).
 BT_HOURLY = os.environ.get("HOLDRIDGE_BT_HOURLY") == "1"
+# other V8 sensitivities (zones only, with HOLDRIDGE_VARIANT): T offset (°C) and P factor applied to every month
+# (frost map unchanged), hexagon method, region rule, PET = CHELSA Penman-Monteith normal instead of 58.93 × BT
+T_OFFSET = float(os.environ.get("HOLDRIDGE_T_OFFSET", "0"))
+P_FACTOR = float(os.environ.get("HOLDRIDGE_P_FACTOR", "1"))
+HEX_METHOD = os.environ.get("HOLDRIDGE_HEX_METHOD", C.HEXAGON_METHOD)
+REGION_RULE = os.environ.get("HOLDRIDGE_REGION_BY", C.REGION_BY)
+PET_PM = os.environ.get("HOLDRIDGE_PET") == "pm"
+SENSITIVITY = BT_HOURLY or T_OFFSET != 0 or P_FACTOR != 1 \
+    or HEX_METHOD != C.HEXAGON_METHOD or REGION_RULE != C.REGION_BY or PET_PM
 _PHASE = np.sin(2 * np.pi * (np.arange(24) + 0.5) / 24).astype("float32")
 STRIPE_ROWS = 1200
 FROST_NAME = "frost_days_latam_1991_2020.tif"     # p04b; the LatAm map also serves the CRI (same CHELSA grid)
@@ -133,20 +142,21 @@ def main(period="current"):
     FROST_NAME = f"frost_days_latam_{a0}_{a1}.tif"
     out_name = f"holdridge_{DOM}_{a0}_{a1}{VARIANT}.tif"
     vars_name = f"holdridge_vars_{DOM}_{a0}_{a1}.vrt"
-    if R.exists(out_name) and (BT_HOURLY or R.exists(vars_name)):
+    if R.exists(out_name) and (SENSITIVITY or R.exists(vars_name)):
         print(f"{out_name}: already in the Release, skipping")
         return
     # the variables do not depend on frost: when only the zones are redone (e.g. a new frost map), keep them
-    write_vars = not R.exists(vars_name) and not BT_HOURLY
-    if BT_HOURLY and not VARIANT:
-        sys.exit("HOLDRIDGE_BT_HOURLY=1 needs HOLDRIDGE_VARIANT (e.g. _bthourly): it must not replace the main map")
+    write_vars = not R.exists(vars_name) and not SENSITIVITY
+    if SENSITIVITY and not VARIANT:
+        sys.exit("sensitivity settings need HOLDRIDGE_VARIANT (e.g. _t+0.5): they must not replace the main map")
     if not write_vars:
         print(f"{vars_name}: already in the Release, writing the zones only", flush=True)
     use_frost = R.exists(FROST_NAME) and not NO_FROST
     if not use_frost and C.DOMAIN == "LATAM" and not NO_FROST:
         sys.exit(f"{FROST_NAME} not in the Release yet (run p04b_frost.py); HOLDRIDGE_NO_FROST=1 to run without it")
     print(f"frost: {'map ' + FROST_NAME if use_frost else 'critical temperature line (16.97 C)'}; "
-          f"region by {C.REGION_BY}; BT {'hourly (tas, tasmin)' if BT_HOURLY else 'monthly'}; "
+          f"region by {REGION_RULE}; hexagon {HEX_METHOD}; T{T_OFFSET:+g}; P×{P_FACTOR:g}; "
+          f"PET {'CHELSA Penman-Monteith' if PET_PM else 'Holdridge'}; BT {'hourly (tas, tasmin)' if BT_HOURLY else 'monthly'}; "
           f"library {amp.__version__}", flush=True)
 
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(f"dem_{DOM}.tif")) as s:
@@ -177,12 +187,19 @@ def main(period="current"):
             if BT_HOURLY:
                 T = _hourly_bt(T, win, land, period)
             P = np.stack([read_monthly_normal("pr", m, period, win)[land] for m in range(1, 13)])
+            T, P = T + T_OFFSET, P * P_FACTOR
+            PET = (np.stack([read_monthly_normal("pet", m, period, win)[land] for m in range(1, 13)])
+                   if PET_PM else None)
             ok = np.all(np.isfinite(T), 0) & np.all(np.isfinite(P), 0) & np.isfinite(elev[land])
+            if PET is not None:
+                ok &= np.all(np.isfinite(PET), 0)
             idx = np.flatnonzero(land)[ok]
             lat = np.broadcast_to(K.latitudes(tr, (H, 1))[r0:r0 + h], (h, W)).ravel()[idx]
             g = _frost(win, tr)
             g = None if g is None else g.ravel()[idx]
-            r, nm = K.holdridge(T[:, ok], P[:, ok], lat, elev.ravel()[idx], frost=g)
+            r, nm = K.holdridge(T[:, ok], P[:, ok], lat, elev.ravel()[idx], frost=g,
+                                PET=None if PET is None else PET[:, ok], method=HEX_METHOD, region_by=REGION_RULE)
+            del PET
             names.update(nm)
             del T, P
 

@@ -13,6 +13,16 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+0. **FILA DA NOITE (10→11/12, lançada ~22:30): `processamento/chain_night_20261210.sh`** (log `logs/chain_night_20261210.log`;
+   cada etapa com log próprio `logs/<etapa>_<data>.log`; falha é registrada e a fila segue). Espera `chain_reference.sh`
+   (mapa 1961–90) → `p05_change.py` → `v05_literature.py _1961_1990` → V8 LATAM só zonas (p04 + v02d + v05 cada):
+   `_t+0.5`, `_t-0.5`, `_p+10`, `_p-10` (T/P em todos os meses, geada fixa), `_hex-centroid`, `_region-thermal`,
+   `_pet-pm` (ETP Penman-Monteith do CHELSA). Novas chaves do p04: `HOLDRIDGE_T_OFFSET`, `HOLDRIDGE_P_FACTOR`,
+   `HOLDRIDGE_HEX_METHOD`, `HOLDRIDGE_REGION_BY`, `HOLDRIDGE_PET=pm` (exigem `HOLDRIDGE_VARIANT`). CRI `_pet-pm` já feito
+   (teste). Em paralelo: **V4 entre produtos** (`v04_products.py`, log `logs/v04_products_20261210_2217b.log`; TerraClimate,
+   ERA5-Land, CHIRPS+CHELSA-T, WorldClim 1.4 × CHELSA a 0,05°; cache `dados_brutos/v04_cache/`).
+   **Ao voltar:** ler `logs/chain_night_20261210.log` (procurar FAILED), os logs de p05/v05/v02d/v04; resumir resultados
+   aqui; refazer figuras; commit. Se uma etapa falhou: rodar só ela (p04 pula variantes já no Release).
 00000. **RODANDO (10/12 ~22h): mapa 1961–90 pelo método delta** — `processamento/chain_reference.sh` (log `logs/chain_reference_20261210_2155.log`):
    p04b geada 1961–90 → p04 LATAM `reference` (zonas + vars, ~2–3 h). Anomalias TerraClimate 1961–90 − 1991–2020 a 0,1°
    (`gee_delta_reference.py`, GEE computePixels; Release `delta_latam_{tas,tasmin,pr}_1961_1990.tif`; ΔT médio do
