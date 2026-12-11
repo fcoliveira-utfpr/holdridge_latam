@@ -34,6 +34,25 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0c. **Feito (11/12): V3, V9 e V10** (figuras `figuras/results/r07_v09_monte_carlo.png`, `r08_v10_stability.png`).
+   - **V3 (`v03_gee_parity.py` + porte GEE `holdridge_ee.py`, base do app):** 10 000 pontos dos V6 (estratificados por
+     zona), mesmas entradas (CHELSA tas/pr, DEM, geada) lidas no pixel: GEE × Python **100%** (zona, id38, região, faixa),
+     Python × mapa publicado 100%, |ΔBT| < 2e-6 °C (float32 × float64). Teste sintético (300 pontos, 89 zonas) também 100%.
+     Release `v03_points_inputs.csv` (reusado por V9/V10), `v03_parity_{points,summary}.csv`.
+   - **V9 Monte Carlo (`v09_monte_carlo.py`):** modelo de erro dos resíduos do V1 (T: obs − grade ajustada à altitude da
+     estação; P: ln obs/grade anual), variograma robusto + exponencial: T pepita 1,07 + patamar parcial 0,55 °C², alcance
+     129 km (66% pepita); lnP sd 0,25, sem estrutura acima de ~25 km (tudo pepita). T e P independentes (ρ −0,02); média
+     zero (viés V1 T −0,30 °C, P −7% à parte). Pontos (1000 realizações): P(mesma zona) 0,61 ponderada por área;
+     região 0,95 · faixa 0,88 · térmica 0,87 · umidade 0,70. Mapa a 1/4 (~4 km, 100 realizações): média 0,64; 19% da
+     área com p < 0,5. Áreas: classes grandes ±2–6% (IC 95%); T6 +26% e perúmida +47% (difusão através dos limites, a
+     pepita grande empurra pixels de fronteira) — **teto**, pois o resíduo de estação inclui representatividade.
+     Release `v09_error_model.csv`, `v09_points_prob.csv`, `v09_areas.csv`, `v09_map_prob_latam.tif`.
+   - **V10 estabilidade (`v10_stability.py`):** cada ano 1991–2020 = normal CHELSA no ponto + anomalia TerraClimate do
+     ano-mês (delta, como 1961–90; geada da normal). % dos anos na classe da normal (ponderado): zona 75 · região 98 ·
+     faixa 95 · térmica 95 · umidade 79. 35% da área fica na zona em ≥ 90% dos anos; 10,6% em < 50%. Por ano 19–36% da
+     área sai da zona; picos 1992, 1998, 2015 (25% mais seca), 2019–20 (seca; 2019 7,8% mais quente). Aquecimento visível:
+     "mais quente" sobe de ~1% (1990s) para 4–8% (2015–20). Obs.: média de ln(razão P) ≈ −0,08 (Jensen + piso de 10 mm),
+     o que inclina um pouco para "mais seco". Release `v10_{anomalies_points,stability_points,stability_zone,stability_year}.csv`.
 0b. **Feito (10/12 ~22:50): V4 entre produtos** (`v04_products.py`, log `logs/v04_products_20261210_2217b.log`; Release
    `v04_products_{agreement,country}.csv`, `v04_zones_005deg.tif`). A 0,05°, mesmo relevo/geada/biblioteca, × CHELSA:
    zona completa — CHIRPS+CHELSA-T 78,7% (κ 0,75) · ERA5-Land 73,0 (0,69) · WorldClim 1.4 69,5 (0,65) · TerraClimate
@@ -202,6 +221,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-11
+- Tarde: V3 (GEE × Python 100%), V9 Monte Carlo e V10 estabilidade; figuras r07–r08. Item 0c.
 - Fila da noite terminou (só `_hex-centroid` falhou, corrigido e relançado). Resultados no item 0. Novo
   `figuras/f02_results.py` com as figuras de resultados em `figuras/results/`.
 

@@ -311,8 +311,78 @@ def v05_agreement():
     _save(fig, "r06_v05_agreement_variants")
 
 
+def v09_uncertainty():
+    """V9 Monte Carlo: per-cell probability of keeping the zone and entropy (map, 1/4), class areas with 95% CI."""
+    name = "v09_map_prob_latam.tif"
+    if not R.exists(name) or not R.exists("v09_areas.csv"):
+        return
+    prob, ext = F.read_reduced(name, 1, 1)
+    ent, _ = F.read_reduced(name, 2, 1)
+    fig = plt.figure(figsize=(17, 8))
+    a1 = fig.add_axes([0.0, 0.05, 0.33, 0.88])
+    a2 = fig.add_axes([0.33, 0.05, 0.33, 0.88])
+    F._map(a1, prob, ext, F.BLUE, label="probability of keeping the zone")
+    a1.set_title("V9: P(same zone) under input errors (100 realisations)")
+    F._map(a2, ent, ext, F.ORANGE, label="entropy of the zone (bits)")
+    a2.set_title("V9: entropy of the simulated zone")
+    for a in (a1, a2):
+        a.set_xticks([])
+        a.set_yticks([])
+    a = R.read_csv("v09_areas.csv")
+    names = {"termica": {7: "T7", 6: "T6", 5: "T5", 4: "T4", 3: "T3", 2: "T2", 1: "T1"},
+             "umidade": dict(enumerate(PROV))}
+    b3 = fig.add_axes([0.72, 0.55, 0.26, 0.36])
+    b4 = fig.add_axes([0.72, 0.08, 0.26, 0.36])
+    for ax, k, t in ((b3, "termica", "thermal class"), (b4, "umidade", "humidity province")):
+        d = a[(a.axis == k) & a.cls.isin(names[k]) & a.area_ref_km2.notna()].copy()
+        d["lab"] = d.cls.map(names[k])
+        y = np.arange(len(d))
+        ax.barh(y, d.area_ref_km2 / 1e6, color="#cfcfcf", height=0.6, label="map")
+        ax.errorbar(d["mean"] / 1e6, y, xerr=[(d["mean"] - d.q025) / 1e6, (d.q975 - d["mean"]) / 1e6], fmt="o",
+                    color="#257de0", ms=4, capsize=3, label="Monte Carlo mean, 95% CI")
+        ax.set_yticks(y, d.lab, fontsize=8)
+        ax.set_xlabel("area (million km²)")
+        ax.set_title(f"Area by {t}", fontsize=9)
+        ax.spines[["top", "right"]].set_visible(False)
+    b3.legend(frameon=False, fontsize=7.5, loc="lower right")
+    _save(fig, "r07_v09_monte_carlo")
+
+
+def v10_stability():
+    """V10: % of the years 1991–2020 in the normal zone (points) and the share of area in another zone per year."""
+    if not R.exists("v10_stability_points.csv") or not R.exists("v10_stability_year.csv"):
+        return
+    st = R.read_csv("v10_stability_points.csv")
+    yr = R.read_csv("v10_stability_year.csv")
+    fig = plt.figure(figsize=(17, 8))
+    a1 = fig.add_axes([0.0, 0.05, 0.42, 0.88])
+    sc = a1.scatter(st.lon, st.lat, c=st.pct_zona, s=3, cmap=F.BLUE, vmin=0, vmax=100)
+    F.borders("latam", a1)
+    a1.set_aspect("equal")
+    a1.set_xticks([])
+    a1.set_yticks([])
+    plt.colorbar(sc, ax=a1, shrink=0.8).set_label("% of years in the normal zone")
+    a1.set_title("V10: stability of the zone, years 1991–2020 (10 000 points)")
+    a2 = fig.add_axes([0.5, 0.55, 0.47, 0.36])
+    a2.bar(yr.year, yr.other_zone_pct, color="#6f6f6f", width=0.7)
+    a2.set_ylabel("% of area in another zone")
+    a2.set_title("Area outside its normal zone, per year", fontsize=9)
+    a2.spines[["top", "right"]].set_visible(False)
+    a3 = fig.add_axes([0.5, 0.08, 0.47, 0.36])
+    a3.bar(yr.year - 0.2, yr.wetter_pct, 0.4, color=CHANGE[4][1], label="wetter province")
+    a3.bar(yr.year + 0.2, -yr.drier_pct, 0.4, color=CHANGE[3][1], label="drier province")
+    a3.plot(yr.year, yr.warmer_pct, "o-", color=CHANGE[1][1], ms=3, label="warmer thermal class")
+    a3.plot(yr.year, -yr.colder_pct, "o-", color=CHANGE[2][1], ms=3, label="colder thermal class")
+    a3.axhline(0, color="#b5b5b5", lw=0.8)
+    a3.set_ylabel("% of area (drier/colder below 0)")
+    a3.legend(frameon=False, fontsize=7.5, ncol=2)
+    a3.spines[["top", "right"]].set_visible(False)
+    _save(fig, "r08_v10_stability")
+
+
 FIGURES = {"maps_periods": maps_periods, "change": change_1961_1991, "transitions": transitions,
-           "sensitivity_maps": sensitivity_maps, "sensitivity_bars": sensitivity_bars, "v05": v05_agreement}
+           "sensitivity_maps": sensitivity_maps, "sensitivity_bars": sensitivity_bars, "v05": v05_agreement,
+           "v09": v09_uncertainty, "v10": v10_stability}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:

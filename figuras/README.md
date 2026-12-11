@@ -22,3 +22,5 @@ sensitivity_maps sensitivity_bars v05]`.
 - `r04_sensitivity_maps.png`: where each V8 variant differs from the main map.
 - `r05_sensitivity_area_changed.png`: % area changed per variant, LatAm and by country (v02d tables).
 - `r06_v05_agreement_variants.png`: agreement with the national maps for the main map, 1961–90 and each variant.
+- `r07_v09_monte_carlo.png`: V9, probability of keeping the zone and entropy under the V1 input errors; class areas with 95% CI.
+- `r08_v10_stability.png`: V10, % of the years 1991–2020 in the normal zone (points) and area outside its zone per year.
