@@ -13,27 +13,25 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
-0. **FILA DA NOITE (10→11/12, lançada ~22:30): `processamento/chain_night_20261210.sh`** (log `logs/chain_night_20261210.log`;
-   cada etapa com log próprio `logs/<etapa>_<data>.log`; falha é registrada e a fila segue). Espera `chain_reference.sh`
-   (mapa 1961–90; **1ª tentativa do p04 1961–90 caiu às 22:55 na faixa 7200 por erro de E/S — disco 3,9 GB livres com
-   swap de 3,6 GB enquanto o V4 rodava junto → a fila foi relançada às 22:55 com o p04 1961–90 como 1ª etapa e checagem de
-   disco antes de cada p04**) → `p05_change.py` → `v05_literature.py _1961_1990` → V8 LATAM só zonas (p04 + v02d + v05 cada):
-   `_t+0.5`, `_t-0.5`, `_p+10`, `_p-10` (T/P em todos os meses, geada fixa), `_hex-centroid`, `_region-thermal`,
-   `_pet-pm` (ETP Penman-Monteith do CHELSA). Novas chaves do p04: `HOLDRIDGE_T_OFFSET`, `HOLDRIDGE_P_FACTOR`,
-   `HOLDRIDGE_HEX_METHOD`, `HOLDRIDGE_REGION_BY`, `HOLDRIDGE_PET=pm` (exigem `HOLDRIDGE_VARIANT`). CRI `_pet-pm` já feito
-   (teste). Em paralelo: **V4 entre produtos** (`v04_products.py`, log `logs/v04_products_20261210_2217b.log`; TerraClimate,
-   ERA5-Land, CHIRPS+CHELSA-T, WorldClim 1.4 × CHELSA a 0,05°; cache `dados_brutos/v04_cache/`).
-   **Ao voltar:** ler `logs/chain_night_20261210.log` (procurar FAILED), os logs de p05/v05/v02d/v04; resumir resultados
-   aqui; refazer figuras; commit. Se uma etapa falhou: rodar só ela (p04 pula variantes já no Release).
-00000. **RODANDO (10/12 ~22h): mapa 1961–90 pelo método delta** — `processamento/chain_reference.sh` (log `logs/chain_reference_20261210_2155.log`):
-   p04b geada 1961–90 → p04 LATAM `reference` (zonas + vars, ~2–3 h). Anomalias TerraClimate 1961–90 − 1991–2020 a 0,1°
-   (`gee_delta_reference.py`, GEE computePixels; Release `delta_latam_{tas,tasmin,pr}_1961_1990.tif`; ΔT médio do
-   domínio −0,23 a −0,46 °C por mês; razão de P (P+10)/(P+10) limitada a [0,25; 4]); `p02.read_monthly_normal(var, m,
-   "reference")` = CHELSA 1991–2020 + Δ (bilinear). Geada 1961–90 mantém o campo de viés e o sd diário de 1991–2020.
-   Legenda do período vai a `dados/legenda_zonas_latam_1961_1990.csv` (a principal não é tocada).
-   **Ao terminar:** `HOLDRIDGE_DOMAIN=LATAM python p05_change.py` (mudança 1961–90 → 1991–2020 por país e eixo;
-   Release `p05_{change,transitions}_latam.csv`) e `python v05_literature.py _1961_1990` (mapas nacionais × 1961–90).
-   Se cair: relançar `chain_reference.sh` (etapas publicadas são puladas).
+0. **Feito (fila da noite 10→11/12, terminou 01:28): mapa 1961–90, mudança, V5 × 1961–90 e V8 LATAM.** Só
+   `_hex-centroid` falhou (com `metodo_hexagono="centroide"` a biblioteca não devolve `biotemperatura_termica`/`_efetiva`
+   → `classif.holdridge` agora deixa NaN nas chaves ausentes); **relançado 11/12 13:06** (`processamento/chain_hexcentroid.sh`,
+   log `logs/chain_hexcentroid_20261211.log`). Ao terminar: `.venv/bin/python figuras/f02_results.py` refaz as figuras.
+   - **Método 1961–90 (delta):** anomalias TerraClimate 1961–90 − 1991–2020 a 0,1° (`gee_delta_reference.py`; Release
+     `delta_latam_{tas,tasmin,pr}_1961_1990.tif`; ΔT −0,23 a −0,46 °C; P por razão (P+10)/(P+10) em [0,25; 4]) somadas
+     (bilinear) à normal CHELSA; geada 1961–90 com o campo de viés e sd de 1991–2020. Release `holdridge_latam_1961_1990.tif`.
+   - **Mudança 1961–90 → 1991–2020 (p05):** 11,8% da LATAM muda de zona; mais quente 4,6% · mais frio 0,1% · mais seco
+     5,5% · mais úmido 2,8% (eixos se sobrepõem); região muda 2,4%, faixa 4,5%. Por país: ECU 18,9 (sobretudo mais úmido),
+     MEX 18,7, GTM 14,4, PER 13,7, CHL 13,2, BRA 12,6 … URY 0,1. Maiores transições: seca → úmida tropical (250 mil km²,
+     mais úmido), úmida premontana → seca tropical (215 mil km², mais quente), seca → muito seca tropical (156 mil km²).
+   - **V5 × 1961–90:** o mapa 1961–90 concorda melhor com os mapas nacionais (que são antigos): BRA térmico 77→81 e zona
+     76→80; CRI térmico 85→89, zona 82→85; GTM zona 63→66; COL ≈; ARG ≈. Coerente com "nosso mapa é mais quente".
+   - **V8 (% da LATAM que muda de zona × principal):** PET Penman-Monteith 19,1 · linha crítica 18,0 · P −10% 15,2 ·
+     P +10% 13,6 · região pela BT térmica 10,2 (MEX 46, PRY 66) · T −0,5 °C 7,9 · T +0,5 °C 6,6 · limiar geada 0,1 d 2,8 ·
+     BT horária 2,2 · limiar 1 d 1,6 · campo Tmin 1,0. **A umidade (P, ETP) pesa mais que T±0,5.** V5: P±10% move a
+     umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
+   - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
+     país, transições, mapas e barras de sensibilidade, V5 por variante).
 0b. **Feito (10/12 ~22:50): V4 entre produtos** (`v04_products.py`, log `logs/v04_products_20261210_2217b.log`; Release
    `v04_products_{agreement,country}.csv`, `v04_zones_005deg.tif`). A 0,05°, mesmo relevo/geada/biblioteca, × CHELSA:
    zona completa — CHIRPS+CHELSA-T 78,7% (κ 0,75) · ERA5-Land 73,0 (0,69) · WorldClim 1.4 69,5 (0,65) · TerraClimate
@@ -200,6 +198,10 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-11
+- Fila da noite terminou (só `_hex-centroid` falhou, corrigido e relançado). Resultados no item 0. Novo
+  `figuras/f02_results.py` com as figuras de resultados em `figuras/results/`.
 
 ### 2026-12-10
 - Noite (4): V5 pela literatura (item 0000).

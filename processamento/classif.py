@@ -39,7 +39,8 @@ def holdridge(T, P, lat, elev, frost=None, PET=None, fuzzy=C.FUZZY, method=C.HEX
             geada=None if frost is None else frost[s], altitude=elev[s], regra_difusa=fuzzy,
             metodo_hexagono=method, regiao_por=region_by)
         for k in out:
-            out[k][s] = r[k]
+            if k in r:                       # 'centroide' does not return the thermal/effective BT keys
+                out[k][s] = r[k]
         code = zone_code(r["id"], r["regiao"], r["faixa"])
         for c, i in zip(*np.unique(code, return_index=True)):
             if c and c not in names:
