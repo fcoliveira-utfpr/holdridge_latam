@@ -13,6 +13,17 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+000. **Feito (10/12 ~21:45): V6 funcional** (`processamento/v06_functional.py`, log `logs/v06_functional_20261210_2120.log`;
+   Release `v06_points.csv`, `v06_functional_{points_values,kw,gradient,dunn}.csv`; figura
+   `figuras/validation/v06_functional.png`). 30.552 pontos (83 zonas, 1 por célula de 10 km), 15.157 naturais (gHM < 0,1).
+   **Kruskal–Wallis nos naturais, ε² por zona completa:** cobertura arbórea 0,78 · biomassa CCI 0,76 · NPP 0,69 ·
+   altura 0,66 · GEDI AGBD 0,41 (o GEDI tem lacunas e muito ruído em 1 km). Só o hexágono (umidade) já dá 0,36–0,70;
+   região sozinha 0,03–0,22, faixa 0,04–0,33 → a umidade explica a maior parte e a zona completa acrescenta. **Gradiente
+   de umidade dentro de cada região × faixa:** Spearman ponderado ρ 0,40–0,50 nos naturais (0,52–0,69 em todos), positivo e
+   significativo em 83–93% das fileiras. **Dunn-Holm entre hexágonos vizinhos (naturais):** 35–55% dos pares diferem,
+   quase sempre com o mais úmido maior. NPP satura nas florestas muito úmidas e pluviais tropicais (~1,1 kg C m⁻² ano⁻¹).
+   Limitações: os p-valores ignoram a autocorrelação espacial (ε² é descritivo); o plano pede bootstrap em blocos
+   espaciais para os IC (falta); Hansen 2023 está obsoleto no GEE (há a v1.13 de 2025).
 00. **Feito (10/12 ~21h): V2 biotemperatura** (`processamento/v02g_biotemperature.py`, log
    `logs/v02g_biotemperature_20261210_1941.log`; Release `v02g_biotemperature_{stations,summary}.csv`; figura
    `figuras/validation/v02g_biotemperature.png`). 2731 estações (2320 GHCN-D, 2374 no México; só 264 na América do Sul
@@ -137,6 +148,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-10
+- Noite (3): variante V8 `_bthourly` (2,2% da LATAM muda) e V6 funcional (item 000).
 - Noite (2): V2 biotemperatura (v02g) — resultados no item 00. Commit da geada calibrada (06c2cd4) enviado.
 - Noite: GSOD diário (v02e) achou geada exagerada no Paraguai → campo calibrado pela geada (v02f, D20); cadeia
   `chain_frost_calibrated.sh` refez p04b/p04 LATAM/CRI, validação e sensibilidade V8 (limiar 0,1/1 d e linha
