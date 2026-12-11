@@ -403,10 +403,49 @@ def trends():
     _save(fig, "r09_trends_1981_2024")
 
 
+def ascent_velocity():
+    """§3.4 D: climate velocity map and the median elevation of each montane belt along the Andes, both periods."""
+    if not R.exists("p09c_velocity_latam.tif") or not R.exists("p09c_ascent_latam.csv"):
+        return
+    v, ext = F.read_reduced("p09c_velocity_latam.tif", 1, 1)
+    d = R.read_csv("p09c_ascent_latam.csv")
+    fig = plt.figure(figsize=(18, 8.5))
+    a1 = fig.add_axes([0.0, 0.05, 0.3, 0.88])
+    F._map(a1, np.ma.masked_invalid(np.abs(v.filled(np.nan))), ext, F.ORANGE, F.LogNorm(0.1, 100),
+           label="|velocity| (km per decade, log)")
+    a1.set_xticks([])
+    a1.set_yticks([])
+    a1.set_title("Climate velocity of thermal biotemperature\n(trend 1981–2024 / spatial gradient)")
+    cols = {6: "#9dc8f7", 5: "#6aabf1", 4: "#2370cd", 3: "#0e3d7e", 2: "#5a3e8e", 1: "#191919"}
+    for k, (sy, xl) in enumerate([("Andes", (-56, 12)), ("Mexico & Central America", (7, 33))]):
+        ax = fig.add_axes([0.36 + 0.33 * k, 0.4, 0.29, 0.53])
+        bx = fig.add_axes([0.36 + 0.33 * k, 0.07, 0.29, 0.25], sharex=ax)
+        g = d[d.system == sy]
+        for b, gb in g.groupby("belt"):
+            gb = gb.set_index("lat_band").reindex(range(int(gb.lat_band.min()), int(gb.lat_band.max()) + 1))
+            gb = gb.assign(belt_name=gb.belt_name.ffill()).reset_index(names="lat_band")
+            ax.plot(gb.lat_band + 0.5, gb.median_elev_1961, "--", color=cols[b], lw=1)
+            ax.plot(gb.lat_band + 0.5, gb.median_elev_1991, "-", color=cols[b], lw=1.6, label=gb.belt_name.iloc[0])
+            bx.errorbar(gb.lat_band + 0.5 + (b - 3.5) * 0.08, gb.shift_m_per_decade,
+                        yerr=[(gb.shift_m - gb.ci_low) / 3, (gb.ci_high - gb.shift_m) / 3], fmt="o", ms=2.5,
+                        color=cols[b], elinewidth=0.6)
+        ax.set_xlim(*xl)
+        ax.set_ylabel("median elevation (m)")
+        ax.set_title(f"{sy}: belts, 1961–90 (dashed) and 1991–2020", fontsize=9)
+        ax.legend(frameon=False, fontsize=7, ncol=3)
+        ax.spines[["top", "right"]].set_visible(False)
+        bx.axhline(0, color="#b5b5b5", lw=0.8)
+        bx.set_ylim(-120, 160)
+        bx.set_ylabel("shift (m per decade)")
+        bx.set_xlabel("latitude (°)")
+        bx.spines[["top", "right"]].set_visible(False)
+    _save(fig, "r10_velocity_belt_ascent")
+
+
 FIGURES = {"maps_periods": maps_periods, "change": change_1961_1991, "transitions": transitions,
            "sensitivity_maps": sensitivity_maps, "sensitivity_bars": sensitivity_bars, "v05": v05_agreement,
            "v09": v09_uncertainty, "v10": v10_stability,
-           "trends": trends}
+           "trends": trends, "ascent": ascent_velocity}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:

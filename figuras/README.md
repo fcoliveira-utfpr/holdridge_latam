@@ -25,3 +25,4 @@ sensitivity_maps sensitivity_bars v05]`.
 - `r07_v09_monte_carlo.png`: V9, probability of keeping the zone and entropy under the V1 input errors; class areas with 95% CI.
 - `r08_v10_stability.png`: V10, % of the years 1991–2020 in the normal zone (points) and area outside its zone per year.
 - `r09_trends_1981_2024.png`: §3.4 B, Sen slope per decade of thermal BT, log₂P and log₂ PET ratio (TerraClimate 0.1°), hatched where not FDR-significant.
+- `r10_velocity_belt_ascent.png`: §3.4 D, climate velocity of thermal BT and the median elevation of each montane belt by latitude (Andes; Mexico & Central America), 1961–90 vs 1991–2020, with the shift per decade (95% block-bootstrap CI).
