@@ -50,6 +50,7 @@ BT_HOURLY = os.environ.get("HOLDRIDGE_BT_HOURLY") == "1"
 _PHASE = np.sin(2 * np.pi * (np.arange(24) + 0.5) / 24).astype("float32")
 STRIPE_ROWS = 1200
 FROST_NAME = "frost_days_latam_1991_2020.tif"     # p04b; the LatAm map also serves the CRI (same CHELSA grid)
+# per period (p04b_frost.py frost <period>): set in main()
 
 
 def _read(name, band, win):
@@ -127,7 +128,9 @@ def _hourly_bt(T, win, land, period):
 
 
 def main(period="current"):
+    global FROST_NAME
     a0, a1 = C.PERIODS[period]
+    FROST_NAME = f"frost_days_latam_{a0}_{a1}.tif"
     out_name = f"holdridge_{DOM}_{a0}_{a1}{VARIANT}.tif"
     vars_name = f"holdridge_vars_{DOM}_{a0}_{a1}.vrt"
     if R.exists(out_name) and (BT_HOURLY or R.exists(vars_name)):
@@ -238,7 +241,8 @@ def main(period="current"):
 
     leg = pd.DataFrame([(c, c // 100, (c // 10) % 10, c % 10, pt, en) for c, (pt, en) in sorted(names.items())],
                        columns=["codigo", "id38", "regiao", "faixa", "classe_pt", "classe_en"])
-    leg.to_csv(C.ROOT / "dados" / f"legenda_zonas_{DOM}{VARIANT}.csv", index=False)
+    per = "" if period == "current" else f"_{a0}_{a1}"           # the main legend stays the 1991–2020 one
+    leg.to_csv(C.ROOT / "dados" / f"legenda_zonas_{DOM}{per}{VARIANT}.csv", index=False)
     units = pd.read_csv(C.ROOT / "dados" / f"unidades_{DOM}.csv")
     comp = pd.concat(comp).groupby(["id_adm1", "codigo"], as_index=False).area_km2.sum()
     comp["pct"] = 100 * comp.area_km2 / comp.groupby("id_adm1").area_km2.transform("sum")

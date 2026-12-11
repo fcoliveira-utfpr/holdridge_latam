@@ -46,7 +46,39 @@ def read_monthly_normal(var, month, period="current", window=None):
     return R.retry(_read_monthly_normal, var, month, period, window)
 
 
+_DELTA = {}
+
+
+def _delta(var):
+    """12 monthly anomalies (0.1°) of the reference period (gee_delta_reference.py), cached per process."""
+    if var not in _DELTA:
+        from gee_delta_reference import delta_name
+        with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(delta_name(var))) as s:
+            _DELTA[var] = (s.read(), s.transform, s.tags()["kind"])
+    return _DELTA[var]
+
+
+def _read_reference(var, month, window):
+    """Delta method (plan §3.4 A): CHELSA 1991–2020 normal + TerraClimate anomaly (tas, tasmin) or × ratio (pr),
+    the anomaly interpolated bilinearly to the 1 km window."""
+    from rasterio.enums import Resampling
+    from rasterio.warp import reproject
+    from rasterio.windows import transform as win_transform
+    base = _read_monthly_normal(var, month, "current", window)
+    d, tr_d, kind = _delta(var)
+    with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(monthly_normal_name(var, month, "current"))) as s:
+        tr = s.transform if window is None else win_transform(window, s.transform)
+    a = np.empty(base.shape, "float32")
+    reproject(d[month - 1], a, src_transform=tr_d, src_crs="EPSG:4326", dst_transform=tr, dst_crs="EPSG:4326",
+              resampling=Resampling.bilinear)
+    return base * a if kind == "ratio" else base + a
+
+
 def _read_monthly_normal(var, month, period, window):
+    if period == "reference" and PER_MONTH:
+        if var == "pet":
+            raise ValueError("no reference-period PET (Holdridge PET comes from the biotemperature)")
+        return _read_reference(var, month, window)
     with rasterio.Env(**R.GDAL_ENV):
         if PER_MONTH:
             with rasterio.open(R.vsi(monthly_normal_name(var, month, period))) as s:

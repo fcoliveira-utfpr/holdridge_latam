@@ -149,8 +149,16 @@ def calibrate():
     return k
 
 
-def frost(k=None):
-    """Frost days per year at 1 km from the CHELSA tasmin normals and the ERA5-Land daily sd."""
+def frost_name(period="current"):
+    a0, a1 = C.PERIODS[period]
+    return f"frost_days_{DOM}_{a0}_{a1}.tif"
+
+
+def frost(k=None, period="current"):
+    """Frost days per year at 1 km from the CHELSA tasmin normals and the ERA5-Land daily sd.
+    period="reference": tasmin by the delta method (p02); the bias field and the daily sd (1991–2020) are kept."""
+    FROST_NAME = frost_name(period)
+    a0, a1 = C.PERIODS[period]
     if R.exists(FROST_NAME):
         print(f"{FROST_NAME}: already in the Release")
         return
@@ -200,7 +208,7 @@ def frost(k=None):
                 reproject(bias_field, b_s, src_transform=tr_b, src_crs="EPSG:4326", dst_transform=tr_s,
                           dst_crs="EPSG:4326", resampling=Resampling.bilinear)
             for m in range(1, 13):
-                tmin = read_monthly_normal("tasmin", m, "current", win)
+                tmin = read_monthly_normal("tasmin", m, period, win)
                 s_m = np.empty((hh, W), "float32")
                 reproject(sd[m - 1], s_m, src_transform=tr_e, src_crs="EPSG:4326", dst_transform=tr_s,
                           dst_crs="EPSG:4326", resampling=Resampling.bilinear)
@@ -211,7 +219,7 @@ def frost(k=None):
             dst.write(out, 1, window=win)
             print(f"  rows {r0}–{r0 + hh}: {time.time() - t:.0f} s", flush=True)
         dst.set_band_description(1, "frost_days_per_year")
-        dst.update_tags(**{R.SCALE_TAG: 0.1}, units="days/yr", k=f"{k:.4f}", period="1991-2020",
+        dst.update_tags(**{R.SCALE_TAG: 0.1}, units="days/yr", k=f"{k:.4f}", period=f"{a0}-{a1}",
                         bias=(f"field {BIAS_NAME} (median {b:.3f})" if use_field else f"{b:.3f}"),
                         method="sum_m N_m*Phi(-(Tmin_m+bias)/(k*sd_m)); Tmin CHELSA V2.1 normal, sd ERA5-Land "
                                "daily; " + ("regional bias field and k from v02c_frost_bias_field.py" if use_field
@@ -231,4 +239,4 @@ if __name__ == "__main__":
     if step == "calibrate":
         calibrate()
     if step in ("frost", "all"):
-        frost()
+        frost(period=sys.argv[2] if len(sys.argv) > 2 else "current")

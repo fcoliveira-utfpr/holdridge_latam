@@ -18,7 +18,7 @@ plus the largest differences in percentage points. Nival (no hexagon) is left ou
 
 Inputs: dados/composicao_latam_1991_2020{variant}.csv (p04), dados/unidades_latam.csv.
 Outputs (Release): v05_literature_shares.csv (class shares, both maps), v05_literature_agreement.csv.
-Usage: python v05_literature.py [variant]   (e.g. _bthourly; default the main map)
+Usage: python v05_literature.py [variant]   (e.g. _bthourly, _critline, _1961_1990; default the main map)
 """
 import sys
 
@@ -37,7 +37,9 @@ BELTS = {0: "basal", 6: "premontane", 5: "lower montane", 4: "montane", 3: "suba
 
 
 def ours(variant=""):
-    comp = pd.read_csv(C.ROOT / "dados" / f"composicao_latam_1991_2020{variant}.csv")
+    """variant: "" (main), a sensitivity suffix (e.g. "_critline") or "_1961_1990" (reference period map)."""
+    name = "composicao_latam_1961_1990.csv" if variant == "_1961_1990" else f"composicao_latam_1991_2020{variant}.csv"
+    comp = pd.read_csv(C.ROOT / "dados" / name)
     g = comp.groupby(["GID_0", "codigo"], as_index=False).area_km2.sum()
     g["id38"], g["regiao"], g["faixa"] = g.codigo // 100, g.codigo // 10 % 10, g.codigo % 10
     g["T"] = np.where(g.faixa == 0, g.regiao, g.faixa)

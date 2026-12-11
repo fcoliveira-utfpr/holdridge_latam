@@ -13,6 +13,15 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+00000. **RODANDO (10/12 ~22h): mapa 1961–90 pelo método delta** — `processamento/chain_reference.sh` (log `logs/chain_reference_20261210_2155.log`):
+   p04b geada 1961–90 → p04 LATAM `reference` (zonas + vars, ~2–3 h). Anomalias TerraClimate 1961–90 − 1991–2020 a 0,1°
+   (`gee_delta_reference.py`, GEE computePixels; Release `delta_latam_{tas,tasmin,pr}_1961_1990.tif`; ΔT médio do
+   domínio −0,23 a −0,46 °C por mês; razão de P (P+10)/(P+10) limitada a [0,25; 4]); `p02.read_monthly_normal(var, m,
+   "reference")` = CHELSA 1991–2020 + Δ (bilinear). Geada 1961–90 mantém o campo de viés e o sd diário de 1991–2020.
+   Legenda do período vai a `dados/legenda_zonas_latam_1961_1990.csv` (a principal não é tocada).
+   **Ao terminar:** `HOLDRIDGE_DOMAIN=LATAM python p05_change.py` (mudança 1961–90 → 1991–2020 por país e eixo;
+   Release `p05_{change,transitions}_latam.csv`) e `python v05_literature.py _1961_1990` (mapas nacionais × 1961–90).
+   Se cair: relançar `chain_reference.sh` (etapas publicadas são puladas).
 0000. **Feito (10/12 ~22h): V5 mapas nacionais pela literatura (D12)** — `processamento/v05_literature.py`; dados curados em
    `mapas_nacionais/areas_literatura.csv` (fonte e ressalvas por linha; inventário atualizado); Release
    `v05_literature_{shares,agreement}{,_critline,_bthourly}.csv`. Fontes com tabela: CRI Bolaños & Watson 1993 (áreas em
