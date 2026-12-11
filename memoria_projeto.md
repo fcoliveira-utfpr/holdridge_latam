@@ -23,8 +23,16 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    o mensal empurra para ≥ 24 °C, o limite tropical/subtropical). Diária sem curva horária já pega quase tudo
    (BT_dia − BT_hora +0,36). **Total (mapa CHELSA × BT horária):** ME +0,60, MAE 1,17 °C, 12,4% trocam de fileira;
    ajuste de altitude 6 °C/km não melhora (como no V1). GSOD (América do Sul) mapa −0,47 °C; GHCN-D (México) +0,79.
-   **Decisão pendente do usuário:** manter a BT mensal (como Holdridge/Lugo usaram para fixar os limites; recomendado,
-   com o viés no artigo) ou rodar variante V8 com BT horária estimada de tasmax/tasmin do CHELSA (~2 h p04).
+   **Variante V8 `_bthourly` (pedida pelo usuário, feita 10/12 21:18; `chain_bt_hourly.sh`, p04 `HOLDRIDGE_BT_HOURLY=1`):**
+   cada T mensal vira a BT horária do mês (senoide entre tasmin e Tmax = 2·tas − tasmin, 0–30 °C); só zonas, sem
+   vars; CRI não tem normal de tasmin (fica no v02d da LATAM). Nas estações: ME +0,60 → +0,44, MAE 1,17 → 1,04 °C,
+   troca de fileira 12,4 → 9,8%; correção média só 0,16 °C (estações 0,40) → amplitude tas − tasmin (mediana 5,4 °C)
+   subestima a real; a variante pega ~40% do viés. **Mapa: 2,2% da LATAM troca de zona** (448 mil km²): umidade
+   (hexágono) 0,85%, faixa 0,80%, região 0,73%. BT menor → ETP menor → mais úmido (México estepe espinhosa → floresta
+   seca; Brasil floresta seca → úmida tropical). Região: 109 mil km² tropical → outra, **só nos Andes altos da
+   Argentina e do Chile** (nival a montana, extrapolação ao nível do mar); o limite tropical das terras baixas não
+   muda. Chile 11,7%, Argentina 4,8%, México 4,8%, Peru 2,9%. **Mantida a BT mensal no mapa principal** (como
+   Holdridge/Lugo); viés e variante vão ao artigo.
 0a. **Feito (10/12 19:16): geada calibrada (D20) + validação GSOD + sensibilidade V8** — `chain_frost_calibrated.sh`
    (log `logs/chain_frost_calibrated_20261210_b.log`; 1ª tentativa caiu por rede no CHELSA → `release.retry`).
    **Mudança de zona do mapa principal (v02d):** × campo da Tmin (`_tminfield`) 1,0% da LATAM (200 mil km²), × b −2,4

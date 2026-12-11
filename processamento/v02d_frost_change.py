@@ -28,7 +28,8 @@ FROST = "frost_days_latam_1991_2020.tif"
 # variant → (frost map, threshold) used for its frost area; None = no frost map
 VARIANTS = {"_b-2.4": ("frost_days_latam_1991_2020_b-2.4.tif", C.FROST_THRESHOLD),
             "_tminfield": ("frost_days_latam_1991_2020_tminfield.tif", C.FROST_THRESHOLD), "_frost0.1": (FROST, 0.1),
-            "_frost1": (FROST, 1.0), "_critline": (None, None)}
+            "_frost1": (FROST, 1.0), "_critline": (None, None),
+            "_bthourly": (FROST, C.FROST_THRESHOLD)}   # V8: hourly biotemperature (p04 HOLDRIDGE_BT_HOURLY=1)
 
 
 def main(OLD="_b-2.4"):

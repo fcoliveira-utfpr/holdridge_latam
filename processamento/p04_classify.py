@@ -43,6 +43,11 @@ DOM = C.DOMAIN.lower()
 # variables are shared. HOLDRIDGE_NO_FROST=1 ignores the frost map (critical temperature line of the library).
 VARIANT = os.environ.get("HOLDRIDGE_VARIANT", "")
 NO_FROST = os.environ.get("HOLDRIDGE_NO_FROST") == "1"
+# HOLDRIDGE_BT_HOURLY=1 (V8, from V2/v02g): each monthly T is replaced by its hourly biotemperature, the mean of 24
+# hourly values of a sinusoid between tasmin and Tmax = 2·tas − tasmin, limited to 0–30 °C; the variables then differ
+# from the main ones and are not written (zones and tables only, with the variant suffix).
+BT_HOURLY = os.environ.get("HOLDRIDGE_BT_HOURLY") == "1"
+_PHASE = np.sin(2 * np.pi * (np.arange(24) + 0.5) / 24).astype("float32")
 STRIPE_ROWS = 1200
 FROST_NAME = "frost_days_latam_1991_2020.tif"     # p04b; the LatAm map also serves the CRI (same CHELSA grid)
 
@@ -109,22 +114,37 @@ def _frost(win, tr):
     return (d != nd) & (d * scale >= C.FROST_THRESHOLD)
 
 
+def _hourly_bt(T, win, land, period):
+    """Monthly hourly biotemperature (12, N): mean over 24 h of clip(tas + a·sin, 0, 30), a = tas − tasmin."""
+    out = np.empty_like(T)
+    for m in range(12):
+        a = np.maximum(T[m] - read_monthly_normal("tasmin", m + 1, period, win)[land], 0)
+        acc = np.zeros_like(T[m])
+        for ph in _PHASE:
+            acc += np.clip(T[m] + a * ph, 0, 30)
+        out[m] = acc / 24
+    return out
+
+
 def main(period="current"):
     a0, a1 = C.PERIODS[period]
     out_name = f"holdridge_{DOM}_{a0}_{a1}{VARIANT}.tif"
     vars_name = f"holdridge_vars_{DOM}_{a0}_{a1}.vrt"
-    if R.exists(out_name) and R.exists(vars_name):
+    if R.exists(out_name) and (BT_HOURLY or R.exists(vars_name)):
         print(f"{out_name}: already in the Release, skipping")
         return
     # the variables do not depend on frost: when only the zones are redone (e.g. a new frost map), keep them
-    write_vars = not R.exists(vars_name)
+    write_vars = not R.exists(vars_name) and not BT_HOURLY
+    if BT_HOURLY and not VARIANT:
+        sys.exit("HOLDRIDGE_BT_HOURLY=1 needs HOLDRIDGE_VARIANT (e.g. _bthourly): it must not replace the main map")
     if not write_vars:
         print(f"{vars_name}: already in the Release, writing the zones only", flush=True)
     use_frost = R.exists(FROST_NAME) and not NO_FROST
     if not use_frost and C.DOMAIN == "LATAM" and not NO_FROST:
         sys.exit(f"{FROST_NAME} not in the Release yet (run p04b_frost.py); HOLDRIDGE_NO_FROST=1 to run without it")
     print(f"frost: {'map ' + FROST_NAME if use_frost else 'critical temperature line (16.97 C)'}; "
-          f"region by {C.REGION_BY}; library {amp.__version__}", flush=True)
+          f"region by {C.REGION_BY}; BT {'hourly (tas, tasmin)' if BT_HOURLY else 'monthly'}; "
+          f"library {amp.__version__}", flush=True)
 
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(f"dem_{DOM}.tif")) as s:
         profile = s.profile
@@ -151,6 +171,8 @@ def main(period="current"):
                 continue
             elev, _ = _read(f"dem_{DOM}.tif", 1, win)
             T = np.stack([read_monthly_normal("tas", m, period, win)[land] for m in range(1, 13)])
+            if BT_HOURLY:
+                T = _hourly_bt(T, win, land, period)
             P = np.stack([read_monthly_normal("pr", m, period, win)[land] for m in range(1, 13)])
             ok = np.all(np.isfinite(T), 0) & np.all(np.isfinite(P), 0) & np.isfinite(elev[land])
             idx = np.flatnonzero(land)[ok]
