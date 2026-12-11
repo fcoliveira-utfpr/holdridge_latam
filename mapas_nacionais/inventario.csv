@@ -1,8 +1,13 @@
 pais,iso3,mapa,autores,ano,escala,variante_sistema,n_zonas,formato,licenca,link,situacao,observacoes
-Costa Rica,CRI,Mapa ecológico de Costa Rica,Bolaños & Watson,1993,1:200.000,Holdridge 1967,,shape/grid ESRI (CRTM05) no Atlas Digital de Costa Rica 2014 (ITCR),,https://revistas.tec.ac.cr/index.php/investiga_tec/article/download/2330/2119/6870,pedir,Sem download direto: SNIT inacessível daqui (conexão recusada); SIREFOR WFS sem a camada; Atlas 2014 em DVD/pedido ao TEC. Versão MINAET-IMN 2009 (17 zonas) também citada.
-Argentina,ARG,Zonas de vida de Argentina (IITF-GTR-51),Derguy et al.,2019,1 km,Holdridge 1967,83,PDF (mapa); raster não localizado,,https://data.fs.usda.gov/research/pubs/iitf/iitf_gtr_51.pdf; https://ri.conicet.gov.ar/handle/11336/175507,pedir aos autores,"83 zonas (72 originais + 11 novas), clima 1 km (INTA). Pedir o raster aos autores."
-Peru,PER,Mapa ecológico del Perú,ONERN / Tosi,1976,,Holdridge,,,,GeoServidor MINAM,levantar,
-Colômbia,COL,Zonas de vida,Espinal & Montenegro / IGAC,1963,,Holdridge,,,,IGAC / SIAC,levantar,
-Equador,ECU,Mapa bioclimático,Cañadas,1983,,Holdridge,,,,MAE,levantar,
-Venezuela,VEN,Zonas de vida,Ewel & Madriz,1968,,Holdridge,,,,,digitalizar?,
+Costa Rica,CRI,Mapa ecológico de Costa Rica,Bolaños & Watson,1993,1:200.000,Holdridge 1967,,shape/grid ESRI (CRTM05) no Atlas Digital de Costa Rica 2014 (ITCR),,https://revistas.tec.ac.cr/index.php/investiga_tec/article/download/2330/2119/6870,pedir,"Sem download direto: SNIT inacessível daqui (conexão recusada); SIREFOR WFS sem a camada; Atlas 2014 em DVD/pedido ao TEC. Versão MINAET-IMN 2009 (17 zonas) também citada. | áreas por zona: Alpízar Vaglio 2014 (ITCR, Cuadro 11) → areas_literatura.csv (V5)"
+Argentina,ARG,Zonas de vida de Argentina (IITF-GTR-51),Derguy et al.,2019,1 km,Holdridge 1967,83,PDF (mapa); raster não localizado,,https://data.fs.usda.gov/research/pubs/iitf/iitf_gtr_51.pdf; https://ri.conicet.gov.ar/handle/11336/175507,pedir aos autores,"83 zonas (72 originais + 11 novas), clima 1 km (INTA). Pedir o raster aos autores. | áreas por região/faixa/umidade + 4 maiores zonas (Tabelas 1,2,4) → areas_literatura.csv (V5)"
+Peru,PER,Mapa ecológico del Perú,ONERN / Tosi,1976,,Holdridge,,,,GeoServidor MINAM,levantar,tabela de áreas não acessível (ONERN 1976); SENAMHI 2019 só em figuras
+Colômbia,COL,Zonas de vida,Espinal & Montenegro / IGAC,1963,,Holdridge,,,,IGAC / SIAC,levantar,"áreas por zona (1963) em González 1965, Acta Agronómica 15:1 → areas_literatura.csv (V5)"
+Equador,ECU,Mapa bioclimático,Cañadas,1983,,Holdridge,,,,MAE,levantar,tabela de áreas não acessível
+Venezuela,VEN,Zonas de vida,Ewel & Madriz,1968,,Holdridge,,,,,digitalizar?,só a capa da memória (1968) online (people.clas.ufl.edu/jackewel); tabela não acessível
 México,MEX,(regionais/estaduais; INEGI USV como alternativa),,,,,,,,,levantar,
+Brasil,BRA,Ecological life zones of Brazil,Tres et al.,2020,municípios,Holdridge 2000,35,artigo (tabela),,https://revistas.ufpr.br/floresta/article/view/64833,tabela usada no V5,clima Alvares et al. 2013 por município; transições
+Guatemala,GTM,Clasificación de zonas de vida de Guatemala,De la Cruz,1982,reconocimiento,Holdridge (subtropical cálido/templado),14,tabela de áreas em Melgar 2003 (FAO FGR/53S)/CONAP,,https://en.wikipedia.org/wiki/Holdridge_life_zones_in_Guatemala,tabela usada no V5,'subtropical' cobre as fileiras ≥24 e 12–24 sem geada → comparado como 6/7
+Bolívia,BOL,Mapa ecológico de Bolivia (Unzueta 1975); Ramos Flores & Del Castillo 2025,Unzueta; Ramos Flores & Del Castillo,1975; 2025,,2025: nomenclatura fora do padrão,14 (2025),artigo 2025 (tabela),,https://riiarn.umsa.bo/index.php/RIIARn/article/download/422/331/965,não usado (baixa confiança),1975 sem tabela acessível
+Panamá,PAN,Zonas de vida (Tosi 1971),Tosi,1971,1:500.000,Holdridge,,,,,tabela não acessível,
+Honduras/Nicarágua/El Salvador,HND;NIC;SLV,Holdridge 1959–1962,Holdridge,1959-1962,1:1.000.000,Holdridge,,,,,tabela não acessível,

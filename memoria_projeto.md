@@ -13,6 +13,20 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+0000. **Feito (10/12 ~22h): V5 mapas nacionais pela literatura (D12)** — `processamento/v05_literature.py`; dados curados em
+   `mapas_nacionais/areas_literatura.csv` (fonte e ressalvas por linha; inventário atualizado); Release
+   `v05_literature_{shares,agreement}{,_critline,_bthourly}.csv`. Fontes com tabela: CRI Bolaños & Watson 1993 (áreas em
+   Alpízar Vaglio 2014, ITCR), COL Espinal & Montenegro 1963 (tabela em González 1965), BRA Tres et al. 2020, GTM De la
+   Cruz 1982 (Melgar 2003/CONAP), ARG Derguy et al. 2019 (região, faixa, umidade, 4 maiores zonas). Sem tabela acessível:
+   PER, ECU, VEN, PAN, HND/NIC/SLV; BOL 2025 fora do padrão. **Harmonização:** classe térmica no local (região na basal,
+   senão a faixa; "subtropical" colombiano/centro-americano = premontano) × província de umidade (razão de ETP);
+   transições na primeira zona. **Concordância de quantidade Σmin (térmica / umidade / zona):** COL 97 / 82 / 80;
+   GTM 96 / 73 / 63; CRI 85 / 95 / 82; BRA 77 / 85 / 76. ARG região 60, faixa 79, umidade 82 → com a linha crítica
+   (`_critline`, a regra de Derguy et al.) **região 74, faixa 91**: a maior diferença na Argentina é de método (geada ×
+   linha crítica), não de dados. Nosso mapa é mais quente que os antigos (CRI tropical basal 43 → 58%; BRA 55 → 78%),
+   coerente com aquecimento e com o viés do V2 — separar com o mapa 1961–90 (plano §2.3, ainda não feito). Umidade:
+   COL mais úmido (transição úmido→muito úmido 19,7% contada como úmido), GTM mais seco no Petén (muito úmido 46 → 21%).
+   `_bthourly` quase não muda o V5.
 000. **Feito (10/12 ~21:45): V6 funcional** (`processamento/v06_functional.py`, log `logs/v06_functional_20261210_2120.log`;
    Release `v06_points.csv`, `v06_functional_{points_values,kw,gradient,dunn}.csv`; figura
    `figuras/validation/v06_functional.png`). 30.552 pontos (83 zonas, 1 por célula de 10 km), 15.157 naturais (gHM < 0,1).
@@ -148,6 +162,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-10
+- Noite (4): V5 pela literatura (item 0000).
 - Noite (3): variante V8 `_bthourly` (2,2% da LATAM muda) e V6 funcional (item 000).
 - Noite (2): V2 biotemperatura (v02g) — resultados no item 00. Commit da geada calibrada (06c2cd4) enviado.
 - Noite: GSOD diário (v02e) achou geada exagerada no Paraguai → campo calibrado pela geada (v02f, D20); cadeia
