@@ -15,8 +15,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Próxima ação
 0. **Feito (fila da noite 10→11/12, terminou 01:28): mapa 1961–90, mudança, V5 × 1961–90 e V8 LATAM.** Só
    `_hex-centroid` falhou (com `metodo_hexagono="centroide"` a biblioteca não devolve `biotemperatura_termica`/`_efetiva`
-   → `classif.holdridge` agora deixa NaN nas chaves ausentes); **relançado 11/12 13:06** (`processamento/chain_hexcentroid.sh`,
-   log `logs/chain_hexcentroid_20261211.log`). Ao terminar: `.venv/bin/python figuras/f02_results.py` refaz as figuras.
+   → `classif.holdridge` agora deixa NaN nas chaves ausentes); relançado e concluído 11/12 13:24 (`processamento/chain_hexcentroid.sh`); figuras r04–r06 refeitas.
    - **Método 1961–90 (delta):** anomalias TerraClimate 1961–90 − 1991–2020 a 0,1° (`gee_delta_reference.py`; Release
      `delta_latam_{tas,tasmin,pr}_1961_1990.tif`; ΔT −0,23 a −0,46 °C; P por razão (P+10)/(P+10) em [0,25; 4]) somadas
      (bilinear) à normal CHELSA; geada 1961–90 com o campo de viés e sd de 1991–2020. Release `holdridge_latam_1961_1990.tif`.
@@ -28,7 +27,10 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      76→80; CRI térmico 85→89, zona 82→85; GTM zona 63→66; COL ≈; ARG ≈. Coerente com "nosso mapa é mais quente".
    - **V8 (% da LATAM que muda de zona × principal):** PET Penman-Monteith 19,1 · linha crítica 18,0 · P −10% 15,2 ·
      P +10% 13,6 · região pela BT térmica 10,2 (MEX 46, PRY 66) · T −0,5 °C 7,9 · T +0,5 °C 6,6 · limiar geada 0,1 d 2,8 ·
-     BT horária 2,2 · limiar 1 d 1,6 · campo Tmin 1,0. **A umidade (P, ETP) pesa mais que T±0,5.** V5: P±10% move a
+     BT horária 2,2 · limiar 1 d 1,6 · campo Tmin 1,0. **Hexágono por centroide (rodado 11/12 13:24): 46,5%** (BOL 92,
+     PER 72, COL 69) — muda o próprio desenho dos hexágonos (BT ao nível do mar, região/faixa podem contradizer a zona);
+     V5: BRA melhora muito (térmico 77→93, umidade 85→95, zona 76→84), COL piora (zona 80→47), CRI/GTM ≈. Investigar se
+     os mapas nacionais do BRA seguiram o método clássico do centroide. **A umidade (P, ETP) pesa mais que T±0,5.** V5: P±10% move a
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
