@@ -34,6 +34,16 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0d. **Feito (11/12): §3.4 B tendências 1981–2024** (`p09_trends.py`; figura `figuras/results/r09_trends_1981_2024.png`).
+   TerraClimate anual via GEE, média para 0,1° (180 mil células); BTt (térmica), BT corrigida, log₂P, log₂ razão ETP.
+   MK com correção Hamed–Rao + Sen + BH FDR q 0,10 (implementação vetorizada = pymannkendall, conferido); Pettitt nas
+   médias por país. **BTt +0,20 °C/década, 88% da área com alta significativa** (MEX/GTM +0,3; BOL/ECU/PER poucos
+   significativos). **BT corrigida cai em 23% da área** (planícies quentes: a correção de Holdridge acima de 24 °C não é
+   monotônica — reforça usar BTt nas faixas/linhas; discutir). log₂P: queda significativa em 12% (ARG 33, BOL 39, PRY 40),
+   alta em 3% (ECU/SUR/PER costa); razão ETP sobe (mais seco) em 12% (ARG 39, BOL 33, PRY 21). Pettitt na média do domínio:
+   BTt muda após 2008 (p < 0,001); P e razão após 2011 (p 0,02–0,04). Release `p09_{annual,trends}_latam_1981_2024.tif`,
+   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Faltam: §3.4 A (análise de intensidade), C (vetores no
+   espaço de Holdridge), D (velocidade e subida das faixas), E (atribuição T × P), F (normais móveis), G (sinal × ruído).
 0c. **Feito (11/12): V3, V9 e V10** (figuras `figuras/results/r07_v09_monte_carlo.png`, `r08_v10_stability.png`).
    - **V3 (`v03_gee_parity.py` + porte GEE `holdridge_ee.py`, base do app):** 10 000 pontos dos V6 (estratificados por
      zona), mesmas entradas (CHELSA tas/pr, DEM, geada) lidas no pixel: GEE × Python **100%** (zona, id38, região, faixa),
@@ -221,6 +231,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-11
+- Noite: tendências 1981–2024 (§3.4 B), item 0d.
 - Tarde: V3 (GEE × Python 100%), V9 Monte Carlo e V10 estabilidade; figuras r07–r08. Item 0c.
 - Fila da noite terminou (só `_hex-centroid` falhou, corrigido e relançado). Resultados no item 0. Novo
   `figuras/f02_results.py` com as figuras de resultados em `figuras/results/`.

@@ -380,9 +380,33 @@ def v10_stability():
     _save(fig, "r08_v10_stability")
 
 
+def trends():
+    """§3.4 B: Sen slope per decade 1981–2024 (TerraClimate 0.1°), hatched where not FDR-significant."""
+    name = "p09_trends_latam_1981_2024.tif"
+    if not R.exists(name):
+        return
+    spec = [(0, "thermal biotemperature", "°C per decade", 0.6), (2, "log₂ annual P", "log₂ units per decade", 0.15),
+            (3, "log₂ PET ratio", "log₂ units per decade", 0.15)]
+    fig, axs = plt.subplots(1, 3, figsize=(18, 7.2), layout="constrained")
+    for ax, (j, title, unit, lim) in zip(axs, spec):
+        sl, ext = F.read_reduced(name, 3 * j + 1, 1)
+        sig, _ = F.read_reduced(name, 3 * j + 3, 1)
+        cmap = F.DIVERG.reversed() if j == 0 else (F.DIVERG if j == 2 else F.DIVERG.reversed())
+        F._map(ax, sl, ext, cmap, F.TwoSlopeNorm(0, -lim, lim), label=unit)
+        ns = np.ma.masked_where(sig.filled(1) > 0.5, np.ones(sig.shape))
+        ax.contourf(np.linspace(ext[0], ext[1], sig.shape[1]), np.linspace(ext[3], ext[2], sig.shape[0]), ns,
+                    levels=[0.5, 1.5], colors="none", hatches=["////"])
+        pct = 100 * np.nanmean(sig.filled(np.nan))
+        ax.set_title(f"{title}: Sen slope 1981–2024\n{pct:.0f}% of cells FDR-significant (q 0.10; hatched = not)")
+        ax.set_xticks([])
+        ax.set_yticks([])
+    _save(fig, "r09_trends_1981_2024")
+
+
 FIGURES = {"maps_periods": maps_periods, "change": change_1961_1991, "transitions": transitions,
            "sensitivity_maps": sensitivity_maps, "sensitivity_bars": sensitivity_bars, "v05": v05_agreement,
-           "v09": v09_uncertainty, "v10": v10_stability}
+           "v09": v09_uncertainty, "v10": v10_stability,
+           "trends": trends}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
