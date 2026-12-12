@@ -442,10 +442,54 @@ def ascent_velocity():
     _save(fig, "r10_velocity_belt_ascent")
 
 
+def holdridge_space():
+    """§3.4 C: rose of the 1961–90 → 1991–2020 movement in (log2 P, log2 BTt) and years to the next zone limit."""
+    if not R.exists("p09e_vectors_points.csv"):
+        return
+    v = R.read_csv("p09e_vectors_points.csv")
+    fig = plt.figure(figsize=(18, 6.5))
+    a1 = fig.add_axes([0.02, 0.1, 0.25, 0.8], projection="polar")
+    sec = (v.direction_deg // 22.5).astype(int)
+    for grp, m, col in (("basal", v.belt == 0, "#f47230"), ("montane belts", v.belt > 0, "#257de0")):
+        sh = [100 * v.w[m & (sec == k)].sum() / v.w[m].sum() for k in range(16)]
+        a1.bar(np.radians(np.arange(16) * 22.5 + 11.25), sh, width=np.radians(22.5), alpha=0.55, color=col, label=grp,
+               edgecolor="white")
+    a1.set_theta_zero_location("E")
+    a1.set_xticks(np.radians([0, 90, 180, 270]), ["wetter", "warmer", "drier", "colder"])
+    a1.set_title("Direction of the change 1961–90 → 1991–2020\nin (log₂ P, log₂ BTt), % of area", fontsize=9)
+    a1.legend(frameon=False, fontsize=7.5, loc="lower left", bbox_to_anchor=(-0.15, -0.12))
+    a2 = fig.add_axes([0.35, 0.12, 0.28, 0.76])
+    sm = v.sample(min(2500, len(v)), random_state=1)
+    a2.axhline(0, color="#b5b5b5", lw=0.8)
+    a2.axvline(0, color="#b5b5b5", lw=0.8)
+    a2.scatter(sm.dlog2_p, sm.dlog2_btt, s=3, c=np.where(sm.belt > 0, "#257de0", "#f47230"), alpha=0.5)
+    a2.set_xlabel("Δ log₂ annual P (1 = doubling)")
+    a2.set_ylabel("Δ log₂ thermal biotemperature")
+    a2.set_xlim(-0.6, 0.6)
+    a2.set_ylim(-0.02, 0.12)
+    a2.set_title("Vectors at 2 500 points (orange basal, blue montane)", fontsize=9)
+    a2.spines[["top", "right"]].set_visible(False)
+    a3 = fig.add_axes([0.7, 0.12, 0.28, 0.76])
+    yrs = np.arange(0, 151)
+    for g, col in (("ALL", "#191919"), ("ARG", "#f47230"), ("BRA", "#2a9d8f"), ("MEX", "#d6452b"), ("PER", "#5a3e8e"),
+                   ("COL", "#257de0"), ("CHL", "#b5762a")):
+        m = v if g == "ALL" else v[v.GID_0 == g]
+        f = m.years_to_limit.to_numpy()
+        a3.plot(yrs, [100 * m.w[f <= y].sum() / m.w.sum() for y in yrs], color=col, lw=2 if g == "ALL" else 1.2,
+                label=g)
+    a3.set_xlabel("years after 1991–2020 (linear trend 1981–2024 continued)")
+    a3.set_ylabel("% of area that has reached another zone")
+    a3.set_title("Time to the next zone limit (points; edges over-represented)", fontsize=9)
+    a3.legend(frameon=False, fontsize=7.5)
+    a3.spines[["top", "right"]].set_visible(False)
+    _save(fig, "r11_holdridge_space_time_to_limit")
+
+
 FIGURES = {"maps_periods": maps_periods, "change": change_1961_1991, "transitions": transitions,
            "sensitivity_maps": sensitivity_maps, "sensitivity_bars": sensitivity_bars, "v05": v05_agreement,
            "v09": v09_uncertainty, "v10": v10_stability,
-           "trends": trends, "ascent": ascent_velocity}
+           "trends": trends, "ascent": ascent_velocity,
+           "space": holdridge_space}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:

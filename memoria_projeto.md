@@ -34,6 +34,14 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0h. **Feito (12/12): §3.4 C espaço de Holdridge e tempo até o limite** (`p09e_holdridge_space.py`; figura `r11_…`).
+   Pontos do V3; vetor 1961–90 → 1991–2020 em (Δlog₂P, Δlog₂BTt): **~97% da área no semicírculo "mais quente"**; basal
+   tende a quente + úmido, faixas de montanha a quente + seco. Tempo até o limite (tendência 1981–2024 de BTt e log₂P em
+   p09 continuada, geada fixa, reclassificação ano a ano até 150 anos): 10,6% da área em ≤ 10 anos, 22,5% em ≤ 30,
+   33% em ≤ 50, 51% em ≤ 100 (mediana ~98 anos); ARG mais rápido (52% em 50 anos, mediana 47), BRA/COL lentos (< 40% em
+   100). **O eixo que cruza primeiro é a umidade em 74%** (o aquecimento eleva a ETP → razão ETP sobe), térmica 10%,
+   ambos 10%. Pontos super-representam bordas → tempos curtos demais; usar como ordem de grandeza/comparação.
+   Release `p09e_vectors_points.csv`, `p09e_rose_latam.csv`, `p09e_time_to_limit_latam.csv`.
 0g. **Feito (11–12/12): §3.4 G sinal × ruído (H5)** (`p09d_robust.py`). 1961–90 refeito nos 10 000 pontos pelo delta de
    3 produtos (TerraClimate, ERA5-Land via GEE, CRU TS 4.08 0,5° baixado por década e apagado; ΔT médio −0,37 a −0,41 °C).
    Zona muda em 17,5 / 20,3 / 18,8% dos pontos (pesos; bordas super-representadas, ver 0e). **Da área que muda no mapa
@@ -70,8 +78,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    monotônica — reforça usar BTt nas faixas/linhas; discutir). log₂P: queda significativa em 12% (ARG 33, BOL 39, PRY 40),
    alta em 3% (ECU/SUR/PER costa); razão ETP sobe (mais seco) em 12% (ARG 39, BOL 33, PRY 21). Pettitt na média do domínio:
    BTt muda após 2008 (p < 0,001); P e razão após 2011 (p 0,02–0,04). Release `p09_{annual,trends}_latam_1981_2024.tif`,
-   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Faltam: C (vetores no
-   espaço de Holdridge), F (normais móveis).
+   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Falta: F (normais móveis).
 0c. **Feito (11/12): V3, V9 e V10** (figuras `figuras/results/r07_v09_monte_carlo.png`, `r08_v10_stability.png`).
    - **V3 (`v03_gee_parity.py` + porte GEE `holdridge_ee.py`, base do app):** 10 000 pontos dos V6 (estratificados por
      zona), mesmas entradas (CHELSA tas/pr, DEM, geada) lidas no pixel: GEE × Python **100%** (zona, id38, região, faixa),
@@ -259,7 +266,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-11
-- Noite: tendências 1981–2024 (§3.4 B), item 0d; atribuição T × P e intensidade (§3.4 E, A), item 0e; velocidade e subida das faixas (§3.4 D), item 0f; sinal × ruído com 3 produtos (§3.4 G), item 0g.
+- Noite: tendências 1981–2024 (§3.4 B), item 0d; atribuição T × P e intensidade (§3.4 E, A), item 0e; velocidade e subida das faixas (§3.4 D), item 0f; sinal × ruído com 3 produtos (§3.4 G), item 0g; espaço de Holdridge e tempo até o limite (§3.4 C), item 0h.
 - Tarde: V3 (GEE × Python 100%), V9 Monte Carlo e V10 estabilidade; figuras r07–r08. Item 0c.
 - Fila da noite terminou (só `_hex-centroid` falhou, corrigido e relançado). Resultados no item 0. Novo
   `figuras/f02_results.py` com as figuras de resultados em `figuras/results/`.
