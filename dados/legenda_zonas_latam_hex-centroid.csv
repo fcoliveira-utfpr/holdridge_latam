@@ -1,0 +1,214 @@
+codigo,id38,regiao,faixa,classe_pt,classe_en
+110,1,1,0,Deserto polar,Polar desert
+121,1,2,1,Nival subpolar,Subpolar nival
+131,1,3,1,Nival boreal,Boreal nival
+141,1,4,1,Nival temperado frio,Cool temperate nival
+151,1,5,1,Nival temperado quente,Warm temperate nival
+171,1,7,1,Nival tropical,Tropical nival
+242,2,4,2,Tundra seca alpina temperada fria,Cool temperate alpine dry tundra
+243,2,4,3,Tundra seca subalpina temperada fria,Cool temperate subalpine dry tundra
+330,3,3,0,Tundra úmida subpolar,Subpolar moist tundra
+332,3,3,2,Tundra úmida alpina boreal,Boreal alpine moist tundra
+342,3,4,2,Tundra úmida alpina temperada fria,Cool temperate alpine moist tundra
+343,3,4,3,Tundra úmida subalpina temperada fria,Cool temperate subalpine moist tundra
+352,3,5,2,Tundra úmida alpina temperada quente,Warm temperate alpine moist tundra
+353,3,5,3,Tundra úmida subalpina temperada quente,Warm temperate subalpine moist tundra
+420,4,2,0,Tundra muito úmida subpolar,Subpolar wet tundra
+430,4,3,0,Tundra muito úmida subpolar,Subpolar wet tundra
+432,4,3,2,Tundra muito úmida alpina boreal,Boreal alpine wet tundra
+442,4,4,2,Tundra muito úmida alpina temperada fria,Cool temperate alpine wet tundra
+443,4,4,3,Tundra muito úmida subalpina temperada fria,Cool temperate subalpine wet tundra
+452,4,5,2,Tundra muito úmida alpina temperada quente,Warm temperate alpine wet tundra
+453,4,5,3,Tundra muito úmida subalpina temperada quente,Warm temperate subalpine wet tundra
+520,5,2,0,Tundra pluvial subpolar,Subpolar rain tundra
+530,5,3,0,Tundra pluvial subpolar,Subpolar rain tundra
+532,5,3,2,Tundra pluvial alpina boreal,Boreal alpine rain tundra
+542,5,4,2,Tundra pluvial alpina temperada fria,Cool temperate alpine rain tundra
+543,5,4,3,Tundra pluvial subalpina temperada fria,Cool temperate subalpine rain tundra
+552,5,5,2,Tundra pluvial alpina temperada quente,Warm temperate alpine rain tundra
+553,5,5,3,Tundra pluvial subalpina temperada quente,Warm temperate subalpine rain tundra
+572,5,7,2,Tundra pluvial alpina tropical,Tropical alpine rain tundra
+630,6,3,0,Deserto boreal,Boreal desert
+640,6,4,0,Deserto boreal,Boreal desert
+643,6,4,3,Deserto subalpino temperado frio,Cool temperate subalpine desert
+730,7,3,0,Arbustal seco boreal,Boreal dry scrub
+740,7,4,0,Arbustal seco boreal,Boreal dry scrub
+742,7,4,2,Arbustal seco alpino temperado frio,Cool temperate alpine dry scrub
+743,7,4,3,Arbustal seco subalpino temperado frio,Cool temperate subalpine dry scrub
+752,7,5,2,Arbustal seco alpino temperado quente,Warm temperate alpine dry scrub
+753,7,5,3,Arbustal seco subalpino temperado quente,Warm temperate subalpine dry scrub
+754,7,5,4,Arbustal seco montano temperado quente,Warm temperate montane dry scrub
+820,8,2,0,Floresta úmida boreal,Boreal moist forest
+830,8,3,0,Floresta úmida boreal,Boreal moist forest
+832,8,3,2,Floresta úmida alpina boreal,Boreal alpine moist forest
+840,8,4,0,Floresta úmida boreal,Boreal moist forest
+842,8,4,2,Floresta úmida alpina temperada fria,Cool temperate alpine moist forest
+843,8,4,3,Floresta úmida subalpina temperada fria,Cool temperate subalpine moist forest
+852,8,5,2,Floresta úmida alpina temperada quente,Warm temperate alpine moist forest
+853,8,5,3,Floresta úmida subalpina temperada quente,Warm temperate subalpine moist forest
+854,8,5,4,Floresta úmida montana temperada quente,Warm temperate montane moist forest
+920,9,2,0,Floresta muito úmida boreal,Boreal wet forest
+930,9,3,0,Floresta muito úmida boreal,Boreal wet forest
+932,9,3,2,Floresta muito úmida alpina boreal,Boreal alpine wet forest
+940,9,4,0,Floresta muito úmida boreal,Boreal wet forest
+942,9,4,2,Floresta muito úmida alpina temperada fria,Cool temperate alpine wet forest
+943,9,4,3,Floresta muito úmida subalpina temperada fria,Cool temperate subalpine wet forest
+952,9,5,2,Floresta muito úmida alpina temperada quente,Warm temperate alpine wet forest
+953,9,5,3,Floresta muito úmida subalpina temperada quente,Warm temperate subalpine wet forest
+954,9,5,4,Floresta muito úmida montana temperada quente,Warm temperate montane wet forest
+1020,10,2,0,Floresta pluvial boreal,Boreal rain forest
+1030,10,3,0,Floresta pluvial boreal,Boreal rain forest
+1032,10,3,2,Floresta pluvial alpina boreal,Boreal alpine rain forest
+1040,10,4,0,Floresta pluvial boreal,Boreal rain forest
+1042,10,4,2,Floresta pluvial alpina temperada fria,Cool temperate alpine rain forest
+1043,10,4,3,Floresta pluvial subalpina temperada fria,Cool temperate subalpine rain forest
+1052,10,5,2,Floresta pluvial alpina temperada quente,Warm temperate alpine rain forest
+1053,10,5,3,Floresta pluvial subalpina temperada quente,Warm temperate subalpine rain forest
+1054,10,5,4,Floresta pluvial montana temperada quente,Warm temperate montane rain forest
+1072,10,7,2,Floresta pluvial alpina tropical,Tropical alpine rain forest
+1073,10,7,3,Floresta pluvial subalpina tropical,Tropical subalpine rain forest
+1074,10,7,4,Floresta pluvial montana tropical,Tropical montane rain forest
+1130,11,3,0,Deserto temperado frio,Cool temperate desert
+1140,11,4,0,Deserto temperado frio,Cool temperate desert
+1143,11,4,3,Deserto subalpino temperado frio,Cool temperate subalpine desert
+1150,11,5,0,Deserto temperado frio,Cool temperate desert
+1154,11,5,4,Deserto montano temperado quente,Warm temperate montane desert
+1160,11,6,0,Deserto temperado frio,Cool temperate desert
+1164,11,6,4,Deserto montano subtropical,Subtropical montane desert
+1230,12,3,0,Arbustal desértico temperado frio,Cool temperate desert scrub
+1240,12,4,0,Arbustal desértico temperado frio,Cool temperate desert scrub
+1243,12,4,3,Arbustal desértico subalpino temperado frio,Cool temperate subalpine desert scrub
+1250,12,5,0,Arbustal desértico temperado frio,Cool temperate desert scrub
+1253,12,5,3,Arbustal desértico subalpino temperado quente,Warm temperate subalpine desert scrub
+1254,12,5,4,Arbustal desértico montano temperado quente,Warm temperate montane desert scrub
+1260,12,6,0,Arbustal desértico temperado frio,Cool temperate desert scrub
+1264,12,6,4,Arbustal desértico montano subtropical,Subtropical montane desert scrub
+1330,13,3,0,Estepe temperada fria,Cool temperate steppe
+1340,13,4,0,Estepe temperada fria,Cool temperate steppe
+1343,13,4,3,Estepe subalpina temperada fria,Cool temperate subalpine steppe
+1350,13,5,0,Estepe temperada fria,Cool temperate steppe
+1353,13,5,3,Estepe subalpina temperada quente,Warm temperate subalpine steppe
+1354,13,5,4,Estepe montana temperada quente,Warm temperate montane steppe
+1360,13,6,0,Estepe temperada fria,Cool temperate steppe
+1364,13,6,4,Estepe montana subtropical,Subtropical montane steppe
+1430,14,3,0,Floresta úmida temperada fria,Cool temperate moist forest
+1440,14,4,0,Floresta úmida temperada fria,Cool temperate moist forest
+1443,14,4,3,Floresta úmida subalpina temperada fria,Cool temperate subalpine moist forest
+1450,14,5,0,Floresta úmida temperada fria,Cool temperate moist forest
+1453,14,5,3,Floresta úmida subalpina temperada quente,Warm temperate subalpine moist forest
+1454,14,5,4,Floresta úmida montana temperada quente,Warm temperate montane moist forest
+1460,14,6,0,Floresta úmida temperada fria,Cool temperate moist forest
+1464,14,6,4,Floresta úmida montana subtropical,Subtropical montane moist forest
+1474,14,7,4,Floresta úmida montana tropical,Tropical montane moist forest
+1476,14,7,6,Floresta úmida premontana tropical,Tropical premontane moist forest
+1530,15,3,0,Floresta muito úmida temperada fria,Cool temperate wet forest
+1540,15,4,0,Floresta muito úmida temperada fria,Cool temperate wet forest
+1543,15,4,3,Floresta muito úmida subalpina temperada fria,Cool temperate subalpine wet forest
+1550,15,5,0,Floresta muito úmida temperada fria,Cool temperate wet forest
+1553,15,5,3,Floresta muito úmida subalpina temperada quente,Warm temperate subalpine wet forest
+1554,15,5,4,Floresta muito úmida montana temperada quente,Warm temperate montane wet forest
+1560,15,6,0,Floresta muito úmida temperada fria,Cool temperate wet forest
+1564,15,6,4,Floresta muito úmida montana subtropical,Subtropical montane wet forest
+1573,15,7,3,Floresta muito úmida subalpina tropical,Tropical subalpine wet forest
+1574,15,7,4,Floresta muito úmida montana tropical,Tropical montane wet forest
+1576,15,7,6,Floresta muito úmida premontana tropical,Tropical premontane wet forest
+1620,16,2,0,Floresta pluvial temperada fria,Cool temperate rain forest
+1630,16,3,0,Floresta pluvial temperada fria,Cool temperate rain forest
+1632,16,3,2,Floresta pluvial alpina boreal,Boreal alpine rain forest
+1640,16,4,0,Floresta pluvial temperada fria,Cool temperate rain forest
+1642,16,4,2,Floresta pluvial alpina temperada fria,Cool temperate alpine rain forest
+1643,16,4,3,Floresta pluvial subalpina temperada fria,Cool temperate subalpine rain forest
+1650,16,5,0,Floresta pluvial temperada fria,Cool temperate rain forest
+1652,16,5,2,Floresta pluvial alpina temperada quente,Warm temperate alpine rain forest
+1653,16,5,3,Floresta pluvial subalpina temperada quente,Warm temperate subalpine rain forest
+1654,16,5,4,Floresta pluvial montana temperada quente,Warm temperate montane rain forest
+1660,16,6,0,Floresta pluvial temperada fria,Cool temperate rain forest
+1664,16,6,4,Floresta pluvial montana subtropical,Subtropical montane rain forest
+1673,16,7,3,Floresta pluvial subalpina tropical,Tropical subalpine rain forest
+1674,16,7,4,Floresta pluvial montana tropical,Tropical montane rain forest
+1675,16,7,5,Floresta pluvial montana baixa tropical,Tropical lower montane rain forest
+1676,16,7,6,Floresta pluvial premontana tropical,Tropical premontane rain forest
+1740,17,4,0,Deserto temperado quente,Warm temperate desert
+1750,17,5,0,Deserto temperado quente,Warm temperate desert
+1754,17,5,4,Deserto montano temperado quente,Warm temperate montane desert
+1840,18,4,0,Arbustal desértico temperado quente,Warm temperate desert scrub
+1850,18,5,0,Arbustal desértico temperado quente,Warm temperate desert scrub
+1854,18,5,4,Arbustal desértico montano temperado quente,Warm temperate montane desert scrub
+1940,19,4,0,Estepe espinhosa temperada quente,Warm temperate thorn steppe
+1950,19,5,0,Estepe espinhosa temperada quente,Warm temperate thorn steppe
+1954,19,5,4,Estepe espinhosa montana temperada quente,Warm temperate montane thorn steppe
+2040,20,4,0,Floresta seca temperada quente,Warm temperate dry forest
+2050,20,5,0,Floresta seca temperada quente,Warm temperate dry forest
+2054,20,5,4,Floresta seca montana temperada quente,Warm temperate montane dry forest
+2140,21,4,0,Floresta úmida temperada quente,Warm temperate moist forest
+2150,21,5,0,Floresta úmida temperada quente,Warm temperate moist forest
+2154,21,5,4,Floresta úmida montana temperada quente,Warm temperate montane moist forest
+2240,22,4,0,Floresta muito úmida temperada quente,Warm temperate wet forest
+2250,22,5,0,Floresta muito úmida temperada quente,Warm temperate wet forest
+2254,22,5,4,Floresta muito úmida montana temperada quente,Warm temperate montane wet forest
+2274,22,7,4,Floresta muito úmida montana tropical,Tropical montane wet forest
+2275,22,7,5,Floresta muito úmida montana baixa tropical,Tropical lower montane wet forest
+2330,23,3,0,Floresta pluvial temperada quente,Warm temperate rain forest
+2340,23,4,0,Floresta pluvial temperada quente,Warm temperate rain forest
+2343,23,4,3,Floresta pluvial subalpina temperada fria,Cool temperate subalpine rain forest
+2350,23,5,0,Floresta pluvial temperada quente,Warm temperate rain forest
+2354,23,5,4,Floresta pluvial montana temperada quente,Warm temperate montane rain forest
+2374,23,7,4,Floresta pluvial montana tropical,Tropical montane rain forest
+2460,24,6,0,Deserto subtropical,Subtropical desert
+2464,24,6,4,Deserto montano subtropical,Subtropical montane desert
+2470,24,7,0,Deserto subtropical,Subtropical desert
+2540,25,4,0,Arbustal desértico subtropical,Subtropical desert scrub
+2560,25,6,0,Arbustal desértico subtropical,Subtropical desert scrub
+2564,25,6,4,Arbustal desértico montano subtropical,Subtropical montane desert scrub
+2570,25,7,0,Arbustal desértico subtropical,Subtropical desert scrub
+2640,26,4,0,Bosque espinhoso subtropical,Subtropical thorn woodland
+2660,26,6,0,Bosque espinhoso subtropical,Subtropical thorn woodland
+2664,26,6,4,Bosque espinhoso montano subtropical,Subtropical montane thorn woodland
+2670,26,7,0,Bosque espinhoso subtropical,Subtropical thorn woodland
+2740,27,4,0,Floresta seca subtropical,Subtropical dry forest
+2760,27,6,0,Floresta seca subtropical,Subtropical dry forest
+2764,27,6,4,Floresta seca montana subtropical,Subtropical montane dry forest
+2770,27,7,0,Floresta seca subtropical,Subtropical dry forest
+2776,27,7,6,Floresta seca premontana tropical,Tropical premontane dry forest
+2840,28,4,0,Floresta úmida subtropical,Subtropical moist forest
+2860,28,6,0,Floresta úmida subtropical,Subtropical moist forest
+2864,28,6,4,Floresta úmida montana subtropical,Subtropical montane moist forest
+2870,28,7,0,Floresta úmida subtropical,Subtropical moist forest
+2874,28,7,4,Floresta úmida montana tropical,Tropical montane moist forest
+2876,28,7,6,Floresta úmida premontana tropical,Tropical premontane moist forest
+2940,29,4,0,Floresta muito úmida subtropical,Subtropical wet forest
+2960,29,6,0,Floresta muito úmida subtropical,Subtropical wet forest
+2964,29,6,4,Floresta muito úmida montana subtropical,Subtropical montane wet forest
+2970,29,7,0,Floresta muito úmida subtropical,Subtropical wet forest
+2974,29,7,4,Floresta muito úmida montana tropical,Tropical montane wet forest
+2976,29,7,6,Floresta muito úmida premontana tropical,Tropical premontane wet forest
+3040,30,4,0,Floresta pluvial subtropical,Subtropical rain forest
+3060,30,6,0,Floresta pluvial subtropical,Subtropical rain forest
+3064,30,6,4,Floresta pluvial montana subtropical,Subtropical montane rain forest
+3070,30,7,0,Floresta pluvial subtropical,Subtropical rain forest
+3074,30,7,4,Floresta pluvial montana tropical,Tropical montane rain forest
+3076,30,7,6,Floresta pluvial premontana tropical,Tropical premontane rain forest
+3140,31,4,0,Deserto tropical,Tropical desert
+3150,31,5,0,Deserto tropical,Tropical desert
+3154,31,5,4,Deserto montano temperado quente,Warm temperate montane desert
+3160,31,6,0,Deserto tropical,Tropical desert
+3170,31,7,0,Deserto tropical,Tropical desert
+3260,32,6,0,Arbustal desértico tropical,Tropical desert scrub
+3270,32,7,0,Arbustal desértico tropical,Tropical desert scrub
+3360,33,6,0,Bosque espinhoso tropical,Tropical thorn woodland
+3370,33,7,0,Bosque espinhoso tropical,Tropical thorn woodland
+3450,34,5,0,Floresta muito seca tropical,Tropical very dry forest
+3460,34,6,0,Floresta muito seca tropical,Tropical very dry forest
+3470,34,7,0,Floresta muito seca tropical,Tropical very dry forest
+3550,35,5,0,Floresta seca tropical,Tropical dry forest
+3560,35,6,0,Floresta seca tropical,Tropical dry forest
+3570,35,7,0,Floresta seca tropical,Tropical dry forest
+3576,35,7,6,Floresta seca premontana tropical,Tropical premontane dry forest
+3660,36,6,0,Floresta úmida tropical,Tropical moist forest
+3670,36,7,0,Floresta úmida tropical,Tropical moist forest
+3676,36,7,6,Floresta úmida premontana tropical,Tropical premontane moist forest
+3760,37,6,0,Floresta muito úmida tropical,Tropical wet forest
+3770,37,7,0,Floresta muito úmida tropical,Tropical wet forest
+3776,37,7,6,Floresta muito úmida premontana tropical,Tropical premontane wet forest
+3860,38,6,0,Floresta pluvial tropical,Tropical rain forest
+3870,38,7,0,Floresta pluvial tropical,Tropical rain forest
