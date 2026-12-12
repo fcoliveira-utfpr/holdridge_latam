@@ -34,6 +34,36 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0m. **Feito (12/12): rascunho do artigo, checagem de citações e revisão simulada (ARS).** `artigo/manuscript.md`
+   (~5.800 palavras, GEB confirmada como revista-alvo em 12/12), `artigo/citation_audit.md` (14 pendências),
+   `artigo/review_phase0_cards.md` (cartões aprovados) e `artigo/review_round1/` (5 relatórios, `synthesis.md` =
+   pacote de decisão, `carta_ao_autor.md` em PT). **Decisão: revisão maior** (bloqueios reparáveis em metodologia,
+   domínio e coerência; nenhum fatal). Crítico validado (DA C1): a conclusão principal atribui à umidade o excesso sobre a
+   variabilidade do início do século, que só vale para a parte térmica. Principais reanálises pedidas: ponderar a amostra
+   de 10 mil pontos pelo estrato (Fig. 7 marca ~17–18% na janela 2020 contra 11,8% do mapa); normais móveis com um só
+   produto (emenda CRU→TerraClimate em 1957); TerraClimate não é independente do CRU no teste de 3 produtos; Monte Carlo
+   com perturbação de ln P que preserve a média (áreas fora do IC); subida das faixas quase circular; V5 só por área, sem
+   mapa nulo nem Andes; justificar regra de geada; benchmark funcional (Köppen 1 km); camadas de incerteza e ressalva das
+   savanas. 16 itens obrigatórios + 17 sugeridos (mapa na carta). Ferramentas ARS rodaram num venv em scratchpad
+   (`jsonschema`).
+0l. **Próximo: revisar o artigo (rodada 1)** seguindo `artigo/review_round1/carta_ao_autor.md`; depois re-revisão ARS.
+   Em paralelo, com OK do usuário: subir os assets do GEE (`gee/upload_assets.py`,
+   **pedir OK ao usuário**: cria bucket GCS e ingere no GEE dele), testar `gee/test_parity.js` no Code Editor, publicar
+   o app e pôr a URL em `assets/comum.js` (`APP_GEE`); ativar GitHub Pages.
+0k. **Feito (12/12): atlas e site (plan §6).** `processamento/p06_units.py` (país + 370 unidades: composição dos dois
+   períodos, mudança por tipo, médias BT/P/ETP/razão, elevação, climograma CHELSA, tendências, MC, velocidade →
+   `dados/atlas_unidades.csv`, `atlas_paises.csv`, `composicao_unidades.json`, `mensal_unidades.json`,
+   `paises_latam.geojson`, `adm1_latam_web.geojson`; LATAM confere com p05: 11,83% muda; velocidade = mediana ponderada
+   das medianas por unidade, 6,2 km/déc, aproximação). `processamento/p07_layers.py` (PNGs Web Mercator a ~3 km em
+   `dados/camadas/` + `camadas.json`; PNGs `codigo_*` com o código em RGB para o clique, pois zonas com mesma T e
+   província têm a mesma cor). `figuras/f03_atlas.py` → `atlas/{es,pt,en}/fig_*.png` (8 figuras) + `atlas/atlas.json`.
+   `index.html` (números, cartões, atlas) e `mapa.html` (Leaflet; camada, país, unidade, ponto, composição, climograma,
+   CSV; URL `?camada=&pais=&unidade=&ponto=lat,lon&lang=`); `assets/i18n.js`, `assets/comum.js`. Legenda única
+   `gee/make_legend.py` → `gee/legend.js` + `dados/legendas.json`.
+0j. **Feito (12/12): app GEE** (`gee/`: `holdridge.js` porte JS, `legend.js`, `app.js` com split panel, camadas,
+   slider de normal móvel 1987–2024 calculado ao vivo, filtro país/unidade com composição, clique com séries
+   TerraClimate + Sen, trajetória por década, zonas das normais móveis e CSV; `test_parity.js`; `upload_assets.py`
+   ainda não rodado). Paridade JS não testada localmente (sem token no node) → rodar `test_parity.js`.
 0i. **Feito (12/12): §3.4 F normais móveis** (`p09f_moving_normals.py`; figura `r12_moving_normals_emergence.png`).
    Pontos do V3; janelas de 30 anos terminando em 1930…2024; anomalias mensais por produto vs a própria normal
    1991–2020: CRU TS 4.08 (1901–1957, 0,5° bilinear) emendado com TerraClimate (1958–2024, no ponto); geada interpolada
@@ -279,6 +309,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-12
+- Tarde: p07 terminou (13 camadas, `dados/camadas.json`). Checagem de citações e revisão simulada ARS (5 revisores + síntese): revisão maior; ver item 0m.
 - Madrugada: normais móveis 1930–2024 (§3.4 F), item 0i. §3.4 completo.
 
 ### 2026-12-11
@@ -375,4 +406,5 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
   Mapa cru preservado como `frost_days_latam_1991_2020_era5raw.tif`; CRI 1.5.1 como `_v151`.
   Rodando `encadear_final.sh`: geada corrigida → CRI → LATAM (1.5.2). Pendente: estações do INMET (Brasil sul)
   para validar a geada onde o GHCN não tem dados.
-
+- **2026-12-12 (manhã):** app GEE (`gee/`), resumo por país/unidade (p06), camadas do site (p07), atlas trilíngue
+  (`figuras/f03_atlas.py`) e páginas `index.html`/`mapa.html`. Próximo: artigo.
