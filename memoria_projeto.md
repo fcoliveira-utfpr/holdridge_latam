@@ -34,6 +34,14 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0g. **Feito (11–12/12): §3.4 G sinal × ruído (H5)** (`p09d_robust.py`). 1961–90 refeito nos 10 000 pontos pelo delta de
+   3 produtos (TerraClimate, ERA5-Land via GEE, CRU TS 4.08 0,5° baixado por década e apagado; ΔT médio −0,37 a −0,41 °C).
+   Zona muda em 17,5 / 20,3 / 18,8% dos pontos (pesos; bordas super-representadas, ver 0e). **Da área que muda no mapa
+   (TerraClimate): 97% muda em ≥ 2 produtos; 67% nos 3; 62% nos 3 e na mesma direção (térmica e umidade)** → área robusta
+   ≈ 0,62 × 11,8% ≈ 7,3% da LATAM. Alta em MEX/COL/VEN/ECU (74–76%), baixa em PRY (16%: mudança hídrica, os produtos
+   divergem na chuva). Exigir também P(zona 1991–2020) ≥ 0,5 no V9 deixa 15% — critério conservador demais (o ruído do
+   V9 é teto e os pontos que mudam estão em bordas, onde o V9 é por definição instável): reportar como limite inferior.
+   Release `p09d_{deltas,robust}_points.csv`, `p09d_robust_latam.csv`. Disco: os netCDF do CRU têm 500 MB cada → 1 por vez.
 0f. **Feito (11/12): §3.4 D velocidade e subida das faixas (H3)** (`p09c_ascent.py`; figura `r10_velocity_belt_ascent.png`).
    - **Subida (1 km, faixa dos dois mapas + DEM, mediana por banda de 1° de latitude, bootstrap em blocos de 0,5° de
      longitude, 500 réplicas):** Andes — todas as faixas sobem: premontana +65 m (21,8 m/década), montana baixa +46,
@@ -63,7 +71,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    alta em 3% (ECU/SUR/PER costa); razão ETP sobe (mais seco) em 12% (ARG 39, BOL 33, PRY 21). Pettitt na média do domínio:
    BTt muda após 2008 (p < 0,001); P e razão após 2011 (p 0,02–0,04). Release `p09_{annual,trends}_latam_1981_2024.tif`,
    `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Faltam: C (vetores no
-   espaço de Holdridge), F (normais móveis), G (sinal × ruído).
+   espaço de Holdridge), F (normais móveis).
 0c. **Feito (11/12): V3, V9 e V10** (figuras `figuras/results/r07_v09_monte_carlo.png`, `r08_v10_stability.png`).
    - **V3 (`v03_gee_parity.py` + porte GEE `holdridge_ee.py`, base do app):** 10 000 pontos dos V6 (estratificados por
      zona), mesmas entradas (CHELSA tas/pr, DEM, geada) lidas no pixel: GEE × Python **100%** (zona, id38, região, faixa),
@@ -251,7 +259,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-11
-- Noite: tendências 1981–2024 (§3.4 B), item 0d; atribuição T × P e intensidade (§3.4 E, A), item 0e; velocidade e subida das faixas (§3.4 D), item 0f.
+- Noite: tendências 1981–2024 (§3.4 B), item 0d; atribuição T × P e intensidade (§3.4 E, A), item 0e; velocidade e subida das faixas (§3.4 D), item 0f; sinal × ruído com 3 produtos (§3.4 G), item 0g.
 - Tarde: V3 (GEE × Python 100%), V9 Monte Carlo e V10 estabilidade; figuras r07–r08. Item 0c.
 - Fila da noite terminou (só `_hex-centroid` falhou, corrigido e relançado). Resultados no item 0. Novo
   `figuras/f02_results.py` com as figuras de resultados em `figuras/results/`.
