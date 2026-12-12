@@ -17,6 +17,7 @@ import pandas as pd
 import rasterio
 
 import config as C
+import design_weights
 import release as R
 from p09b_attribution import _delta_at
 from v09_monte_carlo import _axes, _classify
@@ -77,9 +78,7 @@ def main():
             h_ch = ak["umidade"] != a1["umidade"][j]
             axis[j] = np.where(t_ch & h_ch, "both", np.where(t_ch, "thermal", np.where(h_ch, "humidity", "other")))
             todo[j] = False
-    comp = pd.read_csv(C.ROOT / "dados" / "composicao_latam_1991_2020.csv")
-    w = np.nan_to_num(comp.groupby("codigo").area_km2.sum().reindex(z1).to_numpy() /
-                      pd.Series(z1).value_counts().reindex(z1).to_numpy())
+    w = design_weights.weights(p)                          # ratio estimator inside each zone (R3)
     units = pd.read_csv(C.ROOT / "dados" / "unidades_latam.csv").drop_duplicates("id_pais").set_index("id_pais").GID_0
     iso = units.reindex(_at("limites_latam.tif", 1, lon, lat).astype(int)).to_numpy()
     belt = a1["faixa"]

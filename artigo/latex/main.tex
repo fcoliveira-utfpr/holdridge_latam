@@ -1,0 +1,75 @@
+%% Manuscript in the Elsevier CAS single-column template (cas-sc, v2.4).
+%% The body is generated from artigo/manuscript_v2.md by tools/md2tex.py (generated/*.tex);
+%% front matter, highlights and declarations are edited here.
+\documentclass[a4paper,fleqn]{cas-sc}
+\input{preamble}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Holdridge life-zone climates of Latin America}
+\shortauthors{F. C. de Oliveira et al.}
+
+\title[mode = title]{Holdridge life-zone climates of continental Latin America at 1~km: quantity agreement with national maps and a mainly thermal change since 1961}
+
+\author[1]{Fabrício Correia de Oliveira}
+\cormark[1]
+\ead{fcoliveira@utfpr.edu.br}
+\credit{Conceptualization, Methodology, Software, Formal analysis, Data curation, Visualization, Writing -- original draft}
+
+\affiliation[1]{organization={Universidade Tecnológica Federal do Paraná (UTFPR)},
+            addressline={\todo{INSERIR departamento; confirmar câmpus e ORCID}},
+            city={Santa Helena},
+            state={Paraná},
+            country={Brazil}}
+
+% \author[2]{...} \todo{INSERIR coautores, afiliações e funções CRediT}
+
+\cortext[1]{Corresponding author}
+
+\begin{abstract}
+%<<abstract (filled by tools/md2tex.py)
+\textbf{Aim.} To ask which part of the observed change in Holdridge life-zone climate is thermal and which is hydric, and how much of it exceeds data uncertainty and early twentieth-century variability, using continental Latin America and a 1 km map of the full classification as the test case.
+
+\textbf{Location.} Mexico, Central America and continental South America (20.3 million km², 21 countries and territories).
+
+\textbf{Time period.} 1901 to 2024 (map normal 1991-2020).
+
+\textbf{Major taxa studied.} Not applicable (bioclimatic classification).
+
+\textbf{Methods.} CHELSA V2.1 monthly normals at 30 arc-seconds were classified into life zone, latitudinal region and altitudinal belt, with frost calibrated on 1,897 stations. The 1961-1990 normal was built by the delta method. Change was attributed to temperature and precipitation at 10,000 design-weighted points, rebuilt with four climate products, and compared with moving 30-year normals of a single product.
+
+\textbf{Results.} The map agreed in quantity with the national life-zone maps at 63\% to 82\% of zone area, above all null references. Between 1961-1990 and 1991-2020, 11.8\% of the area changed life-zone climate; temperature alone explained 49\% of the change and precipitation alone 43\%. Three products without shared rain gauges reproduced about half of the change (≈6\% of the area). In CRU TS, the change from 1961-1990 to 1991-2020 (12.5\%) exceeded every earlier 30-year difference (6.4\% to 8.7\%), and its warmer part (5.5\%) exceeded both that spread (≤2.4\%) and the difference between products. Andean belt limits rose 50 to 70 m.
+
+\textbf{Main conclusions.} The robust part of the observed change in Holdridge life-zone climate is thermal. The hydric part is as large in area but is of the order of the disagreement between precipitation products, and the classes describe climate, which vegetation may follow with a lag or not at all.
+%>>abstract
+\end{abstract}
+
+\begin{highlights}
+\item A 1 km map of the full Holdridge classification of continental Latin America
+\item The map agrees in quantity with national life-zone maps at 63--82\% of zone area
+\item 11.8\% of the area changed life-zone climate from 1961--1990 to 1991--2020
+\item Only the thermal part exceeds early-century variability and product disagreement
+\item Andean altitudinal belt limits rose 50--70 m with the observed warming
+\end{highlights}
+
+\begin{keywords}
+%<<keywords (filled by tools/md2tex.py)
+bioclimatic classification \sep climate change \sep CHELSA \sep detection \sep life zones \sep mountain belts \sep precipitation uncertainty
+%>>keywords
+\end{keywords}
+
+\maketitle
+
+\input{generated/main_body}
+
+\printcredits
+
+\FloatBarrier % figures before the reference list
+
+\bibliographystyle{cas-model2-names}
+\bibliography{refs}
+
+\end{document}

@@ -15,3 +15,15 @@ dados/v0*_*.csv
 dados/wmo_normals_*.csv
 inmet/
 wmo/
+
+# LaTeX build outputs and the downloaded Elsevier template bundle (the needed class files are copied in artigo/latex/)
+artigo/latex/*.pdf
+artigo/latex/*.abs
+artigo/latex/*.bbl
+artigo/latex/*.aux
+artigo/latex/*.log
+artigo/latex/*.fls
+artigo/latex/*.fdb_latexmk
+artigo/latex/*.blg
+artigo/latex/*.out
+artigo/els-cas-templates/

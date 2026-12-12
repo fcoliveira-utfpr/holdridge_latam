@@ -25,6 +25,7 @@ import rasterio
 from scipy.interpolate import RegularGridInterpolator
 
 import config as C
+import design_weights
 import release as R
 from gee_delta_reference import delta_name
 from v09_monte_carlo import _axes, _classify
@@ -66,9 +67,7 @@ def attribution():
     z1 = _classify(T1, P1, la, el, f1)
     states = {"full": _classify(T0, P0, la, el, f0), "thermal": _classify(T0, P1, la, el, f0),
               "hydric": _classify(T1, P0, la, el, f1)}
-    comp = pd.read_csv(C.ROOT / "dados" / "composicao_latam_1991_2020.csv")
-    w = np.nan_to_num(comp.groupby("codigo").area_km2.sum().reindex(z1).to_numpy() /
-                      pd.Series(z1).value_counts().reindex(z1).to_numpy())
+    w = design_weights.weights(p)                          # ratio estimator inside each zone (R3)
     units = pd.read_csv(C.ROOT / "dados" / "unidades_latam.csv")
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi("limites_latam.tif")) as s:
         pais = np.array([v[0] for v in s.sample(zip(lon, lat), indexes=1)])

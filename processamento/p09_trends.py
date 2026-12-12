@@ -13,8 +13,12 @@ area-weighted domain and country means.
 
 Outputs (Release): p09_annual_latam_{a0}_{a1}.tif (cache: 4 vars × years), p09_trends_latam_{a0}_{a1}.tif
 (per var: Sen slope per decade, MK p, FDR flag), p09_trends_summary_latam.csv, p09_pettitt_latam.csv.
+Source: TerraClimate (default) or ERA5-Land monthly aggregates (env P09_SOURCE=era5land; review round 1, S14),
+written with the suffix _era5land. Pettitt is also run on the Sen-detrended domain series (a change point in a
+series with a trend only restates the trend).
 Usage: python p09_trends.py [annual|trends] [first_year last_year]   (default 1981 2024)
 """
+import os
 import sys
 import time
 
@@ -34,6 +38,8 @@ VARS = ["btt", "bt", "log2p", "log2ratio"]
 LABELS = {"btt": "thermal biotemperature (°C)", "bt": "biotemperature (°C)", "log2p": "log2 annual P",
           "log2ratio": "log2 PET ratio"}
 CHUNK = 20000
+SOURCE = os.environ.get("P09_SOURCE", "terraclimate").lower()
+SUF = "" if SOURCE == "terraclimate" else f"_{SOURCE}"
 
 
 def grid():
@@ -43,7 +49,7 @@ def grid():
 
 
 def names(a0, a1):
-    return f"p09_annual_latam_{a0}_{a1}.tif", f"p09_trends_latam_{a0}_{a1}.tif"
+    return f"p09_annual_latam_{a0}_{a1}{SUF}.tif", f"p09_trends_latam_{a0}_{a1}{SUF}.tif"
 
 
 # --- 1. annual series (GEE) ------------------------------------------------------------------------
@@ -56,13 +62,19 @@ def annual(a0, a1):
     ee.Initialize(project="mapbiomas-brazil")
     w, h, tr = grid()
     lat = ee.Image.pixelLonLat().select("latitude").abs()
-    tc = ee.ImageCollection("IDAHO_EPSCOR/TERRACLIMATE")
+    if SOURCE == "era5land":
+        tc = ee.ImageCollection("ECMWF/ERA5_LAND/MONTHLY_AGGR")
+    else:
+        tc = ee.ImageCollection("IDAHO_EPSCOR/TERRACLIMATE")
     years = list(range(a0, a1 + 1))
     out = np.full((len(years) * len(VARS), h, w), np.nan, "float32")
     t0 = time.time()
     for k, y in enumerate(years):
         col = tc.filterDate(f"{y}-01-01", f"{y + 1}-01-01")
-        T = col.map(lambda i: i.select("tmmx").add(i.select("tmmn")).multiply(0.05).rename("t"))
+        if SOURCE == "era5land":
+            T = col.map(lambda i: i.select("temperature_2m").subtract(273.15).rename("t"))
+        else:
+            T = col.map(lambda i: i.select("tmmx").add(i.select("tmmn")).multiply(0.05).rename("t"))
         btt = T.map(lambda t: t.clamp(0, 30)).mean()
 
         def corr(t):
@@ -70,7 +82,8 @@ def annual(a0, a1):
             tb = t.subtract(c)
             return tb.where(tb.lt(0).Or(tb.gt(30)), 0)
         bt = T.map(corr).mean()
-        p = col.select("pr").sum()
+        p = (col.select("total_precipitation_sum").sum().multiply(1000) if SOURCE == "era5land"
+             else col.select("pr").sum())
         lp = p.max(1).log().divide(np.log(2))
         lr = bt.multiply(58.93).divide(p.max(1)).max(1e-6).log().divide(np.log(2))
         img = (ee.Image.cat([btt, bt, lp, lr]).rename(VARS).toFloat()
@@ -97,7 +110,8 @@ def annual(a0, a1):
         for k, y in enumerate(years):
             for j, v in enumerate(VARS):
                 d.set_band_description(k * len(VARS) + j + 1, f"{v}_{y}")
-        d.update_tags(source="TerraClimate (IDAHO_EPSCOR/TERRACLIMATE) via Earth Engine, mean to 0.1 deg",
+        d.update_tags(source=("ERA5-Land monthly aggregates (ECMWF/ERA5_LAND/MONTHLY_AGGR)" if SOURCE == "era5land"
+                              else "TerraClimate (IDAHO_EPSCOR/TERRACLIMATE)") + " via Earth Engine, mean to 0.1 deg",
                       vars=",".join(VARS), years=f"{a0}-{a1}")
     R.publish(dest)
 
@@ -209,7 +223,10 @@ def trends(a0, a1):
             series = (X[m] * ww[:, None]).sum(0) / ww.sum()
             tcp, kst, pp = pettitt(series)
             s1, _, _, p1 = mk_hamed_rao(series[None, :])
+            resid = series - s1[0] * np.arange(n)
+            tcd, kd, pd_ = pettitt(resid - np.median(resid))
             pett.append(dict(var=v, unit=g, change_after=int(years[tcp]), K=float(kst), p=pp,
+                             detrended_change_after=int(years[tcd]), detrended_K=float(kd), detrended_p=pd_,
                              mean_before=float(series[:tcp + 1].mean()), mean_after=float(series[tcp + 1:].mean()),
                              sen_decade=float(s1[0] * 10), mk_p=float(p1[0])))
     dest = R.temp_path(out)
@@ -222,12 +239,12 @@ def trends(a0, a1):
             for k, s in enumerate(["sen_per_decade", "mk_p_hamed_rao", f"fdr_q{Q_FDR}"]):
                 d.set_band_description(3 * j + k + 1, f"{v}_{s}")
         d.update_tags(years=f"{a0}-{a1}", method="Mann-Kendall (Hamed-Rao), Sen, BH FDR q=0.10",
-                      source="TerraClimate 0.1 deg (p09_annual)")
+                      source=f"{SOURCE} 0.1 deg (p09_annual)")
     R.publish(dest)
     sm = pd.DataFrame(summary)
-    R.write_csv(sm, "p09_trends_summary_latam.csv")
+    R.write_csv(sm, f"p09_trends_summary_latam{SUF}.csv")
     pt = pd.DataFrame(pett)
-    R.write_csv(pt, "p09_pettitt_latam.csv")
+    R.write_csv(pt, f"p09_pettitt_latam{SUF}.csv")
     print(sm[sm.unit == "ALL"].round(3).to_string(index=False))
     print(pt[pt.unit == "ALL"].round(4).to_string(index=False))
 

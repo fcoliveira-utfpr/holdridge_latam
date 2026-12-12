@@ -13,6 +13,11 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+00. **LaTeX (12/12, noite):** `artigo/latex/` no modelo Elsevier CAS (cas-sc) que o usuário baixou: `main.tex`,
+   `supplementary.tex`, `response.tex` (PDFs compilam: 18, 11 e 5 páginas). Fonte do texto continua nos `.md`;
+   regenerar com `tools/refs2bib.py` + `tools/md2tex.py` (pandoc em venv temporária) + latexmk (ver `artigo/latex/README.md`).
+   **Atenção:** o manuscrito dizia GEB (Wiley), mas o modelo é Elsevier — confirmar a revista-alvo. Ordem de citação das
+   figuras no texto é 1,2,3,4,8,7,6,5 (renumerar?). Faltam autores/ORCID/afiliações e os [INSERIR].
 0. **Feito (fila da noite 10→11/12, terminou 01:28): mapa 1961–90, mudança, V5 × 1961–90 e V8 LATAM.** Só
    `_hex-centroid` falhou (com `metodo_hexagono="centroide"` a biblioteca não devolve `biotemperatura_termica`/`_efetiva`
    → `classif.holdridge` agora deixa NaN nas chaves ausentes); relançado e concluído 11/12 13:24 (`processamento/chain_hexcentroid.sh`); figuras r04–r06 refeitas.
@@ -46,7 +51,26 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    mapa nulo nem Andes; justificar regra de geada; benchmark funcional (Köppen 1 km); camadas de incerteza e ressalva das
    savanas. 16 itens obrigatórios + 17 sugeridos (mapa na carta). Ferramentas ARS rodaram num venv em scratchpad
    (`jsonschema`).
-0l. **Próximo: revisar o artigo (rodada 1)** seguindo `artigo/review_round1/carta_ao_autor.md`; depois re-revisão ARS.
+0l. **Em andamento: revisar o artigo (rodada 1)** seguindo `artigo/review_round1/carta_ao_autor.md`; depois re-revisão ARS.
+   Reanálises de 12/12 rodadas e anotadas em `artigo/review_round1/reanalysis_numbers.md` (pesos de desenho, p09b/f/h/i,
+   p09c limites, v05b nulo, v06b benchmark, v07b savanas, v09 lnP com média preservada + mapa, tendências ERA5-Land e
+   Pettitt sem tendência). p09g (um só produto) concluído: a emenda inflava a mudança antiga em ~4 pontos (CRU só: 8,1% em 1930);
+   **Texto revisado (12/12 tarde): `artigo/manuscript_v2.md`** + `artigo/review_round1/response_round1.md` (tabela item a item).
+   Decisões do usuário (12/12): conclusão em torno do sinal térmico (ressecamento = sugestivo, da ordem do ruído entre produtos);
+   item 10 recusado só na parte espacial (sem mapa nacional digital); texto agora, figuras depois; reescrita direta (sem patch ARS).
+   **Feito (12/12 noite):** figuras 1, 3–8 e S1 em `figuras/manuscript/` (`figuras/f04_manuscript.py`); listras do MC
+   NÃO são do gerador (seguem limites de umidade/região; Fig. S1, resposta 'disagree'); camada de pontos
+   `uncertainty_points_latam.csv` (p10); IC da atribuição 40–58% / 35–51%.
+   **Feito (12/12, fim da noite):** referências todas confirmadas (Crossref/DOI/fonte): Romero & Martin 2026
+   (Clim. Change 179:206, 2 autores → "Romero & Martin"), Tres 2020 (Floresta 50(3)), Farfán-Ríos 2025 (PNAS 122(34)),
+   GPCC DOI …V2022_050, coautores Beck/Elsen/de Lima/Birkel; + González M. 1965, Alpízar Vaglio 2014 (tese TEC,
+   handle 2238/3930), Melgar 2003 (FAO FGR/53S, fao.org/4/j0605s). Corrigidos: título de Khatun 2013, volume de
+   de Lima (149), anos Birkel/Derguy → 2022. Checagem: 0 órfãs, todos os DOIs resolvem. Corpo cortado 6.517 → 5.341
+   palavras (GEB ~5.000; resumo 315 → 288), detalhes para o SI. **`artigo/supporting_information.md`**: Apêndices S1–S4,
+   Tabela S1 (crosswalk, 120 unidades), Tabela S2 (12 variantes), Fig. S1, referências do SI.
+   **Próximo:** recorte LATAM de Elsen et al. (item 4): o Dryad recusa download automático → o usuário baixa no
+   navegador `life_zones_historical.tif` e `life_zones_contemporary.tif` (doi:10.5061/dryad.41ns1rnff), calculo a
+   fração da máscara LATAM que muda e preencho §3.3 [PENDENTE]; apagar os .tif depois. Depois re-revisão ARS.
    Em paralelo, com OK do usuário: subir os assets do GEE (`gee/upload_assets.py`,
    **pedir OK ao usuário**: cria bucket GCS e ingere no GEE dele), testar `gee/test_parity.js` no Code Editor, publicar
    o app e pôr a URL em `assets/comum.js` (`APP_GEE`); ativar GitHub Pages.
@@ -309,6 +333,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 ## Diário
 
 ### 2026-12-12
+- Noite: artigo, suplementar e carta aos revisores convertidos para LaTeX (Elsevier CAS), `artigo/latex/`; TinyTeX ganhou makecell, xstring etc.
 - Tarde: p07 terminou (13 camadas, `dados/camadas.json`). Checagem de citações e revisão simulada ARS (5 revisores + síntese): revisão maior; ver item 0m.
 - Madrugada: normais móveis 1930–2024 (§3.4 F), item 0i. §3.4 completo.
 
@@ -408,3 +433,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
   para validar a geada onde o GHCN não tem dados.
 - **2026-12-12 (manhã):** app GEE (`gee/`), resumo por país/unidade (p06), camadas do site (p07), atlas trilíngue
   (`figuras/f03_atlas.py`) e páginas `index.html`/`mapa.html`. Próximo: artigo.
+- **2026-12-12 (tarde):** reanálises da revisão rodada 1 (ver `reanalysis_numbers.md`). p09g falhou após baixar o CRU
+  (`cru_data` alterava `F.FIRST_YEAR` e não restaurava) → corrigido e relançado com `.venv`; concluído. Todas as reanálises da rodada 1 rodadas.
+- **2026-12-12 (fim da tarde):** manuscript_v2 + resposta aos revisores escritos (ver Próxima ação 0l).
+- **2026-12-12 (noite):** figuras do manuscrito v2, camada de pontos de incerteza; listras do MC explicadas (limites de classe).
+- **2026-12-12 (fim da noite):** referências resolvidas e checadas, corpo cortado para ~5.300 palavras, material suplementar escrito; falta o recorte de Elsen (download manual do Dryad).

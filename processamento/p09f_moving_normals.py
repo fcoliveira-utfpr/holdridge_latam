@@ -34,6 +34,7 @@ from scipy.interpolate import RegularGridInterpolator
 from scipy.ndimage import distance_transform_edt
 
 import config as C
+import design_weights
 import release as R
 from p09b_attribution import _delta_at
 from p09d_robust import CRU
@@ -191,10 +192,7 @@ def analyse(pts, d):
         Z[k] = _classify(T1 + dT.astype("float32"), P1 * rP.astype("float32"), la, el, frost)
         low[k] = d["stn"][sl].mean(0) < 1
         meanT[k] = np.nanmean(dTa)
-    comp = pd.read_csv(C.ROOT / "dados" / "composicao_latam_1991_2020.csv")
-    z1 = _classify(T1, P1, la, el, pts.frost.to_numpy(bool))
-    w = np.nan_to_num(comp.groupby("codigo").area_km2.sum().reindex(z1).to_numpy() /
-                      pd.Series(z1).value_counts().reindex(z1).to_numpy())
+    w = design_weights.weights(pts)                      # design weights, ratio estimator inside each zone (R3)
     i6190 = int(np.flatnonzero(ends == 1990)[0])
     ref = Z[i6190]
     # check against the 1961–90 map

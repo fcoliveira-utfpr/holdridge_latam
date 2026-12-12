@@ -4,7 +4,8 @@
 Error model (from V1, station − grid, deduplicated stations):
 - T: annual residual obs − grid adjusted to the station elevation (6 °C/km, removes the station–pixel
   elevation mismatch, which is not an error of the pixel); one additive shift for the 12 months.
-- P: log(annual obs / annual grid); one multiplicative factor exp(e) for the 12 months.
+- P: log(annual obs / annual grid); one multiplicative factor exp(e − σ²/2) for the 12 months (mean 1;
+  review round 1, R10: exp(e) alone raised P by about 2.7% on average and shifted the class areas).
 - Robust semivariogram (Cressie–Hawkins) fitted with an exponential model, nugget + partial sill, range a:
   γ(h) = c0 + c1 (1 − exp(−h/a)). The T and P errors are uncorrelated in V1 (Spearman −0.02), so they are
   simulated independently. Zero mean: the map is the best estimate; the mean bias of V1 is reported apart.
@@ -33,11 +34,13 @@ from scipy.interpolate import RegularGridInterpolator
 
 import classif as K
 import config as C
+import design_weights
 import release as R
 from p02_normals import monthly_normal_name
 from agrometeorologiapy.en.climate_classification import _HOLDRIDGE_HEXAGONS
 
 SEED = 20261211
+FORCE = __import__('os').environ.get('V09_FORCE') == '1'      # recompute even if the outputs exist
 N_POINTS_MC = 1000
 N_MAP_MC = 100
 RED = 4                                   # 1/4 overview, ~4 km
@@ -147,6 +150,11 @@ def _error(m, v, rng, n):
     return lambda xy: (f.draw()(xy) if f else 0.0) + rng.normal(0, np.sqrt(c0), n)
 
 
+def _half_var(m):
+    """σ²/2 of the ln P error, subtracted so that the multiplicative factor exp(e) has mean 1 (review R10)."""
+    return float(m.loc["lnP", "nugget"] + m.loc["lnP", "partial_sill"]) / 2
+
+
 def _axes(code):
     code = np.asarray(code).astype(int)
     id38, reg, belt = code // 100, code // 10 % 10, code % 10
@@ -165,7 +173,7 @@ def _classify(T, P, lat, elev, frost):
 # --- 2. points -------------------------------------------------------------------------------------
 def points(m):
     out_p, out_a = "v09_points_prob.csv", "v09_areas.csv"
-    if R.exists(out_p) and R.exists(out_a):
+    if R.exists(out_p) and R.exists(out_a) and not FORCE:
         print("points: already in the Release")
         return
     pts = R.read_csv("v03_points_inputs.csv")
@@ -175,11 +183,7 @@ def points(m):
     lat, lon = pts.lat.to_numpy("float32"), pts.lon.to_numpy("float32")
     elev, frost = pts.elev.to_numpy("float32"), pts.frost.to_numpy(bool)
     base = _classify(T0, P0, lat, elev, frost)
-    # weights: area of the zone in the map / number of points of that zone
-    comp = pd.read_csv(C.ROOT / "dados" / "composicao_latam_1991_2020.csv").groupby("codigo").area_km2.sum()
-    npz = pd.Series(base).value_counts()
-    w = (comp.reindex(base).to_numpy() / npz.reindex(base).to_numpy())
-    w = np.nan_to_num(w)
+    w = design_weights.weights(pts)                      # design weights, ratio estimator inside each zone
     rng = np.random.default_rng(SEED)
     fT, fP = _error(m, "T", rng, len(pts)), _error(m, "lnP", rng, len(pts))
     ax0 = _axes(base)
@@ -189,7 +193,7 @@ def points(m):
     t = time.time()
     for it in range(N_POINTS_MC):
         eT, eP = fT(xy), fP(xy)
-        z = _classify(T0 + eT.astype("float32"), P0 * np.exp(eP).astype("float32"), lat, elev, frost)
+        z = _classify(T0 + eT.astype("float32"), P0 * np.exp(eP - _half_var(m)).astype("float32"), lat, elev, frost)
         ax = _axes(z)
         for k in keep:
             keep[k] += ax[k] == ax0[k]
@@ -231,7 +235,7 @@ def _reduced(name, band=1):
 
 def map_mc(m):
     out = "v09_map_prob_latam.tif"
-    if R.exists(out):
+    if R.exists(out) and not FORCE:
         print(f"{out}: already in the Release")
         return
     land, tr = _reduced("limites_latam.tif", 2)
@@ -260,7 +264,7 @@ def map_mc(m):
     t = time.time()
     for it in range(N_MAP_MC):
         eT, eP = fT(xy), fP(xy)
-        z = _classify(T + eT.astype("float32"), P * np.exp(eP).astype("float32"), lat, e, fr)
+        z = _classify(T + eT.astype("float32"), P * np.exp(eP - _half_var(m)).astype("float32"), lat, e, fr)
         same += z == base
         for c in np.unique(z):
             counts.setdefault(int(c), np.zeros(len(idx), "uint16"))

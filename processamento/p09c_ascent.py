@@ -12,10 +12,22 @@ Velocity (Loarie et al. 2009) at 1/4 resolution (~4 km): trend of the thermal bi
 0.1°, nearest) / spatial gradient of the 1991–2020 thermal biotemperature (p04 vars, °C/km; floor 0.001 °C/km,
 velocity capped at 100 km/decade); medians per country and per belt.
 
+Limits (review round 1, R5): the elevation of each belt limit estimated directly, per 0.5° longitude block and
+1° latitude band, as the elevation that best separates the pixels of two adjacent belts (basal|premontane, ...,
+alpine|nival; the split minimising the pixels on the wrong side, blocks with >= MIN_PX pixels of each belt in both
+periods). Shift = limit 1991–2020 − limit 1961–1990 per block; summary per system × limit: median and IQR over
+blocks, blocks per band, 95% bootstrap CI over blocks. Expected shift for comparison: the annual ΔT of each product
+of p09d (TerraClimate, ERA5-Land, CRU TS) over the montane V3 points of the system / LAPSE, so the spread between
+products enters the comparison. The 1961–1990 map is the 1991–2020 one shifted by the TerraClimate anomaly, so the
+belt shift follows from the anomaly field and the lapse rate by construction; the test is of the realised shift
+where the 1 km relief is not a uniform slope.
+
 Outputs (Release): p09c_ascent_latam.csv (per system × lat band × belt), p09c_ascent_summary_latam.csv,
-p09c_velocity_latam.tif, p09c_velocity_summary_latam.csv.
-Usage: python p09c_ascent.py [ascent|velocity]
+p09c_velocity_latam.tif, p09c_velocity_summary_latam.csv, p09c_limits_blocks_latam.csv,
+p09c_limits_summary_latam.csv, p09c_expected_shift_latam.csv.
+Usage: python p09c_ascent.py [ascent|velocity|limits]
 """
+import pickle
 import sys
 import time
 
@@ -36,7 +48,10 @@ SEED = 20261211
 YEARS_APART = 30.0
 LAPSE = 6.0
 Z = {0: "holdridge_latam_1961_1990.tif", 1: "holdridge_latam_1991_2020.tif"}
-BELTS = {6: "premontane", 5: "lower montane", 4: "montane", 3: "subalpine", 2: "alpine", 1: "nival"}
+MIN_PX = 20
+HIST_CACHE = C.RAW_DIR / "_tmp" / "p09c_hists.pkl"
+ORDER = [0, 6, 5, 4, 3, 2, 1]                    # basal → nival
+BELTS = {0: "basal", 6: "premontane", 5: "lower montane", 4: "montane", 3: "subalpine", 2: "alpine", 1: "nival"}
 VARS = R.vrt_or_tif("holdridge_vars_latam_1991_2020.tif")
 
 
@@ -54,7 +69,11 @@ def _median_from_hist(h):
     return (np.searchsorted(c, c[-1] / 2) + 0.5) * BIN
 
 
-def ascent():
+def _hists():
+    """Elevation histograms (BIN m) per (system, lat band, 0.5° lon block, belt incl. basal 0, period); cached."""
+    if HIST_CACHE.exists():
+        with open(HIST_CACHE, "rb") as f:
+            return pickle.load(f)
     with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi("dem_latam.tif")) as s:
         H, W, tr = s.height, s.width, s.transform
     nb = int(7000 / BIN)
@@ -76,7 +95,7 @@ def ascent():
         lat = (tr.f + tr.e * (rows + 0.5))[:, None] * np.ones((1, W))
         lon = (tr.c + tr.a * (np.arange(W) + 0.5))[None, :] * np.ones((h, 1))
         for k in Z:
-            m = (b[k] > 0) & (z[k] > 0) & np.isfinite(elev)
+            m = (z[k] > 0) & np.isfinite(elev)
             if not m.any():
                 continue
             df = pd.DataFrame({"sys": _system(lon[m], lat[m]), "lat": np.floor(lat[m]).astype(int),
@@ -87,6 +106,15 @@ def ascent():
                 kk = (*key, k)
                 acc[kk] = acc.get(kk, 0) + hist
         print(f"  rows {r0}–{r0 + h}: {len(acc):,} cells, {time.time() - t0:.0f} s", flush=True)
+    HIST_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    with open(HIST_CACHE, "wb") as f:
+        pickle.dump(acc, f)
+    return acc
+
+
+def ascent():
+    nb = int(7000 / BIN)
+    acc = {k: v for k, v in _hists().items() if k[3] > 0}
     # bootstrap per (system, lat band, belt)
     keys = pd.DataFrame(list(acc.keys()), columns=["sys", "lat", "blk", "belt", "period"])
     rng = np.random.default_rng(SEED)
@@ -125,6 +153,64 @@ def ascent():
     # use the domain-mean ΔT of the delta, reported in the log)
     R.write_csv(s, "p09c_ascent_summary_latam.csv")
     print(s.round(1).to_string(index=False))
+
+
+def _split(h_low, h_high):
+    """Elevation (m) of the split that minimises the pixels of the lower belt above it plus the upper belt below it."""
+    cost = np.concatenate([[0], np.cumsum(h_high)]) + (h_low.sum() - np.concatenate([[0], np.cumsum(h_low)]))
+    best = np.flatnonzero(cost == cost.min())
+    return (best.mean()) * BIN
+
+
+def limits():
+    acc = _hists()
+    nb = int(7000 / BIN)
+    keys = pd.DataFrame(list(acc.keys()), columns=["sys", "lat", "blk", "belt", "period"])
+    zero = np.zeros(nb)
+    rows = []
+    for (sy, la, bk), _ in keys.groupby(["sys", "lat", "blk"]):
+        for lo, hi in zip(ORDER[:-1], ORDER[1:]):
+            h = {(b, p): acc.get((sy, la, bk, b, p), zero) for b in (lo, hi) for p in (0, 1)}
+            if min(v.sum() for v in h.values()) < MIN_PX:
+                continue
+            e0, e1 = _split(h[lo, 0], h[hi, 0]), _split(h[lo, 1], h[hi, 1])
+            rows.append(dict(system=sy, lat_band=la, block=bk, limit=f"{BELTS[lo]}|{BELTS[hi]}", lower_belt=lo,
+                             limit_1961=e0, limit_1991=e1, shift_m=e1 - e0,
+                             px=int(h[lo, 1].sum() + h[hi, 1].sum())))
+    d = pd.DataFrame(rows)
+    R.write_csv(d, "p09c_limits_blocks_latam.csv")
+    rng = np.random.default_rng(SEED)
+    out = []
+    for (sy, lim), g in d.groupby(["system", "limit"], sort=False):
+        x = g.shift_m.to_numpy()
+        boot = [np.median(x[rng.integers(0, len(x), len(x))]) for _ in range(N_BOOT)] if len(x) >= 3 else [np.nan]
+        per_band = g.groupby("lat_band").size()
+        out.append(dict(system=sy, limit=lim, lower_belt=int(g.lower_belt.iloc[0]), blocks=len(g),
+                        lat_bands=int(per_band.size), blocks_per_band_median=float(per_band.median()),
+                        blocks_per_band_min=int(per_band.min()), median_shift_m=float(np.median(x)),
+                        p25=float(np.percentile(x, 25)), p75=float(np.percentile(x, 75)),
+                        ci_low=float(np.nanpercentile(boot, 2.5)), ci_high=float(np.nanpercentile(boot, 97.5)),
+                        share_blocks_up_pct=100 * float((x > 0).mean()),
+                        share_blocks_down_pct=100 * float((x < 0).mean()),
+                        median_limit_1991=float(g.limit_1991.median())))
+    s = pd.DataFrame(out)
+    s["order"] = s.lower_belt.map({b: i for i, b in enumerate(ORDER)})
+    s = s.sort_values(["system", "order"]).drop(columns="order")
+    R.write_csv(s, "p09c_limits_summary_latam.csv")
+    print(s.round(1).to_string(index=False))
+    # expected shift from the annual ΔT of each product over the montane V3 points of each system
+    pts = R.read_csv("v03_points_inputs.csv")
+    pts = pts[pts.zona_map > 0]
+    pts = pts[(pts.zona_map % 10) > 0]
+    dl = R.read_csv("p09d_deltas_points.csv")
+    dl["dT"] = dl[[f"dT{m:02d}" for m in range(1, 13)]].mean(1)
+    e = dl.merge(pts[["pid", "lon", "lat"]], on="pid")
+    e["system"] = _system(e.lon.to_numpy(), e.lat.to_numpy())
+    ex = (e.groupby(["system", "product"]).agg(points=("pid", "size"), dT_mean=("dT", "mean"))
+          .reset_index())
+    ex["expected_shift_m"] = -ex.dT_mean / LAPSE * 1000          # ΔT = 1961–90 − 1991–20 (negative = warming)
+    R.write_csv(ex, "p09c_expected_shift_latam.csv")
+    print(ex.round(2).to_string(index=False))
 
 
 def velocity():
@@ -178,6 +264,8 @@ def main(step=None):
         ascent()
     if step in (None, "velocity"):
         velocity()
+    if step == "limits":
+        limits()
 
 
 if __name__ == "__main__":

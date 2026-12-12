@@ -27,6 +27,7 @@ import rasterio
 from scipy.interpolate import RegularGridInterpolator
 
 import config as C
+import design_weights
 import release as R
 from p09b_attribution import _delta_at, _frost_at
 from v09_monte_carlo import _axes, _classify
@@ -180,9 +181,7 @@ def main():
         z[ok] = _classify(T1[:, ok] + dT[:, ok], P1[:, ok] * rP[:, ok], la[ok], el[ok], f0[ok])
         zs[prod] = z
         print(f"  {prod}: mean ΔT {np.nanmean(dT):+.2f} °C, mean ln P ratio {np.nanmean(np.log(rP)):+.3f}", flush=True)
-    comp = pd.read_csv(C.ROOT / "dados" / "composicao_latam_1991_2020.csv")
-    w = np.nan_to_num(comp.groupby("codigo").area_km2.sum().reindex(z1).to_numpy() /
-                      pd.Series(z1).value_counts().reindex(z1).to_numpy())
+    w = design_weights.weights(p)                          # ratio estimator inside each zone (R3)
     mc = R.read_csv("v09_points_prob.csv").set_index("pid").p_zona.reindex(p.pid).to_numpy()
     ch = {k: (z != z1) & okp for k, z in zs.items()}
     nch = sum(c.astype(int) for c in ch.values())
