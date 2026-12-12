@@ -27,3 +27,4 @@ sensitivity_maps sensitivity_bars v05]`.
 - `r09_trends_1981_2024.png`: §3.4 B, Sen slope per decade of thermal BT, log₂P and log₂ PET ratio (TerraClimate 0.1°), hatched where not FDR-significant.
 - `r10_velocity_belt_ascent.png`: §3.4 D, climate velocity of thermal BT and the median elevation of each montane belt by latitude (Andes; Mexico & Central America), 1961–90 vs 1991–2020, with the shift per decade (95% block-bootstrap CI).
 - `r11_holdridge_space_time_to_limit.png`: §3.4 C, direction of the 1961–90 → 1991–2020 movement in (log₂ P, log₂ BTt), the vectors, and the years to the next zone limit if the 1981–2024 trend continues.
+- `r12_moving_normals_emergence.png`: §3.4 F, moving 30-year normals 1930–2024 (CRU to 1957, TerraClimate after): area in another zone than 1961–90, by kind, and the year of emergence per point.

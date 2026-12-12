@@ -485,11 +485,49 @@ def holdridge_space():
     _save(fig, "r11_holdridge_space_time_to_limit")
 
 
+def moving_normals():
+    """§3.4 F: share of area in another zone than 1961–90 per 30-year window, and the time of emergence."""
+    if not R.exists("p09f_windows_latam.csv"):
+        return
+    w = R.read_csv("p09f_windows_latam.csv")
+    pt = R.read_csv("p09f_windows_points.csv")
+    fig = plt.figure(figsize=(18, 7.5))
+    a1 = fig.add_axes([0.05, 0.12, 0.5, 0.78])
+    a1.fill_between(w.end_year, w.ci_low, w.ci_high, color="#cfcfcf", label="95% bootstrap band")
+    a1.plot(w.end_year, w.changed_vs_1961_1990_pct, color="#191919", lw=2, label="any zone change vs 1961–90")
+    a1.plot(w.end_year, w.warmer_pct, color=CHANGE[1][1], lw=1.4, label="warmer thermal class")
+    a1.plot(w.end_year, w.drier_pct, color=CHANGE[3][1], lw=1.4, label="drier province")
+    a1.plot(w.end_year, w.wetter_pct, color=CHANGE[4][1], lw=1.4, label="wetter province")
+    a1.axvline(1990, color="#b5b5b5", lw=0.8, ls="--")
+    a1.axvline(1957.5, color="#b5b5b5", lw=0.8, ls=":")
+    a1.text(1957.5, a1.get_ylim()[1] * 0.97, " CRU | TerraClimate", fontsize=7.5, color=F.TXT2, va="top")
+    ax2 = a1.twinx()
+    ax2.plot(w.end_year, w.mean_dT_vs_1991_2020, color="#257de0", lw=1, ls="--")
+    ax2.set_ylabel("mean ΔT of the window vs 1991–2020 (°C, dashed)", color="#257de0")
+    a1.set_xlabel("last year of the 30-year window")
+    a1.set_ylabel("% of area")
+    a1.set_title("Moving 30-year normals: area in another zone than the 1961–1990 normal (10 000 points)")
+    a1.legend(frameon=False, fontsize=8, loc="upper center")
+    a1.spines[["top"]].set_visible(False)
+    a3 = fig.add_axes([0.62, 0.08, 0.36, 0.84])
+    e = pt[pt.emergence.notna()]
+    a3.scatter(pt.lon, pt.lat, s=2, color="#e3e3e3")
+    sc = a3.scatter(e.lon, e.lat, s=5, c=e.emergence, cmap=F.ORANGE.reversed(), vmin=1991, vmax=2024)
+    F.borders("latam", a3)
+    a3.set_aspect("equal")
+    a3.set_xticks([])
+    a3.set_yticks([])
+    plt.colorbar(sc, ax=a3, shrink=0.7).set_label("year of emergence (window end)")
+    a3.set_title(f"Time of emergence: zone outside its 1960–1990 envelope for good\n"
+                 f"({100 * e.w.sum() / pt.w.sum():.0f}% of the area by 2024; grey = not emerged)", fontsize=9)
+    _save(fig, "r12_moving_normals_emergence")
+
+
 FIGURES = {"maps_periods": maps_periods, "change": change_1961_1991, "transitions": transitions,
            "sensitivity_maps": sensitivity_maps, "sensitivity_bars": sensitivity_bars, "v05": v05_agreement,
            "v09": v09_uncertainty, "v10": v10_stability,
            "trends": trends, "ascent": ascent_velocity,
-           "space": holdridge_space}
+           "space": holdridge_space, "moving": moving_normals}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:

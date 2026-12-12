@@ -34,6 +34,19 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
      umidade de COL/CRI/BRA ±5–20 pontos; região pela BT térmica e linha crítica melhoram ARG (região 60→67/74).
    - **Figuras:** `figuras/f02_results.py` → `figuras/results/r01…r06*.png` (mapas dos dois períodos, mudança por tipo e
      país, transições, mapas e barras de sensibilidade, V5 por variante).
+0i. **Feito (12/12): §3.4 F normais móveis** (`p09f_moving_normals.py`; figura `r12_moving_normals_emergence.png`).
+   Pontos do V3; janelas de 30 anos terminando em 1930…2024; anomalias mensais por produto vs a própria normal
+   1991–2020: CRU TS 4.08 (1901–1957, 0,5° bilinear) emendado com TerraClimate (1958–2024, no ponto); geada interpolada
+   em ΔT entre os mapas de geada 1991–2020 e 1961–90. Checagem: janela 1961–90 = mapa 1961–90 em **99,3%** dos pontos.
+   Área (ponderada) em outra zona que 1961–90: ~14,5% nas janelas até 1960 (**quase toda hídrica**: mais seco 6 / mais
+   úmido 5; térmica ≤ 1,5%) → cai até 0 em 1990 → **20,6% em 2024** (mais quente 10,4%, mais seco 9,3%, mais úmido 3,6%).
+   Inclinação da área mudada: −1,2%/década até 1980, **+4,2%/década depois**. Hoje a mudança supera o envelope da
+   variabilidade do início do século (~15%) e é de outro tipo (térmica). Até 2024, 28% da área já trocou de zona ao
+   menos uma vez após 1990 (mediana do 1º ano 2009); **emergência** (fora do envelope de zonas das janelas 1960–1990 em
+   definitivo) em 12,9% (mediana 2018; MEX 26%, CRI 27%, CHL 23%, PER 18%; PRY 0%). Baixo apoio do CRU (stn < 1) em 1930:
+   8,5% da área (ECU/CRI 100%, PER 39%, COL 25%) — ler o início do século com cautela nesses países. Pontos super-
+   representam bordas (ver 0e). Release `p09f_anomalies_points.npz`, `p09f_windows_{latam,points}.csv`,
+   `p09f_emergence_latam.csv`.
 0h. **Feito (12/12): §3.4 C espaço de Holdridge e tempo até o limite** (`p09e_holdridge_space.py`; figura `r11_…`).
    Pontos do V3; vetor 1961–90 → 1991–2020 em (Δlog₂P, Δlog₂BTt): **~97% da área no semicírculo "mais quente"**; basal
    tende a quente + úmido, faixas de montanha a quente + seco. Tempo até o limite (tendência 1981–2024 de BTt e log₂P em
@@ -78,7 +91,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    monotônica — reforça usar BTt nas faixas/linhas; discutir). log₂P: queda significativa em 12% (ARG 33, BOL 39, PRY 40),
    alta em 3% (ECU/SUR/PER costa); razão ETP sobe (mais seco) em 12% (ARG 39, BOL 33, PRY 21). Pettitt na média do domínio:
    BTt muda após 2008 (p < 0,001); P e razão após 2011 (p 0,02–0,04). Release `p09_{annual,trends}_latam_1981_2024.tif`,
-   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. Falta: F (normais móveis).
+   `p09_trends_summary_latam.csv`, `p09_pettitt_latam.csv`. §3.4 completo (A–G).
 0c. **Feito (11/12): V3, V9 e V10** (figuras `figuras/results/r07_v09_monte_carlo.png`, `r08_v10_stability.png`).
    - **V3 (`v03_gee_parity.py` + porte GEE `holdridge_ee.py`, base do app):** 10 000 pontos dos V6 (estratificados por
      zona), mesmas entradas (CHELSA tas/pr, DEM, geada) lidas no pixel: GEE × Python **100%** (zona, id38, região, faixa),
@@ -264,6 +277,9 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-12
+- Madrugada: normais móveis 1930–2024 (§3.4 F), item 0i. §3.4 completo.
 
 ### 2026-12-11
 - Noite: tendências 1981–2024 (§3.4 B), item 0d; atribuição T × P e intensidade (§3.4 E, A), item 0e; velocidade e subida das faixas (§3.4 D), item 0f; sinal × ruído com 3 produtos (§3.4 G), item 0g; espaço de Holdridge e tempo até o limite (§3.4 C), item 0h.
