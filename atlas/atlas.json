@@ -1,0 +1,114 @@
+{
+ "grupos": [
+  {
+   "id": "zonas",
+   "titulo": {
+    "es": "Zonas de vida y ejes",
+    "pt": "Zonas de vida e eixos",
+    "en": "Life zones and axes"
+   },
+   "figuras": [
+    {
+     "arquivo": "fig_zonas.png",
+     "grupo": "zonas",
+     "largo": true,
+     "legenda": {
+      "es": "Zonas de vida de Holdridge (clasificación completa: zona, región latitudinal y piso altitudinal) de la América Latina continental, normal 1991–2020 a 1 km. Colores: tono = provincia de humedad, claridad = clase térmica. 24 zonas cubren ≥ 0,5% del área; la mayor es Bosque húmedo tropical (31,1%).",
+      "pt": "Zonas de vida de Holdridge (classificação completa: zona, região latitudinal e faixa altitudinal) da América Latina continental, normal 1991–2020 a 1 km. Cores: matiz = província de umidade, claridade = classe térmica. 24 zonas cobrem ≥ 0,5% da área; a maior é Floresta úmida tropical (31,1%).",
+      "en": "Holdridge life zones (full classification: zone, latitudinal region and altitudinal belt) of continental Latin America, 1991–2020 normal at 1 km. Colours: hue = humidity province, lightness = thermal class. 24 zones cover ≥ 0.5% of the area; the largest is Tropical moist forest (31.1%)."
+     }
+    },
+    {
+     "arquivo": "fig_ejes.png",
+     "grupo": "zonas",
+     "largo": true,
+     "legenda": {
+      "es": "Los tres ejes de la clasificación y la clase térmica en el sitio (región en el piso basal, si no el piso). La región tropical cubre 69,9% del área y el piso basal 79,1%.",
+      "pt": "Os três eixos da classificação e a classe térmica no local (região na faixa basal, senão a faixa). A região tropical cobre 69,9% da área e a faixa basal 79,1%.",
+      "en": "The three axes of the classification and the thermal class at the site (region in the basal belt, otherwise the belt). The tropical region covers 69.9% of the area and the basal belt 79.1%."
+     }
+    },
+    {
+     "arquivo": "fig_composicion.png",
+     "grupo": "zonas",
+     "largo": true,
+     "legenda": {
+      "es": "Composición de cada país (1991–2020, % del área) por clase térmica y por provincia de humedad; países ordenados por área. Los detalles por unidad de primer nivel están en el mapa interactivo.",
+      "pt": "Composição de cada país (1991–2020, % da área) por classe térmica e por província de umidade; países ordenados por área. O detalhe por unidade de primeiro nível está no mapa interativo.",
+      "en": "Composition of each country (1991–2020, % of the area) by thermal class and by humidity province; countries sorted by area. The detail per first-level unit is in the interactive map."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cambio",
+   "titulo": {
+    "es": "Cambios observados",
+    "pt": "Mudanças observadas",
+    "en": "Observed changes"
+   },
+   "figuras": [
+    {
+     "arquivo": "fig_cambio.png",
+     "grupo": "cambio",
+     "largo": true,
+     "legenda": {
+      "es": "Zonas de vida de la normal 1961–1990 (anomalía TerraClimate sumada a CHELSA) y tipo de cambio hasta 1991–2020 (primero la clase térmica, después la humedad). Cambió de zona el 11,8% del área: más cálida 4,6%, más seca 5,5%, más húmeda 2,8% (los ejes se superponen). Mayor cambio: Ecuador 18,9%, México 18,8%, Guatemala 14,4%.",
+      "pt": "Zonas de vida da normal 1961–1990 (anomalia TerraClimate somada ao CHELSA) e tipo de mudança até 1991–2020 (primeiro a classe térmica, depois a umidade). Mudou de zona 11,8% da área: mais quente 4,6%, mais seca 5,5%, mais úmida 2,8% (os eixos se sobrepõem). Maior mudança: Ecuador 18,9%, México 18,8%, Guatemala 14,4%.",
+      "en": "Life zones of the 1961–1990 normal (TerraClimate anomaly added to CHELSA) and kind of change to 1991–2020 (thermal class first, then humidity). 11.8% of the area changed zone: warmer 4.6%, drier 5.5%, wetter 2.8% (the axes overlap). Largest change: Ecuador 18.9%, México 18.8%, Guatemala 14.4%."
+     }
+    },
+    {
+     "arquivo": "fig_tendencias.png",
+     "grupo": "cambio",
+     "largo": true,
+     "legenda": {
+      "es": "Tendencia de Sen por década 1981–2024 (TerraClimate, 0,1°; Mann-Kendall con corrección de Hamed-Rao y FDR de Benjamini-Hochberg q = 0,10) de la biotemperatura térmica y de log₂ de la precipitación anual.",
+      "pt": "Tendência de Sen por década 1981–2024 (TerraClimate, 0,1°; Mann-Kendall com correção de Hamed-Rao e FDR de Benjamini-Hochberg q = 0,10) da biotemperatura térmica e de log₂ da precipitação anual.",
+      "en": "Sen slope per decade 1981–2024 (TerraClimate, 0.1°; Mann-Kendall with the Hamed-Rao correction and Benjamini-Hochberg FDR q = 0.10) of the thermal biotemperature and of log₂ annual precipitation."
+     }
+    },
+    {
+     "arquivo": "fig_velocidad.png",
+     "grupo": "cambio",
+     "largo": true,
+     "legenda": {
+      "es": "Velocidad climática de la biotemperatura térmica (tendencia 1981–2024 dividida por el gradiente espacial; Loarie et al., 2009) y elevación mediana de cada piso montano por banda de 1° de latitud en 1961–1990 y 1991–2020, con el desplazamiento por década (intervalo bootstrap en bloques).",
+      "pt": "Velocidade climática da biotemperatura térmica (tendência 1981–2024 dividida pelo gradiente espacial; Loarie et al., 2009) e elevação mediana de cada faixa montana por banda de 1° de latitude em 1961–1990 e 1991–2020, com o deslocamento por década (intervalo bootstrap em blocos).",
+      "en": "Climate velocity of the thermal biotemperature (1981–2024 trend divided by the spatial gradient; Loarie et al., 2009) and median elevation of each montane belt per 1° latitude band in 1961–1990 and 1991–2020, with the shift per decade (block bootstrap interval)."
+     }
+    },
+    {
+     "arquivo": "fig_normales.png",
+     "grupo": "cambio",
+     "largo": true,
+     "legenda": {
+      "es": "Normales móviles de 30 años (CRU TS hasta 1957, TerraClimate después; 10 000 puntos): área en otra zona que la de 1961–1990, con banda bootstrap del 95%. En la ventana 1995–2024 llega al 20,6%. Año de emergencia: cuando la zona sale de forma duradera de la envolvente 1931–1990 (12,9% del área hasta 2024).",
+      "pt": "Normais móveis de 30 anos (CRU TS até 1957, TerraClimate depois; 10 000 pontos): área em outra zona que a de 1961–1990, com banda bootstrap de 95%. Na janela 1995–2024 chega a 20,6%. Ano de emergência: quando a zona sai de forma duradoura da envoltória 1931–1990 (12,9% da área até 2024).",
+      "en": "Moving 30-year normals (CRU TS until 1957, TerraClimate afterwards; 10 000 points): area in another zone than the 1961–1990 one, with a 95% bootstrap band. The 1995–2024 window reaches 20.6%. Year of emergence: when the zone leaves the 1931–1990 envelope for good (12.9% of the area by 2024)."
+     }
+    }
+   ]
+  },
+  {
+   "id": "validacion",
+   "titulo": {
+    "es": "Incertidumbre",
+    "pt": "Incerteza",
+    "en": "Uncertainty"
+   },
+   "figuras": [
+    {
+     "arquivo": "fig_incertidumbre.png",
+     "grupo": "validacion",
+     "largo": true,
+     "legenda": {
+      "es": "Incertidumbre: probabilidad de que el píxel conserve su zona cuando T y P se perturban con el error de las estaciones (campos aleatorios con el variograma de los residuos; media 0,64; 4,5% del área con p < 0,5) y entropía de la zona entre cinco productos climáticos (CHELSA, TerraClimate, ERA5-Land, CHIRPS + CHELSA, WorldClim 1.4) a 0,05°.",
+      "pt": "Incerteza: probabilidade de o pixel manter a zona quando T e P são perturbados com o erro das estações (campos aleatórios com o variograma dos resíduos; média 0,64; 4,5% da área com p < 0,5) e entropia da zona entre cinco produtos climáticos (CHELSA, TerraClimate, ERA5-Land, CHIRPS + CHELSA, WorldClim 1.4) a 0,05°.",
+      "en": "Uncertainty: probability that the pixel keeps its zone when T and P are perturbed with the station error (random fields with the variogram of the residuals; mean 0.64; 4.5% of the area with p < 0.5) and entropy of the zone across five climate products (CHELSA, TerraClimate, ERA5-Land, CHIRPS + CHELSA, WorldClim 1.4) at 0.05°."
+     }
+    }
+   ]
+  }
+ ]
+}

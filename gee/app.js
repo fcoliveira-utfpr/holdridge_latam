@@ -213,7 +213,7 @@ function legendFor(key) {
         }
         r.add(swatch(c));
       }
-      r.add(label(LEG.thermalNames[th], {fontSize: '10px', margin: '2px 4px'}));
+      r.add(label(LEG.thermalNames[state.lang][th], {fontSize: '10px', margin: '2px 4px'}));
       grid.add(r);
     }
     grid.add(label(LEG.provinces[state.lang][0] + ' → ' + LEG.provinces[state.lang][7], {fontSize: '10px'}));
@@ -223,7 +223,7 @@ function legendFor(key) {
   } else if (key === 'belt') {
     [0, 6, 5, 4, 3, 2, 1].forEach(function (b) { p.add(row(BELT_COLORS[b], LEG.belt[state.lang][b])); });
   } else if (key === 'thermal') {
-    for (var k2 = 7; k2 >= 1; k2--) p.add(row(THERMAL_COLORS[k2 - 1], LEG.thermalNames[k2]));
+    for (var k2 = 7; k2 >= 1; k2--) p.add(row(THERMAL_COLORS[k2 - 1], LEG.thermalNames[state.lang][k2]));
   } else if (key === 'humidity') {
     LEG.provinces[state.lang].forEach(function (n, i) { p.add(row(LEG.provinceColors[i], n)); });
   } else if (key === 'change') {
@@ -493,3 +493,9 @@ ui.root.add(split);
 render();
 draw('left');
 draw('right');
+// a point passed in the URL (from the site: #lat=…&lon=…)
+var urlLat = parseFloat(ui.url.get('lat', 'NaN')), urlLon = parseFloat(ui.url.get('lon', 'NaN'));
+if (!isNaN(urlLat) && !isNaN(urlLon)) {
+  leftMap.setCenter(urlLon, urlLat, 8);
+  showPoint({lat: urlLat, lon: urlLon});
+}

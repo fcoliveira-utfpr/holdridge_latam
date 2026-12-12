@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimaTec LATAM — Holdridge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; margin: 0; }
+        .header-la { background: linear-gradient(90deg, #0e3d7e 0%, #1f7a8c 35%, #3f9a4c 65%, #d9a74a 100%); }
+        .class-card { transition: transform .18s ease, box-shadow .18s ease; }
+        .class-card:hover { transform: translateY(-4px); box-shadow: 0 20px 30px -12px rgba(0,0,0,0.15); }
+        .hero-bg { background: radial-gradient(circle at 12% 15%, rgba(63,154,76,0.14), transparent 45%),
+                               radial-gradient(circle at 88% 10%, rgba(14,61,126,0.12), transparent 45%); }
+        #zoom { position: fixed; inset: 0; background: rgba(15,23,42,.85); display: none; align-items: center;
+                justify-content: center; z-index: 100; cursor: zoom-out; }
+        #zoom img { max-width: 96vw; max-height: 92vh; background: white; border-radius: 8px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+<header class="header-la px-4 py-3 shadow-lg sticky top-0 z-50">
+    <div class="flex justify-between items-center gap-2 max-w-6xl mx-auto">
+        <div class="flex items-center gap-2 bg-white rounded-xl border border-slate-300 shadow px-2 py-0.5 min-w-0">
+            <i data-lucide="trees" class="w-7 h-7 text-emerald-700 shrink-0"></i>
+            <div class="min-w-0">
+                <h1 class="text-lg leading-tight font-extrabold tracking-tight">ClimaTec LATAM</h1>
+                <p class="text-xs font-semibold truncate" data-i18n="app_subtitulo"></p>
+            </div>
+        </div>
+        <nav class="flex items-center gap-2 text-sm font-semibold">
+            <a href="#" onclick="irPara('mapa.html');return false" class="hidden sm:inline bg-white/90 rounded-lg px-3 py-1.5 shadow" data-i18n="m_mapa"></a>
+            <a href="#atlas" class="hidden sm:inline bg-white/90 rounded-lg px-3 py-1.5 shadow" data-i18n="m_atlas"></a>
+            <a id="link-app" href="#" target="_blank" class="hidden bg-white/90 rounded-lg px-3 py-1.5 shadow" data-i18n="m_app"></a>
+            <div class="flex items-center bg-white rounded-lg border border-slate-300 shadow p-0.5 text-[11px] font-bold">
+                <button class="lang-btn px-2 py-1 rounded-md" data-lang="es" onclick="trocarIdioma('es')">ES</button>
+                <button class="lang-btn px-2 py-1 rounded-md" data-lang="pt" onclick="trocarIdioma('pt')">PT</button>
+                <button class="lang-btn px-2 py-1 rounded-md" data-lang="en" onclick="trocarIdioma('en')">EN</button>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="px-4 pb-16">
+    <section class="hero-bg max-w-6xl mx-auto mt-6 rounded-3xl p-6 sm:p-10 border border-slate-200 bg-white">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3" data-i18n="hero_titulo"></h2>
+        <p class="text-slate-600 leading-relaxed max-w-4xl" data-i18n="hero_texto"></p>
+        <div id="cifras" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6"></div>
+    </section>
+
+    <section class="max-w-6xl mx-auto mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4" id="cards"></section>
+
+    <section id="atlas" class="max-w-6xl mx-auto mt-12 scroll-mt-24">
+        <h2 class="text-xl font-extrabold flex items-center gap-2 mb-1">
+            <i data-lucide="book-image" class="w-5 h-5 text-emerald-700"></i> <span data-i18n="atlas_titulo"></span></h2>
+        <p class="text-xs text-slate-500 mb-6" data-i18n="atlas_texto"></p>
+        <div id="atlas-conteudo"><p class="text-xs text-slate-400" data-i18n="cargando"></p></div>
+    </section>
+</main>
+
+<footer class="text-center text-[11px] text-slate-500 py-6 border-t border-slate-200">
+    <a id="link-repo" class="underline" target="_blank" data-i18n="rodape"></a>
+</footer>
+<div id="zoom" onclick="this.style.display='none'"><img alt=""></div>
+
+<script src="assets/i18n.js"></script>
+<script src="assets/comum.js"></script>
+<script>
+const CARDS = [
+    { camada: "zona_1991_2020", icon: "trees", key: "card_zona", tit: "c_zona_1991_2020", img: "zona_1991_2020" },
+    { camada: "faixa", icon: "mountain", key: "card_ejes", tit: "c_faixa", img: "faixa" },
+    { camada: "mudanca", icon: "arrow-right-left", key: "card_cambio", tit: "c_mudanca", img: "mudanca" },
+    { camada: "tend_btt", icon: "trending-up", key: "card_tend", tit: "c_tend_btt", img: "tend_btt" },
+];
+let atlas = null, paises = null;
+
+function renderCards() {
+    document.getElementById("cards").innerHTML = CARDS.map(c => `
+        <button onclick="irPara('mapa.html?camada=${c.camada}')" class="class-card text-left bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="h-40 bg-slate-100 flex items-center justify-center overflow-hidden">
+                <img src="dados/camadas/${c.img}.png" alt="" class="h-full object-contain p-2"></div>
+            <div class="p-4">
+                <h3 class="font-bold flex items-center gap-2"><i data-lucide="${c.icon}" class="w-4 h-4 text-emerald-700"></i>${t(c.tit)}</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">${t(c.key)}</p>
+                <span class="inline-block mt-3 text-xs font-bold text-emerald-700">${t("abrir_mapa")} →</span>
+            </div>
+        </button>`).join("");
+    iconesLucide();
+}
+
+function renderCifras() {
+    if (!paises) return;
+    const r = paises.find(p => p.GID_0 === "LATAM");
+    const c = (v, k) => `<div class="bg-white/80 rounded-2xl border border-slate-200 p-4">
+        <div class="text-2xl font-extrabold text-emerald-800">${v}</div><div class="text-xs text-slate-500">${t(k)}</div></div>`;
+    document.getElementById("cifras").innerHTML =
+        c(fmt(r.area_km2 / 1e6, 1) + " M", "cifra_area") + c(fmt(r.changed_pct, 1) + "%", "cifra_cambio") +
+        c("+" + fmt(r.btt_sen_decade, 2), "cifra_bt") + c(fmt(r.mc_p_same_zone, 2), "cifra_mc");
+}
+
+function renderAtlas() {
+    if (!atlas) return;
+    let h = "", n = 0;
+    atlas.grupos.forEach(g => {
+        if (!g.figuras.length) return;
+        h += `<h3 class="text-sm font-bold uppercase tracking-wide text-slate-500 mt-8 mb-3">${g.titulo[LANG]}</h3>
+              <div class="grid gap-6">`;
+        g.figuras.forEach(f => {
+            n += 1;
+            const src = `atlas/${LANG}/${f.arquivo}`;
+            h += `<figure class="bg-white rounded-2xl border border-slate-200 p-3">
+                <img src="${src}" loading="lazy" class="w-full cursor-zoom-in rounded" onclick="ampliar('${src}')" alt="">
+                <figcaption class="text-xs text-slate-600 mt-2 leading-relaxed"><b>${t("figura")} ${n}.</b> ${f.legenda[LANG]}</figcaption>
+            </figure>`;
+        });
+        h += "</div>";
+    });
+    document.getElementById("atlas-conteudo").innerHTML = h;
+}
+function ampliar(src) { const z = document.getElementById("zoom"); z.querySelector("img").src = src; z.style.display = "flex"; }
+
+function csvParse(txt) {
+    const [head, ...rows] = txt.trim().split("\n");
+    const k = head.split(",");
+    return rows.map(r => { const v = r.split(","); const o = {}; k.forEach((c, i) => o[c] = isNaN(v[i]) ? v[i] : Number(v[i])); return o; });
+}
+function aoTrocarIdioma() { renderCards(); renderCifras(); renderAtlas(); }
+
+(async function () {
+    aplicarIdioma();
+    document.getElementById("link-repo").href = REPO_URL;
+    if (APP_GEE) { const a = document.getElementById("link-app"); a.href = APP_GEE; a.classList.remove("hidden"); }
+    renderCards();
+    try {
+        [atlas, paises] = await Promise.all([fetch("atlas/atlas.json").then(r => r.json()),
+                                             fetch("dados/atlas_paises.csv").then(r => r.text()).then(csvParse)]);
+    } catch (e) {
+        document.getElementById("atlas-conteudo").innerHTML = `<p class="text-xs text-red-600">${t("error_carga")}</p>`;
+        return;
+    }
+    renderCifras(); renderAtlas();
+})();
+</script>
+</body>
+</html>

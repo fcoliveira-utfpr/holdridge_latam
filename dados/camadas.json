@@ -1,0 +1,679 @@
+{
+ "zona_1991_2020": {
+  "png": "dados/camadas/zona_1991_2020.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ]
+ },
+ "codigo_1991_2020": {
+  "png": "dados/camadas/codigo_1991_2020.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "consulta": true
+ },
+ "zona_1961_1990": {
+  "png": "dados/camadas/zona_1961_1990.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ]
+ },
+ "codigo_1961_1990": {
+  "png": "dados/camadas/codigo_1961_1990.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "consulta": true
+ },
+ "regiao": {
+  "png": "dados/camadas/regiao.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "7": {
+    "cor": "d6452b",
+    "nome": {
+     "es": "tropical",
+     "pt": "tropical",
+     "en": "tropical"
+    }
+   },
+   "6": {
+    "cor": "f2c14e",
+    "nome": {
+     "es": "subtropical",
+     "pt": "subtropical",
+     "en": "subtropical"
+    }
+   },
+   "5": {
+    "cor": "6aabf1",
+    "nome": {
+     "es": "templado cálido",
+     "pt": "temperado quente",
+     "en": "warm temperate"
+    }
+   },
+   "4": {
+    "cor": "2370cd",
+    "nome": {
+     "es": "templado frío",
+     "pt": "temperado frio",
+     "en": "cool temperate"
+    }
+   },
+   "3": {
+    "cor": "0e3d7e",
+    "nome": {
+     "es": "boreal",
+     "pt": "boreal",
+     "en": "boreal"
+    }
+   },
+   "2": {
+    "cor": "3b3b6b",
+    "nome": {
+     "es": "subpolar",
+     "pt": "subpolar",
+     "en": "subpolar"
+    }
+   },
+   "1": {
+    "cor": "191919",
+    "nome": {
+     "es": "polar",
+     "pt": "polar",
+     "en": "polar"
+    }
+   }
+  }
+ },
+ "faixa": {
+  "png": "dados/camadas/faixa.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "e8e0c8",
+    "nome": {
+     "es": "basal",
+     "pt": "basal",
+     "en": "basal"
+    }
+   },
+   "7": {
+    "cor": "cce3fd",
+    "nome": {
+     "es": "premontano",
+     "pt": "premontano",
+     "en": "premontane"
+    }
+   },
+   "6": {
+    "cor": "6aabf1",
+    "nome": {
+     "es": "montano bajo",
+     "pt": "montano baixo",
+     "en": "lower montane"
+    }
+   },
+   "5": {
+    "cor": "2370cd",
+    "nome": {
+     "es": "montano",
+     "pt": "montano",
+     "en": "montane"
+    }
+   },
+   "4": {
+    "cor": "0e3d7e",
+    "nome": {
+     "es": "subalpino",
+     "pt": "subalpino",
+     "en": "subalpine"
+    }
+   },
+   "3": {
+    "cor": "5a3e8e",
+    "nome": {
+     "es": "alpino",
+     "pt": "alpino",
+     "en": "alpine"
+    }
+   },
+   "2": {
+    "cor": "191919",
+    "nome": {
+     "es": "nival",
+     "pt": "nival",
+     "en": "nival"
+    }
+   }
+  }
+ },
+ "termica": {
+  "png": "dados/camadas/termica.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "7": {
+    "cor": "d6452b",
+    "nome": {
+     "es": "T7 tropical",
+     "pt": "T7 tropical",
+     "en": "T7 tropical"
+    }
+   },
+   "6": {
+    "cor": "f2c14e",
+    "nome": {
+     "es": "T6 subtropical / premontano",
+     "pt": "T6 subtropical / premontano",
+     "en": "T6 subtropical / premontane"
+    }
+   },
+   "5": {
+    "cor": "6aabf1",
+    "nome": {
+     "es": "T5 templado cálido / montano bajo",
+     "pt": "T5 temperado quente / montano baixo",
+     "en": "T5 warm temp. / lower montane"
+    }
+   },
+   "4": {
+    "cor": "2370cd",
+    "nome": {
+     "es": "T4 templado frío / montano",
+     "pt": "T4 temperado frio / montano",
+     "en": "T4 cool temp. / montane"
+    }
+   },
+   "3": {
+    "cor": "0e3d7e",
+    "nome": {
+     "es": "T3 boreal / subalpino",
+     "pt": "T3 boreal / subalpino",
+     "en": "T3 boreal / subalpine"
+    }
+   },
+   "2": {
+    "cor": "5a3e8e",
+    "nome": {
+     "es": "T2 subpolar / alpino",
+     "pt": "T2 subpolar / alpino",
+     "en": "T2 subpolar / alpine"
+    }
+   },
+   "1": {
+    "cor": "191919",
+    "nome": {
+     "es": "T1 polar / nival",
+     "pt": "T1 polar / nival",
+     "en": "T1 polar / nival"
+    }
+   }
+  }
+ },
+ "umidade": {
+  "png": "dados/camadas/umidade.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "7a4a1c",
+    "nome": {
+     "es": "superárido",
+     "pt": "superárido",
+     "en": "superarid"
+    }
+   },
+   "2": {
+    "cor": "b5762a",
+    "nome": {
+     "es": "perárido",
+     "pt": "perárido",
+     "en": "perarid"
+    }
+   },
+   "3": {
+    "cor": "d9a74a",
+    "nome": {
+     "es": "árido",
+     "pt": "árido",
+     "en": "arid"
+    }
+   },
+   "4": {
+    "cor": "e3d27a",
+    "nome": {
+     "es": "semiárido",
+     "pt": "semiárido",
+     "en": "semiarid"
+    }
+   },
+   "5": {
+    "cor": "9cc76a",
+    "nome": {
+     "es": "subhúmedo",
+     "pt": "sub-úmido",
+     "en": "subhumid"
+    }
+   },
+   "6": {
+    "cor": "3f9a4c",
+    "nome": {
+     "es": "húmedo",
+     "pt": "úmido",
+     "en": "humid"
+    }
+   },
+   "7": {
+    "cor": "1f7a8c",
+    "nome": {
+     "es": "perhúmedo",
+     "pt": "per-úmido",
+     "en": "perhumid"
+    }
+   },
+   "8": {
+    "cor": "1b4f9c",
+    "nome": {
+     "es": "superhúmedo",
+     "pt": "super-úmido",
+     "en": "superhumid"
+    }
+   }
+  }
+ },
+ "mudanca": {
+  "png": "dados/camadas/mudanca.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "e9e9e9",
+    "nome": {
+     "es": "sin cambio",
+     "pt": "sem mudança",
+     "en": "unchanged"
+    }
+   },
+   "2": {
+    "cor": "d6452b",
+    "nome": {
+     "es": "más cálida",
+     "pt": "mais quente",
+     "en": "warmer"
+    }
+   },
+   "3": {
+    "cor": "2b6fd6",
+    "nome": {
+     "es": "más fría",
+     "pt": "mais fria",
+     "en": "colder"
+    }
+   },
+   "4": {
+    "cor": "c08a2d",
+    "nome": {
+     "es": "más seca",
+     "pt": "mais seca",
+     "en": "drier"
+    }
+   },
+   "5": {
+    "cor": "2a9d8f",
+    "nome": {
+     "es": "más húmeda",
+     "pt": "mais úmida",
+     "en": "wetter"
+    }
+   },
+   "6": {
+    "cor": "6f6f6f",
+    "nome": {
+     "es": "otro (región ↔ piso)",
+     "pt": "outra (região ↔ faixa)",
+     "en": "other (region ↔ belt)"
+    }
+   }
+  }
+ },
+ "tend_btt": {
+  "png": "dados/camadas/tend_btt.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "a8282a",
+    "nome": {
+     "es": "< -0.30",
+     "pt": "< -0.30",
+     "en": "< -0.30"
+    }
+   },
+   "2": {
+    "cor": "ec4647",
+    "nome": {
+     "es": "-0.30 – -0.10",
+     "pt": "-0.30 – -0.10",
+     "en": "-0.30 – -0.10"
+    }
+   },
+   "3": {
+    "cor": "f6b4b4",
+    "nome": {
+     "es": "-0.10 – -0.02",
+     "pt": "-0.10 – -0.02",
+     "en": "-0.10 – -0.02"
+    }
+   },
+   "4": {
+    "cor": "efefef",
+    "nome": {
+     "es": "-0.02 – +0.02",
+     "pt": "-0.02 – +0.02",
+     "en": "-0.02 – +0.02"
+    }
+   },
+   "5": {
+    "cor": "9dc8f7",
+    "nome": {
+     "es": "+0.02 – +0.10",
+     "pt": "+0.02 – +0.10",
+     "en": "+0.02 – +0.10"
+    }
+   },
+   "6": {
+    "cor": "257de0",
+    "nome": {
+     "es": "+0.10 – +0.30",
+     "pt": "+0.10 – +0.30",
+     "en": "+0.10 – +0.30"
+    }
+   },
+   "7": {
+    "cor": "0e3d7e",
+    "nome": {
+     "es": "≥ +0.30",
+     "pt": "≥ +0.30",
+     "en": "≥ +0.30"
+    }
+   },
+   "8": {
+    "cor": "dcdcdc",
+    "nome": {
+     "es": "no significativa (FDR)",
+     "pt": "não significativa (FDR)",
+     "en": "not significant (FDR)"
+    }
+   }
+  }
+ },
+ "tend_p": {
+  "png": "dados/camadas/tend_p.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "0e3d7e",
+    "nome": {
+     "es": "< -8%",
+     "pt": "< -8%",
+     "en": "< -8%"
+    }
+   },
+   "2": {
+    "cor": "257de0",
+    "nome": {
+     "es": "-8% – -4%",
+     "pt": "-8% – -4%",
+     "en": "-8% – -4%"
+    }
+   },
+   "3": {
+    "cor": "9dc8f7",
+    "nome": {
+     "es": "-4% – -1%",
+     "pt": "-4% – -1%",
+     "en": "-4% – -1%"
+    }
+   },
+   "4": {
+    "cor": "efefef",
+    "nome": {
+     "es": "-1% – +1%",
+     "pt": "-1% – +1%",
+     "en": "-1% – +1%"
+    }
+   },
+   "5": {
+    "cor": "f6b4b4",
+    "nome": {
+     "es": "+1% – +4%",
+     "pt": "+1% – +4%",
+     "en": "+1% – +4%"
+    }
+   },
+   "6": {
+    "cor": "ec4647",
+    "nome": {
+     "es": "+4% – +9%",
+     "pt": "+4% – +9%",
+     "en": "+4% – +9%"
+    }
+   },
+   "7": {
+    "cor": "a8282a",
+    "nome": {
+     "es": "≥ +9%",
+     "pt": "≥ +9%",
+     "en": "≥ +9%"
+    }
+   },
+   "8": {
+    "cor": "dcdcdc",
+    "nome": {
+     "es": "no significativa (FDR)",
+     "pt": "não significativa (FDR)",
+     "en": "not significant (FDR)"
+    }
+   }
+  }
+ },
+ "mc": {
+  "png": "dados/camadas/mc.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "f6b4b4",
+    "nome": {
+     "es": "< 0.40",
+     "pt": "< 0.40",
+     "en": "< 0.40"
+    }
+   },
+   "2": {
+    "cor": "f9dcc4",
+    "nome": {
+     "es": "0.40 – 0.55",
+     "pt": "0.40 – 0.55",
+     "en": "0.40 – 0.55"
+    }
+   },
+   "3": {
+    "cor": "e8f1fb",
+    "nome": {
+     "es": "0.55 – 0.70",
+     "pt": "0.55 – 0.70",
+     "en": "0.55 – 0.70"
+    }
+   },
+   "4": {
+    "cor": "9dc8f7",
+    "nome": {
+     "es": "0.70 – 0.85",
+     "pt": "0.70 – 0.85",
+     "en": "0.70 – 0.85"
+    }
+   },
+   "5": {
+    "cor": "1b64be",
+    "nome": {
+     "es": "≥ 0.85",
+     "pt": "≥ 0.85",
+     "en": "≥ 0.85"
+    }
+   }
+  }
+ },
+ "velocidade": {
+  "png": "dados/camadas/velocidade.png",
+  "limites": [
+   [
+    -56.99972945969818,
+    -118.00013913685001
+   ],
+   [
+    33.29986061795001,
+    -33.99023334789416
+   ]
+  ],
+  "legenda": {
+   "1": {
+    "cor": "fdf0e8",
+    "nome": {
+     "es": "< 1 km",
+     "pt": "< 1 km",
+     "en": "< 1 km"
+    }
+   },
+   "2": {
+    "cor": "f9c4a5",
+    "nome": {
+     "es": "1 km – 3 km",
+     "pt": "1 km – 3 km",
+     "en": "1 km – 3 km"
+    }
+   },
+   "3": {
+    "cor": "f47230",
+    "nome": {
+     "es": "3 km – 10 km",
+     "pt": "3 km – 10 km",
+     "en": "3 km – 10 km"
+    }
+   },
+   "4": {
+    "cor": "b8461a",
+    "nome": {
+     "es": "10 km – 30 km",
+     "pt": "10 km – 30 km",
+     "en": "10 km – 30 km"
+    }
+   },
+   "5": {
+    "cor": "6e2810",
+    "nome": {
+     "es": "≥ 30 km",
+     "pt": "≥ 30 km",
+     "en": "≥ 30 km"
+    }
+   }
+  }
+ }
+}

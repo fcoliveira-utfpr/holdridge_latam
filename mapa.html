@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimaTec LATAM — Mapa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; margin: 0; }
+        .header-la { background: linear-gradient(90deg, #0e3d7e 0%, #1f7a8c 35%, #3f9a4c 65%, #d9a74a 100%); }
+        #map { height: calc(100vh - 150px); min-height: 520px; width: 100%; border-radius: 12px; z-index: 1; }
+        .leaflet-image-layer { image-rendering: pixelated; }
+        .sw { display:inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,.2); vertical-align: middle; }
+        .mx td { width: 16px; height: 13px; padding: 0; }
+        .card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; }
+        select { background: white; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+<header class="header-la px-4 py-3 shadow-lg sticky top-0 z-50">
+    <div class="flex justify-between items-center gap-2">
+        <button onclick="irPara('index.html')" class="flex items-center gap-2 bg-white rounded-xl border border-slate-300 shadow px-2 py-0.5 min-w-0 text-left">
+            <i data-lucide="trees" class="w-7 h-7 text-emerald-700 shrink-0"></i>
+            <div class="min-w-0"><h1 class="text-lg leading-tight font-extrabold">ClimaTec LATAM</h1>
+                <p class="text-xs font-semibold truncate" data-i18n="app_subtitulo"></p></div>
+        </button>
+        <nav class="flex items-center gap-2 text-sm font-semibold">
+            <a href="#" onclick="irPara('index.html#atlas');return false" class="hidden sm:inline bg-white/90 rounded-lg px-3 py-1.5 shadow" data-i18n="m_atlas"></a>
+            <a id="link-app" href="#" target="_blank" class="hidden bg-white/90 rounded-lg px-3 py-1.5 shadow" data-i18n="m_app"></a>
+            <div class="flex items-center bg-white rounded-lg border border-slate-300 shadow p-0.5 text-[11px] font-bold">
+                <button class="lang-btn px-2 py-1 rounded-md" data-lang="es" onclick="trocarIdioma('es')">ES</button>
+                <button class="lang-btn px-2 py-1 rounded-md" data-lang="pt" onclick="trocarIdioma('pt')">PT</button>
+                <button class="lang-btn px-2 py-1 rounded-md" data-lang="en" onclick="trocarIdioma('en')">EN</button>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main class="p-3 grid lg:grid-cols-[300px_1fr_380px] gap-3">
+    <aside class="space-y-3">
+        <div class="card space-y-2 text-sm">
+            <label class="block text-[11px] font-bold uppercase text-slate-500" data-i18n="capa"></label>
+            <select id="sel-camada" class="w-full border rounded-lg px-2 py-1.5"></select>
+            <label class="block text-[11px] font-bold uppercase text-slate-500" data-i18n="pais"></label>
+            <select id="sel-pais" class="w-full border rounded-lg px-2 py-1.5"></select>
+            <label class="block text-[11px] font-bold uppercase text-slate-500" data-i18n="unidad"></label>
+            <select id="sel-unidade" class="w-full border rounded-lg px-2 py-1.5"></select>
+            <label class="block text-[11px] font-bold uppercase text-slate-500"><span data-i18n="opacidad"></span></label>
+            <input id="opacidade" type="range" min="0" max="1" step="0.05" value="0.85" class="w-full">
+        </div>
+        <div class="card text-xs"><div class="text-[11px] font-bold uppercase text-slate-500 mb-1" data-i18n="leyenda"></div>
+            <div id="legenda"></div></div>
+        <p class="text-[11px] text-slate-500 px-1" data-i18n="fuente"></p>
+    </aside>
+    <section><div id="map"></div></section>
+    <aside class="space-y-3 text-sm">
+        <div id="box-ponto" class="card hidden"></div>
+        <div id="box-unidade" class="card"><p class="text-xs text-slate-500" data-i18n="ayuda"></p></div>
+    </aside>
+</main>
+
+<script src="assets/i18n.js"></script>
+<script src="assets/comum.js"></script>
+<script>
+const CAMADAS = ["zona_1991_2020", "zona_1961_1990", "regiao", "faixa", "termica", "umidade", "mudanca",
+                 "tend_btt", "tend_p", "mc", "velocidade"];
+const params = new URLSearchParams(location.search);
+let LEG, CAM, UNID, PAIS, COMP, MENSAL, GEO;
+let camada = CAMADAS.includes(params.get("camada")) ? params.get("camada") : "zona_1991_2020";
+let pais = params.get("pais") || "", unidade = params.get("unidade") || "", ponto = null;
+let map, overlay, geoLayer, marcador, grafico;
+const consulta = {};   // code PNG → {w, h, data}
+
+// ---------------------------------------------------------------- data
+function parseCSV(txt) {
+    const rows = [];
+    let row = [], cur = "", q = false;
+    for (let i = 0; i < txt.length; i++) {
+        const ch = txt[i];
+        if (q) { if (ch === '"' && txt[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ",") { row.push(cur); cur = ""; }
+        else if (ch === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+        else if (ch !== "\r") cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    const k = rows.shift();
+    return rows.map(r => Object.fromEntries(k.map((c, i) => [c, r[i] === "" || isNaN(r[i]) ? r[i] : Number(r[i])])));
+}
+
+async function carregarConsulta(nome) {
+    if (consulta[nome]) return consulta[nome];
+    const img = new Image();
+    img.src = CAM[nome].png;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width; c.height = img.height;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    consulta[nome] = { w: img.width, h: img.height, ctx };
+    return consulta[nome];
+}
+const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+async function codigoNoPonto(nome, ll) {
+    const q = await carregarConsulta(nome), [[la0, lo0], [la1, lo1]] = CAM[nome].limites;
+    const x = Math.floor((ll.lng - lo0) / (lo1 - lo0) * q.w);
+    const y = Math.floor((mercY(la1) - mercY(ll.lat)) / (mercY(la1) - mercY(la0)) * q.h);
+    if (x < 0 || y < 0 || x >= q.w || y >= q.h) return 0;
+    const p = q.ctx.getImageData(x, y, 1, 1).data;
+    return p[3] ? p[0] * 256 + p[1] : 0;
+}
+
+// ---------------------------------------------------------------- map
+function initMap() {
+    map = L.map("map", { zoomControl: true, minZoom: 3, maxZoom: 11 }).setView([-15, -65], 3);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                { attribution: "© OpenStreetMap · © CARTO", subdomains: "abcd" }).addTo(map);
+    map.createPane("lim"); map.getPane("lim").style.zIndex = 450;
+    map.on("click", e => { ponto = e.latlng; selecionarPorPonto(); });
+}
+function mostrarCamada() {
+    if (overlay) map.removeLayer(overlay);
+    const c = CAM[camada];
+    overlay = L.imageOverlay(c.png, c.limites, { opacity: Number(document.getElementById("opacidade").value) }).addTo(map);
+    desenharLegenda();
+    atualizarURL();
+}
+function desenharGeo() {
+    if (geoLayer) map.removeLayer(geoLayer);
+    const feats = GEO.features.filter(f => !pais || f.properties.GID_0 === pais);
+    geoLayer = L.geoJSON({ type: "FeatureCollection", features: feats }, {
+        pane: "lim", interactive: false,
+        style: f => ({ color: f.properties.GID_1 === unidade ? "#111" : "#555", weight: f.properties.GID_1 === unidade ? 2.5 : (pais ? 0.7 : 0.3),
+                       fill: false })
+    }).addTo(map);
+}
+function emPoligono(ll, geom) {
+    const inRing = (r) => { let ins = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [xi, yi] = r[i], [xj, yj] = r[j];
+        if (((yi > ll.lat) !== (yj > ll.lat)) && (ll.lng < (xj - xi) * (ll.lat - yi) / (yj - yi) + xi)) ins = !ins; } return ins; };
+    const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+    return polys.some(p => inRing(p[0]) && !p.slice(1).some(inRing));
+}
+
+// ---------------------------------------------------------------- legend
+function desenharLegenda() {
+    const el = document.getElementById("legenda");
+    let h = `<div class="font-semibold mb-1">${t("c_" + camada)}</div>`;
+    if (camada.startsWith("zona_")) {
+        h += `<table class="mx"><tbody>`;
+        for (let T = 7; T >= 1; T--) {
+            h += "<tr>";
+            for (let H = 0; H < 8; H++) {
+                let c = "#fff";
+                for (let i = 0; i < LEG.codes.length; i++)
+                    if (LEG.thermal[i] === T && LEG.humidity[i] === H && LEG.codes[i] % 10 === 0) { c = "#" + LEG.colors[i]; break; }
+                h += `<td style="background:${c}"></td>`;
+            }
+            h += `<td class="pl-1 text-[10px] whitespace-nowrap" style="width:auto">${LEG.thermalNames[LANG][T]}</td></tr>`;
+        }
+        h += `</tbody></table><div class="text-[10px] text-slate-500 mt-1">${LEG.provinces[LANG][0]} → ${LEG.provinces[LANG][7]}</div>`;
+    } else {
+        const lg = CAM[camada].legenda || {};
+        Object.values(lg).forEach(v => { h += `<div class="flex items-center gap-2 my-0.5"><span class="sw" style="background:#${v.cor.replace("#", "")}"></span>${v.nome[LANG]}</div>`; });
+    }
+    el.innerHTML = h;
+}
+
+// ---------------------------------------------------------------- selectors
+function preencherCamadas() {
+    const s = document.getElementById("sel-camada");
+    s.innerHTML = CAMADAS.map(c => `<option value="${c}" ${c === camada ? "selected" : ""}>${t("c_" + c)}</option>`).join("");
+}
+function preencherPaises() {
+    const s = document.getElementById("sel-pais");
+    s.innerHTML = `<option value="">${t("todos_paises")}</option>` + PAIS.filter(p => p.GID_0 !== "LATAM")
+        .map(p => `<option value="${p.GID_0}" ${p.GID_0 === pais ? "selected" : ""}>${p.COUNTRY}</option>`).join("");
+}
+function preencherUnidades() {
+    const s = document.getElementById("sel-unidade");
+    const us = UNID.filter(u => u.GID_0 === pais).sort((a, b) => a.NAME_1.localeCompare(b.NAME_1));
+    s.disabled = !pais;
+    s.innerHTML = `<option value="">${t("todas_unidades")}</option>` +
+        us.map(u => `<option value="${u.GID_1}" ${u.GID_1 === unidade ? "selected" : ""}>${u.NAME_1}</option>`).join("");
+}
+function zoomPara(filtro) {
+    const fs = GEO.features.filter(filtro);
+    if (fs.length) map.fitBounds(L.geoJSON({ type: "FeatureCollection", features: fs }).getBounds(), { padding: [10, 10] });
+}
+function atualizarURL() {
+    const u = new URL(location.href);
+    u.searchParams.set("camada", camada);
+    pais ? u.searchParams.set("pais", pais) : u.searchParams.delete("pais");
+    unidade ? u.searchParams.set("unidade", unidade) : u.searchParams.delete("unidade");
+    ponto ? u.searchParams.set("ponto", `${ponto.lat.toFixed(4)},${ponto.lng.toFixed(4)}`) : u.searchParams.delete("ponto");
+    history.replaceState(null, "", u);
+}
+
+// ---------------------------------------------------------------- panels
+async function selecionarPorPonto() {
+    const f = GEO.features.find(f => emPoligono(ponto, f.geometry));
+    if (f) { pais = f.properties.GID_0; unidade = f.properties.GID_1; preencherPaises(); preencherUnidades(); desenharGeo(); }
+    await renderPonto();
+    renderUnidade();
+}
+async function renderPonto() {
+    const box = document.getElementById("box-ponto");
+    if (marcador) { map.removeLayer(marcador); marcador = null; }
+    if (!ponto) { box.classList.add("hidden"); return; }
+    marcador = L.circleMarker(ponto, { radius: 6, weight: 2, color: "#111", fillColor: "#d6452b", fillOpacity: 1, interactive: false }).addTo(map);
+    const [c91, c61] = await Promise.all([codigoNoPonto("codigo_1991_2020", ponto), codigoNoPonto("codigo_1961_1990", ponto)]);
+    let h = `<div class="text-[11px] font-bold uppercase text-slate-500">${t("punto")} · ${fmt(ponto.lat, 3)}°, ${fmt(ponto.lng, 3)}°</div>`;
+    if (!c91) h += `<p class="text-xs mt-1">${t("fuera")}</p>`;
+    else {
+        const e = eixosZona(LEG, c91);
+        h += `<div class="mt-1"><span class="sw" style="background:${corZona(LEG, c91)}"></span> <b>${nomeZona(LEG, c91)}</b>
+              <span class="text-[11px] text-slate-500">(${t("zona_91")})</span></div>
+              <div class="mt-0.5 text-xs"><span class="sw" style="background:${corZona(LEG, c61)}"></span> ${nomeZona(LEG, c61)}
+              <span class="text-[11px] text-slate-500">(${t("zona_61")} · ${c61 === c91 ? t("sin_cambio") : t("cambio")})</span></div>
+              <div class="text-[11px] text-slate-600 mt-1">${t("c_regiao")}: ${LEG.region[LANG][e.regiao]} · ${t("c_faixa")}: ${LEG.belt[LANG][e.faixa]}
+              ${e.umidade >= 0 ? " · " + t("c_umidade") + ": " + LEG.provinces[LANG][e.umidade] : ""}</div>`;
+        if (APP_GEE) h += `<a class="text-xs font-bold text-emerald-700 mt-2 inline-block" target="_blank"
+              href="${APP_GEE}#lang=${LANG}&lat=${ponto.lat.toFixed(4)}&lon=${ponto.lng.toFixed(4)}">${t("abrir_app")} →</a>`;
+    }
+    box.innerHTML = h; box.classList.remove("hidden");
+    atualizarURL();
+}
+function cartao(rot, val, sub) {
+    return `<div class="bg-slate-50 rounded-lg p-2"><div class="text-[10px] uppercase text-slate-500 font-bold">${rot}</div>
+            <div class="font-bold">${val}</div>${sub ? `<div class="text-[10px] text-slate-500">${sub}</div>` : ""}</div>`;
+}
+function renderUnidade() {
+    const box = document.getElementById("box-unidade");
+    const key = unidade || pais || "LATAM";
+    const r = unidade ? UNID.find(u => u.GID_1 === unidade) : PAIS.find(p => p.GID_0 === (pais || "LATAM"));
+    if (!r) { box.innerHTML = `<p class="text-xs text-slate-500">${t("ayuda")}</p>`; return; }
+    const nome = unidade ? `${r.NAME_1} · ${r.COUNTRY}` : (pais ? r.COUNTRY : t("todos_paises"));
+    const pctP = v => fmt(100 * (Math.pow(2, v) - 1), 1);
+    let h = `<h2 class="text-base font-extrabold">${nome}</h2>
+      <div class="text-xs text-slate-500 mb-2">${t("area")}: ${fmt(r.area_km2, 0)} km²</div>
+      <div class="text-xs"><span class="sw" style="background:${corZona(LEG, r.zona_1991_2020)}"></span>
+        ${t("zona_mayor")}: <b>${nomeZona(LEG, r.zona_1991_2020)}</b> (${fmt(r.pct_zona_1991_2020)}% ${t("del_area")})</div>
+      <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+        ${cartao(t("btt"), fmt(r.biotemperatura_termica) + " °C", t("bt") + " " + fmt(r.biotemperatura) + " °C")}
+        ${cartao(t("p_anual"), fmt(r.P_anual, 0) + " mm", t("etp") + " " + fmt(r.ETP_anual, 0) + " mm")}
+        ${cartao(t("razao"), fmt(r.razao_ETP, 2), "")}
+        ${cartao(t("elev"), fmt(r.elev_mean, 0) + " m", fmt(r.elev_min, 0) + " – " + fmt(r.elev_max, 0) + " m")}
+        ${cartao(t("cambio_zona"), fmt(r.changed_pct) + "%", `${t("mas_calida")} ${fmt(r.warmer_pct)} · ${t("mas_seca")} ${fmt(r.drier_pct)} · ${t("mas_humeda")} ${fmt(r.wetter_pct)}`)}
+        ${cartao(t("tend_bt"), (r.btt_sen_decade > 0 ? "+" : "") + fmt(r.btt_sen_decade, 2) + " °C/dec", fmt(r.btt_up_pct, 0) + "% " + t("sig_area"))}
+        ${cartao(t("tend_p"), (r.log2p_sen_decade > 0 ? "+" : "") + pctP(r.log2p_sen_decade) + " %/dec", fmt(r.log2p_down_pct, 0) + "% " + t("sig_menos") + " · " + fmt(r.log2p_up_pct, 0) + "% " + t("sig_mas"))}
+        ${cartao(t("mc"), fmt(r.mc_p_same_zone, 2), t("vel") + " " + fmt(r.velocity_km_decade_median) + " km/dec")}
+      </div>
+      <div class="text-[11px] font-bold uppercase text-slate-500 mt-4 mb-1">${t("composicion")}</div><div id="comp"></div>
+      <div class="text-[11px] font-bold uppercase text-slate-500 mt-4 mb-1">${t("climograma")}</div>
+      <canvas id="clim" height="190"></canvas>
+      <button onclick="baixarCSV()" class="mt-3 text-xs font-bold bg-emerald-700 text-white rounded-lg px-3 py-1.5">${t("csv")}</button>`;
+    box.innerHTML = h;
+    // composition: 1991–2020 bars with the 1961–1990 share as a tick
+    const c = COMP[key] || {}, a = Object.fromEntries((c["1961_1990"] || []).map(x => [x[0], x[1]]));
+    document.getElementById("comp").innerHTML = (c["1991_2020"] || []).slice(0, 12).map(([code, p]) => `
+        <div class="text-[11px] mt-1">${nomeZona(LEG, code)}</div>
+        <div class="relative h-3 bg-slate-100 rounded"><div class="h-3 rounded" style="width:${Math.min(p, 100)}%;background:${corZona(LEG, code)}"></div>
+          ${a[code] !== undefined ? `<div class="absolute top-0 h-3 border-l-2 border-slate-900" style="left:${Math.min(a[code], 100)}%"></div>` : ""}
+          <span class="absolute right-1 top-[-1px] text-[10px]">${fmt(p)}% <span class="text-slate-400">(${fmt(a[code] || 0)}%)</span></span></div>`).join("") +
+        `<div class="text-[10px] text-slate-500 mt-1">▮ 1991–2020 · │ 1961–1990</div>`;
+    const m = MENSAL[key];
+    if (grafico) grafico.destroy();
+    if (m) grafico = new Chart(document.getElementById("clim"), {
+        data: { labels: t("meses"), datasets: [
+            { type: "bar", label: t("precip"), data: m.pr, backgroundColor: "#6aabf1", yAxisID: "p" },
+            { type: "line", label: t("temp"), data: m.tas, borderColor: "#d6452b", backgroundColor: "#d6452b", yAxisID: "t", tension: .3 }] },
+        options: { plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } },
+                   scales: { p: { position: "left", beginAtZero: true, title: { display: true, text: "mm" } },
+                             t: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "°C" } } } } });
+}
+function baixarCSV() {
+    const key = unidade || pais || "LATAM";
+    const r = unidade ? UNID.find(u => u.GID_1 === unidade) : PAIS.find(p => p.GID_0 === (pais || "LATAM"));
+    const linhas = [Object.keys(r).join(","), Object.values(r).map(v => typeof v === "string" && v.includes(",") ? `"${v}"` : v).join(","), "",
+                    "period,zone_code,zone_name,pct_area"];
+    const c = COMP[key] || {};
+    ["1961_1990", "1991_2020"].forEach(p => (c[p] || []).forEach(([code, pc]) => linhas.push(`${p},${code},"${nomeZona(LEG, code)}",${pc}`)));
+    const m = MENSAL[key];
+    if (m) { linhas.push("", "month,tas_C,pr_mm"); m.tas.forEach((v, i) => linhas.push(`${i + 1},${v},${m.pr[i]}`)); }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + linhas.join("\n")], { type: "text/csv" }));
+    a.download = `holdridge_${key.replace(/[^A-Za-z0-9]+/g, "_")}.csv`;
+    a.click();
+}
+function aoTrocarIdioma() { preencherCamadas(); preencherPaises(); preencherUnidades(); desenharLegenda(); renderPonto(); renderUnidade(); }
+
+// ---------------------------------------------------------------- start
+(async function () {
+    aplicarIdioma(); iconesLucide();
+    if (APP_GEE) { const a = document.getElementById("link-app"); a.href = APP_GEE; a.classList.remove("hidden"); }
+    initMap();
+    [LEG, CAM, UNID, PAIS, COMP, MENSAL, GEO] = await Promise.all([
+        fetch("dados/legendas.json").then(r => r.json()), fetch("dados/camadas.json").then(r => r.json()),
+        fetch("dados/atlas_unidades.csv").then(r => r.text()).then(parseCSV),
+        fetch("dados/atlas_paises.csv").then(r => r.text()).then(parseCSV),
+        fetch("dados/composicao_unidades.json").then(r => r.json()), fetch("dados/mensal_unidades.json").then(r => r.json()),
+        fetch("dados/adm1_latam_web.geojson").then(r => r.json())]);
+    preencherCamadas(); preencherPaises(); preencherUnidades(); mostrarCamada(); desenharGeo();
+    document.getElementById("sel-camada").onchange = e => { camada = e.target.value; mostrarCamada(); };
+    document.getElementById("opacidade").oninput = e => overlay && overlay.setOpacity(Number(e.target.value));
+    document.getElementById("sel-pais").onchange = e => {
+        pais = e.target.value; unidade = ""; preencherUnidades(); desenharGeo(); renderUnidade(); atualizarURL();
+        pais ? zoomPara(f => f.properties.GID_0 === pais) : map.setView([-15, -65], 3);
+    };
+    document.getElementById("sel-unidade").onchange = e => {
+        unidade = e.target.value; desenharGeo(); renderUnidade(); atualizarURL();
+        unidade ? zoomPara(f => f.properties.GID_1 === unidade) : zoomPara(f => f.properties.GID_0 === pais);
+    };
+    const p = (params.get("ponto") || "").split(",").map(Number);
+    if (p.length === 2 && p.every(Number.isFinite)) { ponto = L.latLng(p[0], p[1]); await renderPonto(); }
+    if (unidade) zoomPara(f => f.properties.GID_1 === unidade); else if (pais) zoomPara(f => f.properties.GID_0 === pais);
+    renderUnidade();
+})();
+</script>
+</body>
+</html>

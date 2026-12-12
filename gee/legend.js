@@ -1874,12 +1874,32 @@ exports.legend = {
   "1b4f9c"
  ],
  "thermalNames": {
-  "7": "T7 tropical",
-  "6": "T6 subtropical / premontane",
-  "5": "T5 warm temp. / lower montane",
-  "4": "T4 cool temp. / montane",
-  "3": "T3 boreal / subalpine",
-  "2": "T2 subpolar / alpine",
-  "1": "T1 polar / nival"
+  "es": {
+   "7": "T7 tropical",
+   "6": "T6 subtropical / premontano",
+   "5": "T5 templado cálido / montano bajo",
+   "4": "T4 templado frío / montano",
+   "3": "T3 boreal / subalpino",
+   "2": "T2 subpolar / alpino",
+   "1": "T1 polar / nival"
+  },
+  "pt": {
+   "7": "T7 tropical",
+   "6": "T6 subtropical / premontano",
+   "5": "T5 temperado quente / montano baixo",
+   "4": "T4 temperado frio / montano",
+   "3": "T3 boreal / subalpino",
+   "2": "T2 subpolar / alpino",
+   "1": "T1 polar / nival"
+  },
+  "en": {
+   "7": "T7 tropical",
+   "6": "T6 subtropical / premontane",
+   "5": "T5 warm temp. / lower montane",
+   "4": "T4 cool temp. / montane",
+   "3": "T3 boreal / subalpine",
+   "2": "T2 subpolar / alpine",
+   "1": "T1 polar / nival"
+  }
  }
 };
