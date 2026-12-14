@@ -6,13 +6,15 @@
 
 \begin{document}
 \let\WriteBookmarks\relax
-\def\floatpagepagefraction{1}
-\def\textpagefraction{.001}
+% float placement: each figure as close after its first mention as it fits
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.6}
+\setcounter{topnumber}{2}\setcounter{totalnumber}{3}
 
 \shorttitle{Holdridge life-zone climates of Latin America}
 \shortauthors{F. C. de Oliveira et al.}
 
-\title[mode = title]{Holdridge life-zone climates of continental Latin America at 1~km: quantity agreement with national maps and a mainly thermal change since 1961}
+\title[mode = title]{Thermal or hydric? Partitioning the observed change in Holdridge life-zone climates of continental Latin America}
 
 \author[1]{Fabrício Correia de Oliveira}
 \cormark[1]

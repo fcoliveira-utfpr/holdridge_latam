@@ -120,7 +120,7 @@ def fill(wrapper, tag, text):
 
 
 def figure_block(path, caption, label, width=r"\textwidth"):
-    return (f"\n\\begin{{figure}}[!htbp]\n\\centering\n\\includegraphics[width={width}]{{{path}}}\n"
+    return (f"\n\\begin{{figure}}[pos=!htbp]  % cas-sc takes the placement as the pos key\n\\centering\n\\includegraphics[width={width}]{{{path}}}\n"
             f"\\caption{{{caption}}}\\label{{{label}}}\n\\end{{figure}}\n")
 
 

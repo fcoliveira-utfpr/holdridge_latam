@@ -118,8 +118,16 @@ async function codigoNoPonto(nome, ll) {
 // ---------------------------------------------------------------- map
 function initMap() {
     map = L.map("map", { zoomControl: true, minZoom: 3, maxZoom: 11 }).setView([-15, -65], 3);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    // CARTO light basemap; if its tiles fail (blocked, offline CDN), switch once to Esri light grey
+    const carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
                 { attribution: "© OpenStreetMap · © CARTO", subdomains: "abcd" }).addTo(map);
+    let failed = 0;
+    carto.on("tileerror", () => {
+        if (++failed !== 3) return;
+        map.removeLayer(carto);
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                    { attribution: "© Esri, HERE, Garmin, © OpenStreetMap", maxZoom: 16 }).addTo(map).bringToBack();
+    });
     map.createPane("lim"); map.getPane("lim").style.zIndex = 450;
     map.on("click", e => { ponto = e.latlng; selecionarPorPonto(); });
 }

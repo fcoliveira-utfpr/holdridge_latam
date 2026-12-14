@@ -49,7 +49,6 @@ Each published unit was assigned to the thermal class at the site and to the hum
 
 \textbf{Colombia: \citet{espinal1963}; areas from \citet{gonzalezm1965}}
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2178}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0891}}
@@ -98,11 +97,9 @@ Bosque muy humedo montano & zone & 1.1 & Cool temperate or montane (6--12 °C) &
 Bosque pluvial montano & zone & 1.2 & Cool temperate or montane (6--12 °C) & Superhumid & \\
 Region subalpina, alpina y nival & zone & 0.6 & Classes 1 to 3 joined & & \\
 \end{longtable}
-}
 
 \textbf{Costa Rica: \citet{bolanos1993}; areas from \citeauthor{alpizarvaglio2014} (\citeyear{alpizarvaglio2014}, Cuadro 11)}
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2178}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0891}}
@@ -152,11 +149,9 @@ bs-T & zone & 2.07 & Tropical / basal (BT ≥ 24 °C) & Subhumid & \\
 bs-T/h & zone & 0.617 & Tropical / basal (BT ≥ 24 °C) & Subhumid & transition counted in the first-named zone \\
 pp/SA & zone & 0.085 & Boreal or subalpine (3--6 °C) & Superhumid & transition counted in the first-named zone \\
 \end{longtable}
-}
 
 \textbf{Guatemala: \citet{delacruz1982}; areas from \citet{melgar2003}}
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2178}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0891}}
@@ -197,11 +192,9 @@ Subtropical lower montane rain forest & zone & 0.83 & Warm temperate or lower mo
 Subtropical montane moist forest & zone & 0.08 & Cool temperate or montane (6--12 °C) & Humid & joined 6/7 \\
 Subtropical montane wet forest & zone & 0.96 & Cool temperate or montane (6--12 °C) & Perhumid & joined 6/7 \\
 \end{longtable}
-}
 
 \textbf{Brazil: \citeauthor{tres2020} (\citeyear{tres2020}, Table 1); municipalities classified with the climate of \citet{alvares2013}}
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2178}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0891}}
@@ -263,11 +256,9 @@ Subtropical wet forest & zone & 0.03 & Subtropical or premontane (12--24 °C, no
 Tropical thorn woodland/very dry forest & zone & 0.02 & Tropical / basal (BT ≥ 24 °C) & Arid & transition counted in the first-named zone \\
 Subtropical dry forest & zone & 0.01 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & \\
 \end{longtable}
-}
 
 \textbf{Argentina: \citeauthor{derguy2019} (\citeyear{derguy2019}, Tables 1, 2 and 4; region, belt, humidity province and the four largest zones)}
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2178}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0891}}
@@ -320,14 +311,12 @@ Subtropical dry forest & zone (largest) & 9 & zone code 2760 & & text, p.~27 \\
 Warm temperate thorn steppe & zone (largest) & 8 & zone code 1950 & & text, p.~27 \\
 Warm temperate montane desert scrub & zone (largest) & 7 & zone code 1254 & & text, p.~27 \\
 \end{longtable}
-}
 
 \section*{Table S2 Sensitivity variants}
 \addcontentsline{toc}{section}{Table S2 Sensitivity variants}
 
 Share of the domain (\%) whose zone differs from the main map (1991-2020) in each variant.
 
-{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4455}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1584}}
@@ -357,12 +346,11 @@ Hourly biotemperature: mean of 24 hourly values of a sinusoid between Tmin and T
 Frost threshold 1 day per year & 1.6 & \\
 Frost bias field from the mean Tmin bias at stations instead of the frost-day calibration & 1.0 & \\
 \end{longtable}
-}
 
 \section*{Figure S1}
 \addcontentsline{toc}{section}{Figure S1}
 
-\begin{figure}[!htbp]
+\begin{figure}[pos=!htbp]  % cas-sc takes the placement as the pos key
 \centering
 \includegraphics[width=\textwidth]{figs/figS_mc_limits.png}
 \caption{Probability of keeping the zone over the Chaco and southern Brazil (a), proximity of log₂ R to the nearest humidity limit, \textbar log₂ R − round(log₂ R)\textbar{} (b), and zones (c). The lines of low probability follow class limits that cross smooth climatic gradients (Spearman ρ between probability and distance to the limit = 0.28) (\texttt{figuras/manuscript/figS\_mc\_limits.png}).}\label{fig:S1}

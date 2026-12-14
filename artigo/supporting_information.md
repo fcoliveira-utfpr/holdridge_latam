@@ -1,6 +1,6 @@
 # Supporting Information
 
-**Holdridge life-zone climates of continental Latin America at 1 km: quantity agreement with national maps and a mainly thermal change since 1961**
+**Thermal or hydric? Partitioning the observed change in Holdridge life-zone climates of continental Latin America**
 
 Contents: Appendix S1, methods details (frost calibration, uncertainty model, trends and change points, intensity analysis, climate velocity). Appendix S2, Earth Engine parity. Appendix S3, reclassification with other climate products. Appendix S4, additional results (Monte Carlo area bias, interannual stability, belt-limit sample sizes, trends, intensity analysis). Table S1, legend crosswalk of the national maps. Table S2, sensitivity variants. Figure S1, lines of low Monte Carlo probability.
 
