@@ -73,7 +73,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
    fração da máscara LATAM que muda e preencho §3.3 [PENDENTE]; apagar os .tif depois. Depois re-revisão ARS.
    Em paralelo, com OK do usuário: subir os assets do GEE (`gee/upload_assets.py`,
    **pedir OK ao usuário**: cria bucket GCS e ingere no GEE dele), testar `gee/test_parity.js` no Code Editor, publicar
-   o app e pôr a URL em `assets/comum.js` (`APP_GEE`); ativar GitHub Pages.
+   o app e pôr a URL em `assets/comum.js` (`APP_GEE`). GitHub Pages ATIVO (14/12): https://fcoliveira-utfpr.github.io/holdridge_latam/ (main, raiz; cada push na main republica).
 0k. **Feito (12/12): atlas e site (plan §6).** `processamento/p06_units.py` (país + 370 unidades: composição dos dois
    períodos, mudança por tipo, médias BT/P/ETP/razão, elevação, climograma CHELSA, tendências, MC, velocidade →
    `dados/atlas_unidades.csv`, `atlas_paises.csv`, `composicao_unidades.json`, `mensal_unidades.json`,
@@ -438,3 +438,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **2026-12-12 (fim da tarde):** manuscript_v2 + resposta aos revisores escritos (ver Próxima ação 0l).
 - **2026-12-12 (noite):** figuras do manuscrito v2, camada de pontos de incerteza; listras do MC explicadas (limites de classe).
 - **2026-12-12 (fim da noite):** referências resolvidas e checadas, corpo cortado para ~5.300 palavras, material suplementar escrito; falta o recorte de Elsen (download manual do Dryad).
+- **2026-12-14:** novo título ("Thermal or hydric? Partitioning the observed change in Holdridge life-zone climates of
+  continental Latin America"); Figs. 5–8 renumeradas pela ordem de citação (antigas 8→5, 7→6, 6→7, 5→8); no cas-sc a
+  posição da figura é `[pos=!htbp]` (o `[!htbp]` era ignorado e tudo ia para o fim) + flafter; pandoc em
+  `/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/x86_64/pandoc`. mapa.html com fundo Esri reserva.
+  GitHub Pages ativado.
