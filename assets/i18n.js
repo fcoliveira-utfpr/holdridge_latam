@@ -115,7 +115,7 @@ const I18N = {
   },
 };
 const LOCALE = { es: "es-ES", pt: "pt-BR", en: "en-US" };
-let LANG = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || "es");
+let LANG = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang") || "en");
 if (!I18N[LANG]) LANG = "es";
 const t = k => (I18N[LANG][k] !== undefined ? I18N[LANG][k] : k);
 
