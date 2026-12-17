@@ -4,6 +4,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 **Para retomar:** leia "Estado atual" e "Próxima ação"; depois rode `./retomar.sh` para ver logs e processos.
 
 ## Estado atual
+- **17/12/2026:** artigo com Q1–Q3 revisado pelo painel ARS (rodada 2, `artigo/review_round2/`: revisão maior só na Q3) e corrigido; depois revisão de estilo (artigos-pesquisa). LaTeX 21 + 12 páginas. Itens antigos abaixo são histórico.
 - **Fase:** semana 1: prova de conceito na Costa Rica (CRI); classificação ok, falta a comparação com o mapa oficial.
 - **Feito (Release `dados-v0.1`):** normais CHELSA 1991–2020 tas/pr/pet; `limites_cri.tif`; `dem_cri.tif`;
   `holdridge_cri_1991_2020.tif` + `holdridge_vars_cri_1991_2020.tif` com agrometeorologiapy **1.4.0**
@@ -13,6 +14,7 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+000. **(17/12)** Pendências do autor: coautores/afiliações, DOI da biblioteca, DOI Zenodo, URL do app, recorte LATAM de Elsen et al. (2022) ou apagar a frase; confirmar declaração de IA. Opcional: exemplo numérico de fatores Tier 1 (tabelas do IPCC Vol. 4 Cap. 2 e 4) para o item R5; nível I FAO nos pontos ponderados (S2). Depois, re-revisão ARS (re-review) se desejado.
 00. **LaTeX (12/12, noite):** `artigo/latex/` no modelo Elsevier CAS (cas-sc) que o usuário baixou: `main.tex`,
    `supplementary.tex`, `response.tex` (PDFs compilam: 18, 11 e 5 páginas). Fonte do texto continua nos `.md`;
    regenerar com `tools/refs2bib.py` + `tools/md2tex.py` (pandoc em venv temporária) + latexmk (ver `artigo/latex/README.md`).
@@ -331,6 +333,13 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - Código de referência: `~/Python/chile_clima/climate_chile/processamento/` (p00–p09) e `~/Python/climate_paraguay/codigo/`.
 
 ## Diário
+
+### 2026-12-17 (tarde) — rodada 2 de revisão
+- Painel ARS completo (planos da Fase 1 da rodada 1 reaproveitados; papéis rodaram em sequência na sessão principal, registrado na proveniência). Decisão: revisão maior por F2 (D1 e D3 bloqueiam, ambos na Q3). DA C1 validado: a queda da concordância brasileira após 1990 não pode ser lida como idade do mapa (a soma dos mínimos não é aditiva num viés).
+- **v05d (deslocamentos uniformes de T):** as curvas por janela seguem a curva de deslocamento (RMS 0,3–1,3 ponto) → janelas não datam os mapas. BRA: concordância sobe até −1,5 °C (zona 90%, térmica 96%), mais frio que qualquer janela desde 1901 (−0,82 °C) → método, não idade. ARG melhor em −0,9/−1,1 °C (dentro do IC). COL melhor em 0 °C.
+- **p05e (IPCC com 4 produtos):** 7,1 (TC) · 7,4 (CRU) · 8,9 (ERA5-Land) · 10,5% (GPCC); três produtos sem pluviômetros comuns reproduzem 41% (2,9% da área): 77% da parte térmica, 31% da hídrica. MEX 82%, COL 10%, VEN 0%.
+- Texto: §2.9, §3.6 ("Can the windows date the national maps?"), §3.7 (consistência de séries do IPCC: recalcular toda a série ao mudar a estratificação, Vol. 4 Cap. 3 §3.3), Resumo, Conclusão 6, Introdução (idades dos mapas; INRENA 1995), Fig. 9 (curvas pontilhadas de deslocamento; losangos de consistência), Apêndice S4 (nível I, diferenças de método do mapa argentino: >30 °C vira 30 °C, linha de geada recalculada).
+- Estilo (artigos-pesquisa): "robust" não estatístico substituído, ponto e vírgula entre orações trocado por ponto, intervalos com "to" nas tabelas do SI.
 
 ### 2026-12-17
 - Lidos os 14 artigos de `artigo/artigos_holdridge/` (ideia Q3: idade dos mapas nacionais). Achados: ARG (Derguy 2019)

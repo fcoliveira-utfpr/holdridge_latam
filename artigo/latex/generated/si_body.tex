@@ -5,9 +5,9 @@
 
 \textbf{Delta method, floor and clip.} The 10 mm floor of eq. 4 limits the precipitation ratio in dry months. It was tested with floors of 1 and 30 mm and without the clip of {[}0.25, 4{]}: the changed share at the points moved from 11.8\% (1 mm) to 9.8\% (30 mm), almost entirely through the humidity axis, and the clip was almost never reached. The 1961-1990 minimum temperature came from the TerraClimate anomaly of minimum temperature added to the CHELSA 1991-2020 normal, and frost in 1961-1990 kept the bias field of 1991-2020. Frost days of each moving window were interpolated in the mean temperature anomaly between the two frost maps.
 
-\textbf{Design weights.} The 10,000 points were drawn by zone with one point per zone in each cell of 10 × 10 pixels, which over-represents small or fragmented zones and zone edges. Each point was weighted by the area of its zone in its cell divided by the number of pixels of that zone in the cell (a ratio estimator within each stratum). Shares were reported with 95\% bootstrap intervals over points (300 to 500 replicates). With these weights, the changed share at the points was 10.9\%, against 11.8\% on the map; the remaining difference comes from reading the TerraClimate anomaly at 4 km at the point and at 0.1° on the map.
+\textbf{Design weights.} The 10,000 points were drawn by zone with one point per zone in each cell of 10 × 10 pixels, which over-represents small or fragmented zones and zone edges. Each point was weighted by the area of its zone in its cell divided by the number of pixels of that zone in the cell (a ratio estimator within each stratum). Shares were reported with 95\% bootstrap intervals over points (300 to 500 replicates). With these weights, the changed share at the points was 10.9\%, against 11.8\% on the map. The remaining difference comes from reading the TerraClimate anomaly at 4 km at the point and at 0.1° on the map.
 
-\textbf{Uncertainty model (V4).} The residuals of the station comparison (V1; temperature: observed minus grid adjusted to station elevation; precipitation: ln of the observed-to-grid annual ratio) were modelled with robust variograms \citep{cressie1980} and an exponential model. Temperature had a nugget of 1.07 °C², a partial sill of 0.55 °C² and a range of 129 km. ln P had a variance of 0.053 with a fitted range of 19 km, below the spacing of the stations, so its field was treated as nearly uncorrelated. Temperature and precipitation residuals were uncorrelated (ρ = −0.02) and were simulated independently with zero mean; the mean V1 biases were reported separately. Gaussian random fields (FFT) perturbed the inputs in 1,000 realizations at the points and 100 over the map at about 4 km, with P multiplied by exp(ε − σ²/2) so that the perturbation preserves mean precipitation. Because station residuals include the representativeness error of a point against a 1 km cell, the propagated dispersion is an upper bound.
+\textbf{Uncertainty model (V4).} The residuals of the station comparison (V1; temperature: observed minus grid adjusted to station elevation; precipitation: ln of the observed-to-grid annual ratio) were modelled with robust variograms \citep{cressie1980} and an exponential model. Temperature had a nugget of 1.07 °C², a partial sill of 0.55 °C² and a range of 129 km. ln P had a variance of 0.053 with a fitted range of 19 km, below the spacing of the stations, so its field was treated as nearly uncorrelated. Temperature and precipitation residuals were uncorrelated (ρ = −0.02) and were simulated independently with zero mean. The mean V1 biases were reported separately. Gaussian random fields (FFT) perturbed the inputs in 1,000 realizations at the points and 100 over the map at about 4 km, with P multiplied by exp(ε − σ²/2) so that the perturbation preserves mean precipitation. Because station residuals include the representativeness error of a point against a 1 km cell, the propagated dispersion is an upper bound.
 
 \textbf{Interannual stability.} For each year from 1991 to 2020, the class at each point was rebuilt from the CHELSA normal plus the TerraClimate anomaly of that year (temperature additively, precipitation as a ratio, as for 1961-1990), with frost from the normal. Stability was the design-weighted share of years in the class of the normal.
 
@@ -20,7 +20,7 @@
 \section*{Appendix S2 Earth Engine parity}
 \addcontentsline{toc}{section}{Appendix S2 Earth Engine parity}
 
-The classification was ported to Google Earth Engine (Python API and JavaScript) for the interactive application. At the 10,000 points, with the same inputs (CHELSA temperature and precipitation, elevation and frost) read at the pixel, the Earth Engine port and the Python library agreed on zone, hexagon, region and belt at 100\% of the points, and the Python classification agreed with the published map at 100\%; the largest difference in biotemperature was below 2 × 10⁻⁶ °C (single against double precision). A synthetic test of 300 points covering 89 zones also agreed at 100\%.
+The classification was ported to Google Earth Engine (Python API and JavaScript) for the interactive application. At the 10,000 points, with the same inputs (CHELSA temperature and precipitation, elevation and frost) read at the pixel, the Earth Engine port and the Python library agreed on zone, hexagon, region and belt at 100\% of the points, and the Python classification agreed with the published map at 100\%. The largest difference in biotemperature was below 2 × 10⁻⁶ °C (single against double precision). A synthetic test of 300 points covering 89 zones also agreed at 100\%.
 
 \section*{Appendix S3 Reclassification with other climate products}
 \addcontentsline{toc}{section}{Appendix S3 Reclassification with other climate products}
@@ -34,26 +34,26 @@ The 1991-2020 classification was repeated at 0.05° with the same relief, frost 
 
 \textbf{Interannual stability.} Between 19\% and 36\% of the area left the class of its normal in each year from 1991 to 2020, with peaks in 1998, 2015 and during the drought of 2019 and 2020. Design-weighted stability was 80\% of years for the full class, and 42\% of the area stayed in its class in at least 90\% of the years.
 
-\textbf{Belt-limit sample sizes.} In the Andes each limit rests on 175 to 408 blocks of 0.5° × 1° in 37 to 52 bands of latitude, with a median of 3 to 10 blocks per band (minimum 1), fewer for the higher limits; 77\% to 93\% of the blocks rose and 1\% to 13\% fell. In Mexico and Central America, the basal to premontane and premontane to lower montane limits rest on 184 and 112 blocks (medians of 11 and 9 per band) and the lower montane to montane limit on 62 blocks (median 3 per band); the montane to subalpine limit rests on 6 blocks and is not interpreted.
+\textbf{Belt-limit sample sizes.} In the Andes each limit rests on 175 to 408 blocks of 0.5° × 1° in 37 to 52 bands of latitude, with a median of 3 to 10 blocks per band (minimum 1), fewer for the higher limits. 77\% to 93\% of the blocks rose and 1\% to 13\% fell. In Mexico and Central America, the basal to premontane and premontane to lower montane limits rest on 184 and 112 blocks (medians of 11 and 9 per band) and the lower montane to montane limit on 62 blocks (median 3 per band). The montane to subalpine limit rests on 6 blocks and is not interpreted.
 
-\textbf{Trends 1981-2024.} Precipitation decreased significantly in 12\% of the area in TerraClimate and 44\% in ERA5-Land, and increased in 3\% and 7\%. The corrected biotemperature of eq. 1 decreased in 23\% of the area, in the hottest lowlands, because the correction above 24 °C makes biotemperature fall as temperature rises; thermal biotemperature is therefore the better variable to locate thermal limits under warming. The Pettitt test placed change points in the domain mean of biotemperature (2008) and precipitation (2011) in TerraClimate, but after removal of the Sen trend no change point remained in either product (p ≥ 0.31).
+\textbf{Trends 1981-2024.} Precipitation decreased significantly in 12\% of the area in TerraClimate and 44\% in ERA5-Land, and increased in 3\% and 7\%. The corrected biotemperature of eq. 1 decreased in 23\% of the area, in the hottest lowlands, because the correction above 24 °C makes biotemperature fall as temperature rises. Thermal biotemperature is therefore the better variable to locate thermal limits under warming. The Pettitt test placed change points in the domain mean of biotemperature (2008) and precipitation (2011) in TerraClimate, but after removal of the Sen trend no change point remained in either product (p ≥ 0.31).
 
-\textbf{Intensity analysis.} The interval intensity was 11.8\%, with 65 of 94 zones active in gains and 68 in losses; the tropical premontane moist forest lost 30\% of its 1961-1990 area.
+\textbf{Intensity analysis.} The interval intensity was 11.8\%, with 65 of 94 zones active in gains and 68 in losses. The tropical premontane moist forest lost 30\% of its 1961-1990 area.
 
-\textbf{FAO level I aggregation.} Level I follows the code of \citeauthor{audebert2024} (\citeyear{audebert2024}; repository phil-aud/ecological-zoning, script Visualization/LifeZones\_Level1\_GEZ2023). Within each latitudinal row (tropical, subtropical, warm temperate, cool temperate, boreal, subpolar, polar), the hexagons are joined as follows: rain and wet forest; moist forest; dry and very dry forest; thorn woodland or thorn steppe with desert scrub as shrubland; and desert. In the cool temperate row, desert scrub joins the steppe; in the boreal and subpolar rows the groups are rain or wet, moist, dry scrub or dry tundra, and desert; the polar row is one class. This gives 27 classes. A change was thermal when the row changed.
+\textbf{FAO level I aggregation.} Level I follows the code of \citeauthor{audebert2024} (\citeyear{audebert2024}; repository phil-aud/ecological-zoning, script Visualization/LifeZones\_Level1\_GEZ2023). Within each latitudinal row (tropical, subtropical, warm temperate, cool temperate, boreal, subpolar, polar), the hexagons are joined as follows: rain and wet forest; moist forest; dry and very dry forest; thorn woodland or thorn steppe with desert scrub as shrubland; and desert. In the cool temperate row, desert scrub joins the steppe. In the boreal and subpolar rows the groups are rain or wet, moist, dry scrub or dry tundra, and desert. The polar row is one class. This gives 27 classes. A change was thermal when the row changed.
 
-\textbf{Method differences of the national maps.} Besides the frost rule, the Argentine map \citep{derguy2019} replaces monthly temperatures above 30 °C by 30 °C rather than by 0 °C, recalculates the frost line from the biotemperature of stations that record frost, and builds temperature from a model fitted to 1986-2000 and precipitation from isohyets of 1921-1961; the Brazilian map \citep{tres2020} classifies whole municipalities with the climate of \citet{alvares2013}. These choices change the area of classes independently of climate.
+\textbf{Method differences of the national maps.} Besides the frost rule, the Argentine map \citep{derguy2019} replaces monthly temperatures above 30 °C by 30 °C rather than by 0 °C, recalculates the frost line from the biotemperature of stations that record frost, and builds temperature from a model fitted to 1986-2000 and precipitation from isohyets of 1921-1961. The Brazilian map \citep{tres2020} classifies whole municipalities with the climate of \citet{alvares2013}. These choices change the area of classes independently of climate.
 
 \textbf{Window agreement against temperature offsets.} Quantity agreement of the 1991-2020 points shifted uniformly by −1.5 to +0.5 °C, against the national maps, reproduced the CRU TS window curves with a root mean square difference of 0.6 points for the Brazilian zone and thermal class, 0.3 to 1.3 points for the Argentine axes and 0.4 to 0.8 points for Colombia. Agreement at the best offset: Brazil zone 90\% at −1.5 °C (present map 76\%), thermal class 96\% (77\%); Argentina region 77\% at −0.9 °C (75\%) and belt 97\% at −1.1 °C (93\%), with the critical line; Colombia zone 80\% at 0 °C. Mean CRU TS anomaly of the windows over the country's points, relative to 1991-2020: Brazil −0.82 °C (window ending 1930) and −0.69 °C (1990); Argentina −0.47 and −0.32 °C; Colombia −0.70 and −0.52 °C.
 
-\textbf{IPCC zones with other products.} The IPCC zone change between 1961-1990 and 1991-2020 was 7.1\% with TerraClimate, 7.4\% with CRU TS, 8.9\% with ERA5-Land and 10.5\% with GPCC precipitation (thermal 1.5\% to 1.7\% in all). TerraClimate, ERA5-Land and GPCC gave the same 1961-1990 zone in 41\% of the TerraClimate change (77\% of its thermal and 31\% of its hydric part); by country, 82\% in Mexico, 73\% in Argentina, 39\% in Brazil and Bolivia, 28\% in Peru, 10\% in Colombia and 0\% in Venezuela and Ecuador.
+\textbf{IPCC zones with other products.} The IPCC zone change between 1961-1990 and 1991-2020 was 7.1\% with TerraClimate, 7.4\% with CRU TS, 8.9\% with ERA5-Land and 10.5\% with GPCC precipitation (thermal 1.5\% to 1.7\% in all). TerraClimate, ERA5-Land and GPCC gave the same 1961-1990 zone in 41\% of the TerraClimate change (77\% of its thermal and 31\% of its hydric part). By country, 82\% in Mexico, 73\% in Argentina, 39\% in Brazil and Bolivia, 28\% in Peru, 10\% in Colombia and 0\% in Venezuela and Ecuador.
 
-\textbf{Climate velocity.} The median velocity of thermal biotemperature was 5.6 km per decade, 8.7 km per decade in the lowlands and 0.5 to 1.3 km per decade in the montane belts, highest in Paraguay (30 km per decade), where the gradient is very weak. Velocity depends on the resolution of the gradient and on the period: the global estimate of \citet{loarie2009} is for projected climate in 2000-2100 at about 50 km, and observed velocities \citep{burrows2011} were computed at 1°, so magnitudes are not compared; the contrast of an order of magnitude between lowlands and mountains is the robust result.
+\textbf{Climate velocity.} The median velocity of thermal biotemperature was 5.6 km per decade, 8.7 km per decade in the lowlands and 0.5 to 1.3 km per decade in the montane belts, highest in Paraguay (30 km per decade), where the gradient is very weak. Velocity depends on the resolution of the gradient and on the period: the global estimate of \citet{loarie2009} is for projected climate in 2000-2100 at about 50 km, and observed velocities \citep{burrows2011} were computed at 1°, so magnitudes are not compared. The contrast of an order of magnitude between lowlands and mountains does not depend on resolution.
 
 \section*{Table S1 Legend crosswalk of the national life-zone maps}
 \addcontentsline{toc}{section}{Table S1 Legend crosswalk of the national life-zone maps}
 
-Each published unit was assigned to the thermal class at the site and to the humidity province of the Holdridge diagram. The thermal classes are: 7, biotemperature (BT) ≥ 24 °C (tropical basal); 6, 12-24 °C without frost (subtropical region or premontane belt); 5, 12-24 °C with frost (warm temperate region or lower montane belt); 4, 6-12 °C; 3, 3-6 °C; 2, 1.5-3 °C; 1, \textless{} 1.5 °C. The ``subtropical'' belt of the Colombian and Central American maps is the premontane belt (class 6). \citet{delacruz1982} splits ``subtropical'' zones into warm and temperate variants that span classes 6 and 7, so in Guatemala these classes were compared jointly. Transitional units were counted in the first-named zone. For Argentina, region, belt and humidity province were compared directly (region codes: 7 tropical, 6 subtropical, 5 warm temperate, 4 cool temperate, 3 boreal; belt codes: 0 basal, 6 premontane, 5 lower montane, 4 montane, 3 subalpine, 2 alpine, 1 nival). Areas are percentages of the national total as published; notes record corrections of the digitized tables.
+Each published unit was assigned to the thermal class at the site and to the humidity province of the Holdridge diagram. The thermal classes are: 7, biotemperature (BT) ≥ 24 °C (tropical basal); 6, 12-24 °C without frost (subtropical region or premontane belt); 5, 12-24 °C with frost (warm temperate region or lower montane belt); 4, 6-12 °C; 3, 3-6 °C; 2, 1.5-3 °C; 1, \textless{} 1.5 °C. The ``subtropical'' belt of the Colombian and Central American maps is the premontane belt (class 6). \citet{delacruz1982} splits ``subtropical'' zones into warm and temperate variants that span classes 6 and 7, so in Guatemala these classes were compared jointly. Transitional units were counted in the first-named zone. For Argentina, region, belt and humidity province were compared directly (region codes: 7 tropical, 6 subtropical, 5 warm temperate, 4 cool temperate, 3 boreal; belt codes: 0 basal, 6 premontane, 5 lower montane, 4 montane, 3 subalpine, 2 alpine, 1 nival). Areas are percentages of the national total as published. Notes record corrections of the digitized tables.
 
 \textbf{Colombia: \citet{espinal1963}; areas from \citet{gonzalezm1965}}
 
@@ -92,18 +92,18 @@ Bosque humedo tropical & zone & 27.3 & Tropical / basal (BT ≥ 24 °C) & Humid 
 Transicion bosque humedo a muy humedo tropical & zone & 19.7 & Tropical / basal (BT ≥ 24 °C) & Humid & transition counted in the first-named zone \\
 Bosque muy humedo tropical & zone & 7.3 & Tropical / basal (BT ≥ 24 °C) & Perhumid & \\
 Bosque pluvial tropical & zone & 1.4 & Tropical / basal (BT ≥ 24 °C) & Superhumid & \\
-Monte espinoso subtropical & zone & 0.03 & Subtropical or premontane (12--24 °C, no frost) & Semiarid & Colombian `subtropical' = premontane belt \\
-Bosque seco subtropical & zone & 0.5 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & \\
-Bosque humedo subtropical & zone & 3 & Subtropical or premontane (12--24 °C, no frost) & Humid & \\
-Bosque muy humedo subtropical & zone & 3.7 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & \\
-Bosque pluvial subtropical & zone & 2.9 & Subtropical or premontane (12--24 °C, no frost) & Superhumid & OCR reads 82,343; 2.9\% implies \textasciitilde32,343 km2 \\
-Bosque seco montano bajo & zone & 1 & Warm temperate or lower montane (12--24 °C, frost) & Subhumid & \\
-Bosque humedo montano bajo & zone & 0.9 & Warm temperate or lower montane (12--24 °C, frost) & Humid & \\
-Bosque muy humedo montano bajo & zone & 3.9 & Warm temperate or lower montane (12--24 °C, frost) & Perhumid & \\
-Bosque pluvial montano bajo & zone & 1.5 & Warm temperate or lower montane (12--24 °C, frost) & Superhumid & \\
-Bosque humedo montano & zone & 0.7 & Cool temperate or montane (6--12 °C) & Humid & \\
-Bosque muy humedo montano & zone & 1.1 & Cool temperate or montane (6--12 °C) & Perhumid & \\
-Bosque pluvial montano & zone & 1.2 & Cool temperate or montane (6--12 °C) & Superhumid & \\
+Monte espinoso subtropical & zone & 0.03 & Subtropical or premontane (12 to 24 °C, no frost) & Semiarid & Colombian `subtropical' = premontane belt \\
+Bosque seco subtropical & zone & 0.5 & Subtropical or premontane (12 to 24 °C, no frost) & Subhumid & \\
+Bosque humedo subtropical & zone & 3 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & \\
+Bosque muy humedo subtropical & zone & 3.7 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & \\
+Bosque pluvial subtropical & zone & 2.9 & Subtropical or premontane (12 to 24 °C, no frost) & Superhumid & OCR reads 82,343; 2.9\% implies \textasciitilde32,343 km2 \\
+Bosque seco montano bajo & zone & 1 & Warm temperate or lower montane (12 to 24 °C, frost) & Subhumid & \\
+Bosque humedo montano bajo & zone & 0.9 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & \\
+Bosque muy humedo montano bajo & zone & 3.9 & Warm temperate or lower montane (12 to 24 °C, frost) & Perhumid & \\
+Bosque pluvial montano bajo & zone & 1.5 & Warm temperate or lower montane (12 to 24 °C, frost) & Superhumid & \\
+Bosque humedo montano & zone & 0.7 & Cool temperate or montane (6 to 12 °C) & Humid & \\
+Bosque muy humedo montano & zone & 1.1 & Cool temperate or montane (6 to 12 °C) & Perhumid & \\
+Bosque pluvial montano & zone & 1.2 & Cool temperate or montane (6 to 12 °C) & Superhumid & \\
 Region subalpina, alpina y nival & zone & 0.6 & Classes 1 to 3 joined & & \\
 \end{longtable}
 }
@@ -136,29 +136,29 @@ Note
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-bh-MB & zone & 0.465 & Warm temperate or lower montane (12--24 °C, frost) & Humid & \\
-bh-P & zone & 1.74 & Subtropical or premontane (12--24 °C, no frost) & Humid & \\
-bh-P/T & zone & 9.281 & Subtropical or premontane (12--24 °C, no frost) & Humid & transition counted in the first-named zone \\
+bh-MB & zone & 0.465 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & \\
+bh-P & zone & 1.74 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & \\
+bh-P/T & zone & 9.281 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & transition counted in the first-named zone \\
 bh-T & zone & 13.988 & Tropical / basal (BT ≥ 24 °C) & Humid & \\
 bh-T/mh & zone & 2.938 & Tropical / basal (BT ≥ 24 °C) & Humid & transition counted in the first-named zone \\
 bh-T/P & zone & 1.553 & Tropical / basal (BT ≥ 24 °C) & Humid & transition counted in the first-named zone \\
 bh-T/s & zone & 2.115 & Tropical / basal (BT ≥ 24 °C) & Humid & transition counted in the first-named zone \\
-bmh-MB/h & zone & 0.029 & Warm temperate or lower montane (12--24 °C, frost) & Perhumid & transition counted in the first-named zone \\
-bmh-M & zone & 0.033 & Cool temperate or montane (6--12 °C) & Perhumid & \\
-bmh-MB & zone & 2.162 & Warm temperate or lower montane (12--24 °C, frost) & Perhumid & \\
-bmh-P & zone & 10.154 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & \\
-bmh-P/p & zone & 1.317 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
-bmh-P/T & zone & 13.574 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
+bmh-MB/h & zone & 0.029 & Warm temperate or lower montane (12 to 24 °C, frost) & Perhumid & transition counted in the first-named zone \\
+bmh-M & zone & 0.033 & Cool temperate or montane (6 to 12 °C) & Perhumid & \\
+bmh-MB & zone & 2.162 & Warm temperate or lower montane (12 to 24 °C, frost) & Perhumid & \\
+bmh-P & zone & 10.154 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & \\
+bmh-P/p & zone & 1.317 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
+bmh-P/T & zone & 13.574 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
 bmh-T & zone & 16.52 & Tropical / basal (BT ≥ 24 °C) & Perhumid & \\
 bmh-T/P & zone & 3.576 & Tropical / basal (BT ≥ 24 °C) & Perhumid & transition counted in the first-named zone \\
-bp-M & zone & 2.288 & Cool temperate or montane (6--12 °C) & Superhumid & \\
-bp-M/MB & zone & 0.015 & Cool temperate or montane (6--12 °C) & Superhumid & transition counted in the first-named zone \\
-bp-MB & zone & 6.773 & Warm temperate or lower montane (12--24 °C, frost) & Superhumid & \\
-bp-P & zone & 8.573 & Subtropical or premontane (12--24 °C, no frost) & Superhumid & \\
-bp-P/T & zone & 0.133 & Subtropical or premontane (12--24 °C, no frost) & Superhumid & transition counted in the first-named zone \\
+bp-M & zone & 2.288 & Cool temperate or montane (6 to 12 °C) & Superhumid & \\
+bp-M/MB & zone & 0.015 & Cool temperate or montane (6 to 12 °C) & Superhumid & transition counted in the first-named zone \\
+bp-MB & zone & 6.773 & Warm temperate or lower montane (12 to 24 °C, frost) & Superhumid & \\
+bp-P & zone & 8.573 & Subtropical or premontane (12 to 24 °C, no frost) & Superhumid & \\
+bp-P/T & zone & 0.133 & Subtropical or premontane (12 to 24 °C, no frost) & Superhumid & transition counted in the first-named zone \\
 bs-T & zone & 2.07 & Tropical / basal (BT ≥ 24 °C) & Subhumid & \\
 bs-T/h & zone & 0.617 & Tropical / basal (BT ≥ 24 °C) & Subhumid & transition counted in the first-named zone \\
-pp/SA & zone & 0.085 & Boreal or subalpine (3--6 °C) & Superhumid & transition counted in the first-named zone \\
+pp/SA & zone & 0.085 & Boreal or subalpine (3 to 6 °C) & Superhumid & transition counted in the first-named zone \\
 \end{longtable}
 }
 
@@ -199,11 +199,11 @@ Subtropical wet forest (warm) & zone & 37.41 & Classes 6 and 7 joined & Perhumid
 Subtropical wet forest (temperate) & zone & 2.38 & Classes 6 and 7 joined & Perhumid & joined 6/7 \\
 Subtropical rain forest & zone & 1.05 & Classes 6 and 7 joined & Superhumid & joined 6/7 \\
 Tropical rain forest & zone & 2.42 & Classes 6 and 7 joined & Superhumid & joined 6/7 \\
-Subtropical lower montane moist forest & zone & 8.98 & Warm temperate or lower montane (12--24 °C, frost) & Humid & joined 6/7 \\
-Subtropical lower montane wet forest & zone & 5.07 & Warm temperate or lower montane (12--24 °C, frost) & Perhumid & joined 6/7 \\
-Subtropical lower montane rain forest & zone & 0.83 & Warm temperate or lower montane (12--24 °C, frost) & Superhumid & joined 6/7 \\
-Subtropical montane moist forest & zone & 0.08 & Cool temperate or montane (6--12 °C) & Humid & joined 6/7 \\
-Subtropical montane wet forest & zone & 0.96 & Cool temperate or montane (6--12 °C) & Perhumid & joined 6/7 \\
+Subtropical lower montane moist forest & zone & 8.98 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & joined 6/7 \\
+Subtropical lower montane wet forest & zone & 5.07 & Warm temperate or lower montane (12 to 24 °C, frost) & Perhumid & joined 6/7 \\
+Subtropical lower montane rain forest & zone & 0.83 & Warm temperate or lower montane (12 to 24 °C, frost) & Superhumid & joined 6/7 \\
+Subtropical montane moist forest & zone & 0.08 & Cool temperate or montane (6 to 12 °C) & Humid & joined 6/7 \\
+Subtropical montane wet forest & zone & 0.96 & Cool temperate or montane (6 to 12 °C) & Perhumid & joined 6/7 \\
 \end{longtable}
 }
 
@@ -236,40 +236,40 @@ Note
 \bottomrule\noalign{}
 \endlastfoot
 Tropical moist forest & zone & 33.55 & Tropical / basal (BT ≥ 24 °C) & Humid & \\
-Tropical premontane moist forest & zone & 15.55 & Subtropical or premontane (12--24 °C, no frost) & Humid & \\
-Subtropical moist forest & zone & 7.62 & Subtropical or premontane (12--24 °C, no frost) & Humid & \\
+Tropical premontane moist forest & zone & 15.55 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & \\
+Subtropical moist forest & zone & 7.62 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & \\
 Tropical moist/wet forest & zone & 5.83 & Tropical / basal (BT ≥ 24 °C) & Humid & transition counted in the first-named zone \\
 Tropical dry forest & zone & 4.44 & Tropical / basal (BT ≥ 24 °C) & Subhumid & \\
-Tropical premontane moist/wet forest & zone & 4.36 & Subtropical or premontane (12--24 °C, no frost) & Humid & transition counted in the first-named zone \\
-Tropical premontane dry forest & zone & 3.65 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & \\
+Tropical premontane moist/wet forest & zone & 4.36 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & transition counted in the first-named zone \\
+Tropical premontane dry forest & zone & 3.65 & Subtropical or premontane (12 to 24 °C, no frost) & Subhumid & \\
 Tropical dry/moist forest & zone & 3.15 & Tropical / basal (BT ≥ 24 °C) & Subhumid & transition counted in the first-named zone \\
-Subtropical lower montane moist forest & zone & 3.06 & Warm temperate or lower montane (12--24 °C, frost) & Humid & \\
+Subtropical lower montane moist forest & zone & 3.06 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & \\
 Tropical very dry/dry forest & zone & 2.16 & Tropical / basal (BT ≥ 24 °C) & Semiarid & transition counted in the first-named zone \\
-Tropical premontane moist/dry forest & zone & 2.09 & Subtropical or premontane (12--24 °C, no frost) & Humid & transition counted in the first-named zone \\
+Tropical premontane moist/dry forest & zone & 2.09 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & transition counted in the first-named zone \\
 Tropical very dry forest & zone & 2.09 & Tropical / basal (BT ≥ 24 °C) & Semiarid & \\
-Tropical premontane wet/moist forest & zone & 1.87 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
+Tropical premontane wet/moist forest & zone & 1.87 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
 Tropical moist/dry forest & zone & 1.78 & Tropical / basal (BT ≥ 24 °C) & Humid & transition counted in the first-named zone \\
-Tropical premontane dry/moist forest & zone & 1.53 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & transition counted in the first-named zone \\
+Tropical premontane dry/moist forest & zone & 1.53 & Subtropical or premontane (12 to 24 °C, no frost) & Subhumid & transition counted in the first-named zone \\
 Tropical wet/moist forest & zone & 1.28 & Tropical / basal (BT ≥ 24 °C) & Perhumid & transition counted in the first-named zone \\
-Tropical premontane wet forest & zone & 0.89 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & \\
+Tropical premontane wet forest & zone & 0.89 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & \\
 Tropical dry/very dry forest & zone & 0.75 & Tropical / basal (BT ≥ 24 °C) & Subhumid & transition counted in the first-named zone \\
-Subtropical wet/moist forest & zone & 0.68 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
-Tropical premontane dry/very dry forest/thorn woodland & zone & 0.65 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & transition counted in the first-named zone \\
-Tropical premontane thorn woodland/dry/very dry forest & zone & 0.49 & Subtropical or premontane (12--24 °C, no frost) & Semiarid & transition counted in the first-named zone \\
-Subtropical moist/dry forest & zone & 0.45 & Subtropical or premontane (12--24 °C, no frost) & Humid & transition counted in the first-named zone \\
-Subtropical lower montane moist/wet forest & zone & 0.35 & Warm temperate or lower montane (12--24 °C, frost) & Humid & transition counted in the first-named zone \\
-Warm temperate moist forest & zone & 0.33 & Warm temperate or lower montane (12--24 °C, frost) & Humid & \\
-Tropical premontane thorn woodland & zone & 0.3 & Subtropical or premontane (12--24 °C, no frost) & Semiarid & \\
-Tropical premontane very dry forest/thorn woodland/dry forest & zone & 0.29 & Subtropical or premontane (12--24 °C, no frost) & Semiarid & transition counted in the first-named zone \\
+Subtropical wet/moist forest & zone & 0.68 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & transition counted in the first-named zone \\
+Tropical premontane dry/very dry forest/thorn woodland & zone & 0.65 & Subtropical or premontane (12 to 24 °C, no frost) & Subhumid & transition counted in the first-named zone \\
+Tropical premontane thorn woodland/dry/very dry forest & zone & 0.49 & Subtropical or premontane (12 to 24 °C, no frost) & Semiarid & transition counted in the first-named zone \\
+Subtropical moist/dry forest & zone & 0.45 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & transition counted in the first-named zone \\
+Subtropical lower montane moist/wet forest & zone & 0.35 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & transition counted in the first-named zone \\
+Warm temperate moist forest & zone & 0.33 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & \\
+Tropical premontane thorn woodland & zone & 0.3 & Subtropical or premontane (12 to 24 °C, no frost) & Semiarid & \\
+Tropical premontane very dry forest/thorn woodland/dry forest & zone & 0.29 & Subtropical or premontane (12 to 24 °C, no frost) & Semiarid & transition counted in the first-named zone \\
 Tropical very dry forest/thorn woodland & zone & 0.21 & Tropical / basal (BT ≥ 24 °C) & Semiarid & transition counted in the first-named zone \\
-Subtropical dry/moist forest & zone & 0.17 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & transition counted in the first-named zone \\
-Subtropical lower montane wet/moist forest & zone & 0.12 & Warm temperate or lower montane (12--24 °C, frost) & Perhumid & transition counted in the first-named zone \\
-Tropical lower montane moist forest & zone & 0.12 & Warm temperate or lower montane (12--24 °C, frost) & Humid & \\
-Subtropical lower montane wet forest & zone & 0.09 & Warm temperate or lower montane (12--24 °C, frost) & Perhumid & \\
-Subtropical moist/wet forest & zone & 0.05 & Subtropical or premontane (12--24 °C, no frost) & Humid & transition counted in the first-named zone \\
-Subtropical wet forest & zone & 0.03 & Subtropical or premontane (12--24 °C, no frost) & Perhumid & \\
+Subtropical dry/moist forest & zone & 0.17 & Subtropical or premontane (12 to 24 °C, no frost) & Subhumid & transition counted in the first-named zone \\
+Subtropical lower montane wet/moist forest & zone & 0.12 & Warm temperate or lower montane (12 to 24 °C, frost) & Perhumid & transition counted in the first-named zone \\
+Tropical lower montane moist forest & zone & 0.12 & Warm temperate or lower montane (12 to 24 °C, frost) & Humid & \\
+Subtropical lower montane wet forest & zone & 0.09 & Warm temperate or lower montane (12 to 24 °C, frost) & Perhumid & \\
+Subtropical moist/wet forest & zone & 0.05 & Subtropical or premontane (12 to 24 °C, no frost) & Humid & transition counted in the first-named zone \\
+Subtropical wet forest & zone & 0.03 & Subtropical or premontane (12 to 24 °C, no frost) & Perhumid & \\
 Tropical thorn woodland/very dry forest & zone & 0.02 & Tropical / basal (BT ≥ 24 °C) & Arid & transition counted in the first-named zone \\
-Subtropical dry forest & zone & 0.01 & Subtropical or premontane (12--24 °C, no frost) & Subhumid & \\
+Subtropical dry forest & zone & 0.01 & Subtropical or premontane (12 to 24 °C, no frost) & Subhumid & \\
 \end{longtable}
 }
 
