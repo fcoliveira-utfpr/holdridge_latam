@@ -1,0 +1,10 @@
+Suggested-reference check (script output, not a reviewer finding; #1001)
+Seats read: R2, R3 (complete).
+
+| Seat | # | Reference | Result |
+|---|---|---|---|
+| R2 | 1 | Espinal, L. S. (1977) "Zonas de vida o formaciones vegetales de Colombia: memoria explicativa sobre el mapa ecológico" | Title not matched; no DOI or arXiv ID to check |
+| R2 | 2 | INRENA (1995) "Mapa ecológico del Perú: guía explicativa" | Found in an index |
+| R3 | 1 | IPCC (2006) "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Volume 1, Chapter 5: Time Series Consistency" | Title not matched; no DOI or arXiv ID to check |
+
+"Found" means an index holds a record with this DOI or arXiv ID and title, or with this title. It does not show that the work supports the recommendation, or that the authors and year are right.

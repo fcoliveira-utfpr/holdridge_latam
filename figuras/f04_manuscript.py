@@ -481,6 +481,13 @@ def _window_curve(ax, a, iso, axis, mode, rule, color, label, ls="-", dy=0.0):
     ax.text(s.end_year.iloc[-1] + 1.5, y + dy, label, fontsize=6.5, color=INK, va="center")
 
 
+def _offset_curve(ax, off, an, iso, axis, rule, color, years):
+    """Agreement that a uniform temperature offset equal to each window's mean anomaly gives (v05d)."""
+    o = off[(off.iso3 == iso) & (off.axis == axis) & (off.rule == rule)].sort_values("offset")
+    x = an[an.iso3 == iso].set_index("end_year").dT.reindex(years)
+    ax.plot(years, np.interp(x, o.offset, o.agreement), color=color, lw=1.0, ls=":", alpha=0.9)
+
+
 def fig9_map_age():
     """Q3: agreement with the national maps along the moving windows (v05c) and change of the FAO level I and
     IPCC climate zones (p05c, p05d)."""
@@ -489,6 +496,11 @@ def fig9_map_age():
     fao = R.read_csv("p05c_fao_levels_latam.csv").set_index("GID_0")
     ipcc = R.read_csv("p05d_ipcc_change.csv")
     ipcc = ipcc[(ipcc.pet == "pm") & (ipcc.n_points >= MIN_PTS)].set_index("GID_0")
+    off = R.read_csv("v05d_offset_agreement.csv")
+    an = R.read_csv("v05d_window_anomaly.csv")
+    an = an[an["product"] == "cru"]
+    cons = R.read_csv("p05e_ipcc_consistency.csv").set_index("GID_0")
+    yrs = np.arange(1930, 2024)
     fig = plt.figure(figsize=(7.2, 6.2))
     gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], hspace=0.45, wspace=0.42)
     # a  Brazil
@@ -498,6 +510,9 @@ def fig9_map_age():
     _window_curve(ax, a, "BRA", "humidity", "P", "frost", HYDRIC, "humidity\n(P only)")
     _window_curve(ax, a, "BRA", "thermal", "both", "frost", THERMAL, "thermal", dy=1.2)
     _window_curve(ax, a, "BRA", "zone", "both", "frost", INK, "zone", ls="--", dy=-1.2)
+    _offset_curve(ax, off, an, "BRA", "thermal", "frost", THERMAL, yrs)
+    ax.text(1932, 71, "dotted: present map shifted uniformly\nby the window's mean temperature anomaly",
+            fontsize=5.8, color=MUTED, va="bottom")
     ax.set_ylim(70, 93)
     ax.set_xlim(1928, 2040)
     ax.set_xticks([1930, 1960, 1990, 2020])
@@ -514,6 +529,8 @@ def fig9_map_age():
     _window_curve(ax, a, "ARG", "belt", "T", "critline", THERMAL, "belt\n(T only)")
     _window_curve(ax, a, "ARG", "humidity", "P", "frost", HYDRIC, "humidity\n(P only)")
     _window_curve(ax, a, "ARG", "region", "T", "critline", THERMAL, "region\n(T only)", ls="--")
+    _offset_curve(ax, off, an, "ARG", "belt", "critline", THERMAL, yrs)
+    _offset_curve(ax, off, an, "ARG", "region", "critline", THERMAL, yrs)
     ax.set_ylim(70, 99)
     ax.set_xlim(1918, 2040)
     ax.set_xticks([1930, 1960, 1990, 2020])
@@ -535,6 +552,8 @@ def fig9_map_age():
         ax.bar(k + wdt / 2, i.hydric_pct, wdt, bottom=i.thermal_pct, color=HYDRIC, hatch="////",
                edgecolor="white", lw=0)
         ax.plot([k + wdt / 2] * 2, [i.ci_low, i.ci_high], color=INK, lw=0.8)
+        if g in cons.index:
+            ax.plot(k + wdt / 2, cons.loc[g, "trio_area_pct"], marker="D", ms=3.5, color=INK, mec="white", mew=0.6)
     ax.set_xticks(x, ["Latin America" if g == "LATAM" else names.loc[g, "COUNTRY"] for g in order],
                   fontsize=7, rotation=30, ha="right")
     ax.set_ylabel("Area that changed class,\n1961–1990 → 1991–2020 (%)", fontsize=8)
@@ -543,7 +562,9 @@ def fig9_map_age():
                        Patch(color=HYDRIC, label="hydric (same temperature class)"),
                        Patch(facecolor="#bbbbbb", label="left: FAO level I (whole map)"),
                        Patch(facecolor="#bbbbbb", hatch="////", edgecolor="white",
-                             label="right: IPCC climate zone (points, 95% CI)")],
+                             label="right: IPCC climate zone (points, 95% CI)"),
+                       plt.Line2D([], [], marker="D", ms=3.5, color=INK, mec="white", lw=0,
+                                  label="IPCC change reproduced by 3 products")],
               fontsize=6.5, frameon=False, ncol=2, loc="upper right")
     ax.set_title("c  Ecological zones used for greenhouse-gas inventories", loc="left", fontsize=9, color=INK)
     _clean(ax)

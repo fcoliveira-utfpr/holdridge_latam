@@ -1,0 +1,188 @@
+{
+  "checker": "audit_panel_claims/1",
+  "seats": [
+    "eic",
+    "methodology",
+    "domain",
+    "perspective",
+    "da"
+  ],
+  "unread": [],
+  "manuscript_sha256": "83855e88f61764d08911bdf50535018c59888f0e56e02617b2b0a7f2cfe200a6",
+  "items": [
+    {
+      "claim_id": "c001",
+      "seat": "domain",
+      "finding_id": "W4",
+      "text": "Method differences of the Argentine map deserve one sentence\n**Problem**: The Argentine map differs in method beyond the frost rule (for example in how biotemperature is capped), so the level of agreement is a method effect. The text names only the critical line.\n**Evidence Anchor**: absence: §2.9 and §3.6 — expected a statement of the method differences between the Argentine map and this classification besides the frost rule; checked §2.3, §2.9, §3.2, §3.6 and Table S1 heading\n**Why it matters**: The text concludes that disagreement is \"mostly method and data\"; readers need to know which method differences.\n**Suggestion**: List the main method differences (biotemperature rule, frost line value, input data) in Table S1 or Appendix S4.\n**Severity**: Minor\n**Confidence**: 3 — based on my reading of Derguy et al. (2019)"
+    },
+    {
+      "claim_id": "c002",
+      "seat": "perspective",
+      "finding_id": "W3",
+      "text": "The recommendation rests on the uncertain component\n**Problem**: Most of the IPCC change is in moisture class, which the paper elsewhere asks users to treat as uncertain where products disagree. Conclusion 6 nonetheless asks for recomputation without that caveat.\n**Evidence Anchor**: text: §3.7 \"treat changes of humidity province as uncertain where products disagree\"\n**Why it matters**: Agencies would reclassify on the basis of a signal the paper itself does not consider robust.\n**Suggestion**: In Conclusion 6 and §3.7, recommend recomputation together with a consistency layer for the inventory zones and reclassification only where products agree.\n**Severity**: Major\n**Confidence**: 4 — comparison of §3.7 and §4 item 6"
+    },
+    {
+      "claim_id": "c003",
+      "seat": "da",
+      "finding_id": "M4",
+      "text": "D3\n\nThe statement that disagreement is mostly method and data, not age, is a residual attribution: no analysis isolates the method component, and the window curves cannot isolate age (pre-1990 windows barely differ in temperature).\n\nn/a (internal-evidence finding)\n\nn/a\n\n**Evidence Anchor**: text: §3.6 \"but their disagreement with the present map is mostly method and data, not age\""
+    },
+    {
+      "claim_id": "c004",
+      "seat": "eic",
+      "finding_id": "W1",
+      "text": "The abstract's Results paragraph overloads its last sentence\n**Problem**: The last sentence of the Results joins the Brazilian window result, FAO level I and the IPCC zones with a semicolon, without saying what the reader should take from them. The Argentine result, which is null, is absent, which makes the Brazilian one look general.\n**Evidence Anchor**: text: Abstract \"Agreement with the Brazilian national map was stable for windows ending up to 1990 and then fell by 8 points;\"\n**Why it matters**: The abstract is the only part many GEB readers will see; Q3 should read as a finding with its scope, not a list.\n**Suggestion**: Split into two sentences: one on the national maps (Brazil fell by 8 points; Argentina showed no change beyond the bootstrap interval), one on inventory zones (FAO level I 9.4%, IPCC 7.1%, thermal 1.5%).\n**Severity**: Minor\n**Confidence**: 5 — direct reading"
+    },
+    {
+      "claim_id": "c005",
+      "seat": "da",
+      "finding_id": "M3",
+      "text": "D3\n\nThe text names Brazil as the country with the largest IPCC change (9.6%), but Figure 9c shows Venezuela at about 12% and Bolivia at about 10%, with intervals that overlap widely; the ranking is not supported.\n\nn/a (internal-evidence finding)\n\nn/a\n\n**Evidence Anchor**: text: §3.6 \"Brazil the largest change overall (9.6%, 8.4% hydric)\""
+    },
+    {
+      "claim_id": "c006",
+      "seat": "perspective",
+      "finding_id": "W1",
+      "text": "Recomputing zones on a cycle conflicts with time-series consistency unless handled\n**Problem**: IPCC good practice requires that the inventory time series be estimated consistently (IPCC 2006, Vol. 1, Ch. 5). If the zone map is recomputed, default factors (for example soil organic carbon reference stocks and biomass growth rates) change for land whose use did not change, and the change appears as emissions or removals unless all years are recalculated with the new map, or the zone is held fixed and only the factors are updated.\n**Evidence Anchor**: text: §4 item 6 \"so maps used to stratify inventory factors should be recomputed on a cycle and published with their uncertainty\"\n**Why it matters**: Compilers following the recommendation literally would introduce artefacts into reported emissions.\n**Suggestion**: Add a sentence: recomputed zones must be applied with recalculation of the whole time series, or used to flag strata where default factors no longer match the climate, rather than to switch factors from one year to the next.\n**Severity**: Major\n**Confidence**: 4 — standard inventory good practice"
+    },
+    {
+      "claim_id": "c007",
+      "seat": "perspective",
+      "finding_id": "W6",
+      "text": "The FAO Holdridge zones are a proposal, not the zones in use\n**Problem**: Conclusion 6 reports change in \"FAO level I Holdridge ecological zone\" as if it were the stratification now used for inventories; the zones currently used are the 2010 Global Ecological Zones.\n**Evidence Anchor**: text: §4 item 6 \"9.4% of the area changed FAO level I Holdridge ecological zone\"\n**Why it matters**: The inventory reader will think the zones in use have changed by 9.4%.\n**Suggestion**: Say \"the proposed FAO Holdridge ecological zones (level I)\".\n**Severity**: Minor\n**Confidence**: 4 — §1 itself calls the Holdridge aggregation a proposal\n\n\u0000DA_FENCED_BLOCK\u0000"
+    },
+    {
+      "claim_id": "c008",
+      "seat": "methodology",
+      "finding_id": "W2",
+      "text": "The windows before 1990 cannot date the map\n**Problem**: In CRU TS, windows ending from 1930 to 1990 differ from 1961-1990 by at most 0.5% warmer area (Figure 6a). Agreement can therefore only be flat across them, whatever the data period of the map. Flat agreement from 1935 to 1990 does not show that the map belongs to that period; it shows that the climate did not move much before 1990.\n**Evidence Anchor**: text: §3.6 \"In Brazil, agreement with the national map was stable for every window ending from 1935 to 1990\"\n**Why it matters**: The design has no power to locate the data period of a map within 1930 to 1990, which is the period of all national maps but the Argentine temperature.\n**Suggestion**: State this limit in §2.9 and §3.6; restrict the claim to \"the national map is closer to the pre-1990 climate than to the present one\".\n**Severity**: Major\n**Confidence**: 4 — read from Figure 6a and Figure 9a"
+    },
+    {
+      "claim_id": "c009",
+      "seat": "eic",
+      "finding_id": "W3",
+      "text": "The general significance of Q3 is asserted rather than shown\n**Problem**: The Introduction motivates Q3 by the use of national and inventory maps, but the Discussion does not say what a reader outside Latin America should conclude, for example that any fixed-threshold zone scheme will register mainly hydric change in the tropics.\n**Evidence Anchor**: text: §1 \"(Q3) How far has the climate moved from that of the national maps and from the zones used to stratify greenhouse-gas inventories?\"\n**Why it matters**: GEB readers will ask what transfers beyond the case study.\n**Suggestion**: Add one or two sentences in §3.6 generalising the FAO/IPCC comparison: the share of robust (thermal) change a scheme registers depends on whether its thermal limits are in biotemperature or fixed temperature, and on whether its tropical classes are split by fixed precipitation.\n**Severity**: Minor\n**Confidence**: 4 — editorial judgement"
+    },
+    {
+      "claim_id": "c010",
+      "seat": "da",
+      "finding_id": "M1",
+      "text": "D3\n\nConclusion 6 recommends recomputing inventory maps on a cycle because 7.1% changed IPCC zone, mostly through precipitation thresholds, while Conclusion 4 says the robust signal is thermal. The recommendation rests on the component the paper itself treats as uncertain.\n\nn/a (internal-evidence finding)\n\nn/a\n\n**Evidence Anchor**: text: §4 item 6 \"mostly through the precipitation thresholds of the latter, so maps used to stratify inventory factors should be recomputed on a cycle\""
+    },
+    {
+      "claim_id": "c011",
+      "seat": "da",
+      "finding_id": "M5",
+      "text": "D3\n\nThe policy recommendation assumes that recomputing zone maps benefits inventory users, but leaves unstated who bears the cost: compilers must keep time series consistent, and a changing zone map creates artefactual emissions unless the series is recalculated; small countries have no estimate. The premise is unsupported.\n\nIPCC (2006) Vol. 1 Ch. 5 time-series consistency\n\nn/a\n\n**Evidence Anchor**: text: §3.7 \"this argues for maps that are recomputed on a fixed cycle from current normals and published with the layers that separate the two signals\""
+    },
+    {
+      "claim_id": "c012",
+      "seat": "methodology",
+      "finding_id": "W4",
+      "text": "The hydric IPCC change is not set against product disagreement\n**Problem**: For the Holdridge change, the hydric part is compared with the difference between CRU TS and TerraClimate and with the three-product consistency. For the IPCC zones, which change mostly by moisture class (5.6% of 7.1%), only the CRU TS window spread is given. No product consistency is reported.\n**Evidence Anchor**: text: §3.6 \"5.6% changed moisture class, mainly between tropical moist and tropical wet or dry\"\n**Why it matters**: Conclusion 6 recommends recomputing inventory zones on the basis of a change that is mostly hydric, the component the paper elsewhere calls uncertain.\n**Suggestion**: Report the IPCC change with each product's anomaly (TerraClimate, CRU TS, ERA5-Land, GPCC) and the share reproduced by the three products without shared gauges, as in §3.4.\n**Severity**: Major\n**Confidence**: 4 — absence verified in §2.9 and §3.6"
+    },
+    {
+      "claim_id": "c013",
+      "seat": "methodology",
+      "finding_id": "W6",
+      "text": "FAO and IPCC estimates come from different estimators\n**Problem**: FAO level I change (9.4%) is computed from the whole 1 km map without interval; IPCC change (7.1%, 5.0 to 9.0) from weighted points. The paired bars in Figure 9c compare them directly.\n**Evidence Anchor**: text: Figures, item 9 \"FAO level I (left, whole map) and in the IPCC climate zones (right, hatched, design-weighted points with 95% interval)\"\n**Why it matters**: The weighted point share of Holdridge change was 10.9% against 11.8% on the map, so the estimator alone can shift the comparison by about one point.\n**Suggestion**: Compute FAO level I at the same weighted points (with interval) and report it next to the map value.\n**Severity**: Minor\n**Confidence**: 4 — from §2.5 and the caption"
+    },
+    {
+      "claim_id": "c014",
+      "seat": "eic",
+      "finding_id": "W5",
+      "text": "Placeholders and journal template remain\n**Problem**: Co-authors, the library DOI, the Zenodo DOI, the app URL and a pending Elsen et al. figure are still placeholders.\n**Evidence Anchor**: text: §3.3 \"For Latin America, their changed share was [PENDENTE: recorte latino-americano de Elsen et al. (2022)].\"\n**Why it matters**: The paper cannot be submitted with unresolved placeholders.\n**Suggestion**: Fill or delete each placeholder; if the Latin American subset of Elsen et al. (2022) cannot be computed, remove the sentence.\n**Severity**: Minor\n**Confidence**: 5 — direct reading\n\nQuestions for authors: Is the website section (§2.8, §3.8) needed in the main text, or could it move to the SI with one sentence kept in Data availability?"
+    },
+    {
+      "claim_id": "c015",
+      "seat": "methodology",
+      "finding_id": "W7",
+      "text": "The Colombian rise is reported but not explained\n**Problem**: Zone agreement in Colombia rose from 72% to 80% after 2000. The text rules out station scarcity but gives no explanation; under W1 it is expected if the present map is cooler or drier than the national map on the relevant axis.\n**Evidence Anchor**: text: §3.6 \"In Colombia, zone agreement rose from 72% for windows ending up to 1990 to 80% after 2000\"\n**Why it matters**: The rise is the strongest internal evidence that the metric tracks relative bias rather than age.\n**Suggestion**: Report the Colombian T-only and P-only series and state which axis drives the rise; give the station counts in the SI, since the text asserts them.\n**Severity**: Minor\n**Confidence**: 3 — inference from the metric; Colombian axis series not shown\n\nQuestions for authors: Does the bootstrap resample points only, or also the national area table? Is the 2020 window identical to the map by construction (CRU TS anomaly relative to its own 1991-2020 normal)? If so, say so in the caption of Figure 9.\n\nMethodological fallacies check. Non-identifiability of age versus bias in quantity agreement (W1). Low-power reference period (W2). No p-hacking pattern detected."
+    },
+    {
+      "claim_id": "c016",
+      "seat": "perspective",
+      "finding_id": "W5",
+      "text": "The 7.1% is not the change of the IPCC default map\n**Problem**: The IPCC default climate zone map uses CRU TS 1985 to 2015 at coarse resolution; the paper applies the decision tree to CHELSA at 1 km. Readers may take 7.1% as the change of the map they use.\n**Evidence Anchor**: absence: §2.9 — expected a statement that the IPCC default map is not reproduced and how its data differ; checked §2.9, §3.6, §3.7 and Figure S2 caption\n**Why it matters**: Compilers using the default map will not see this change in it.\n**Suggestion**: Add one sentence on the data of the default map and that the computed zones are an application of the rules to finer data.\n**Severity**: Minor\n**Confidence**: 4 — the default map's data are documented in the 2019 Refinement"
+    },
+    {
+      "claim_id": "c017",
+      "seat": "domain",
+      "finding_id": "W3",
+      "text": "Official uses of life-zone maps are invoked without sources\n**Problem**: The policy paragraph lists land classification, ecological zoning and inventory stratification as official uses but cites only IPCC and Audebert et al. Life zones enter land-capability classification in Costa Rica and Peru [unverified: Costa Rican decree 23214-MAG-MIRENEM; Peruvian Reglamento de Clasificación de Tierras por su Capacidad de Uso Mayor].\n**Evidence Anchor**: text: §3.7 \"For any official use of life-zone or ecological-zone maps, whether land classification, ecological zoning or the stratification of inventory factors\"\n**Why it matters**: The recommendation to recompute maps on a cycle depends on these uses being real and identified.\n**Suggestion**: Cite one or two documented official uses per category, or reduce the list to the inventory use, which is sourced.\n**Severity**: Major\n**Confidence**: 3 — the uses exist to my knowledge; exact legal references need checking"
+    },
+    {
+      "claim_id": "c018",
+      "seat": "methodology",
+      "finding_id": "W1",
+      "text": "A constant bias does not cancel in the change of quantity agreement\n**Problem**: Quantity agreement Σ min(pᵢ, qᵢ) is not additive in the bias. If the present map is warmer than the national map, every warmer window lowers agreement and every cooler window raises it; if it is cooler, the reverse. The direction and size of the change of agreement across windows therefore depend on the sign and size of the relative bias, not only on the change of climate since the map's data period. The manuscript itself shows the two signs: Brazil falls after 1990 and Colombia rises. In round 1, a map cooled uniformly by 0.5 °C gave the same gain as the 1961-1990 map, which already showed that the two explanations cannot be separated with this metric.\n**Evidence Anchor**: text: §2.9 \"so it shifts the level of agreement but not its change between windows\"\n**Why it matters**: The abstract and Conclusion 6 report the 8-point fall in Brazil as the part of the disagreement added by climate change since the map's data period. Under the alternative, the same fall means only that the national map is cooler than the present climate, for any reason.\n**Suggestion**: Compute agreement against a uniform temperature offset (for example −1.0 to +0.5 °C in steps of 0.1 °C, applied to the 1991-2020 map) and plot it against the mean CRU TS temperature anomaly of each window. If the window curve lies on the offset curve, the windows add nothing beyond \"the national map is cooler than today\". A window curve that peaks inside the data period, beyond the offset curve, would support an age signal. Report the result for Brazil, Argentina and Colombia, and reword §2.9, §3.6, the abstract and Conclusion 6 to match.\n**Severity**: Critical\n**Confidence**: 4 — follows from the definition of the metric and from the opposite signs reported for Brazil and Colombia"
+    },
+    {
+      "claim_id": "c019",
+      "seat": "eic",
+      "finding_id": "W2",
+      "text": "Conclusion 6 states the age result more strongly than §3.6\n**Problem**: Section 3.6 ends by saying the disagreement with the present map is \"mostly method and data, not age\". Conclusion 6 opens with a general statement that the national maps describe the climate of their data. The two messages pull in different directions.\n**Evidence Anchor**: text: §4 item 6 \"The national maps describe the climate of their data: in Brazil, agreement with the national map was stable\"\n**Why it matters**: A reader of the Conclusions alone would take away the opposite of the qualified result in the text.\n**Suggestion**: Reword Conclusion 6 to match §3.6: in Brazil the climate has moved away from the map's data period by an amount visible in the agreement; elsewhere the disagreement is mainly method and data.\n**Severity**: Major\n**Confidence**: 4 — comparison of two passages of the manuscript"
+    },
+    {
+      "claim_id": "c020",
+      "seat": "perspective",
+      "finding_id": "W2",
+      "text": "The inventory consequence of a zone change is left implicit\n**Problem**: The text gives the area that changes zone but not what changes in the inventory: which default factors depend on the climate zone, and by how much they differ between the zones that are swapped (tropical moist to tropical wet or dry).\n**Evidence Anchor**: absence: §3.6 and §3.7 — expected a statement of which Tier 1 factors depend on the zones that changed and the size of the difference; checked §1, §2.9, §3.6, §3.7, §4 item 6 and Figure 9c caption\n**Why it matters**: 7.1% of area is not an inventory consequence; a change between zones with similar factors matters little.\n**Suggestion**: Give one example with numbers from the IPCC tables, for instance the ratio of default soil organic carbon reference stocks or of above-ground biomass of natural forest between tropical moist and tropical dry zones, applied to the area that changed.\n**Severity**: Major\n**Confidence**: 4 — inventory practice"
+    },
+    {
+      "claim_id": "c021",
+      "seat": "perspective",
+      "finding_id": "W4",
+      "text": "Who bears the cost, and who is left out\n**Problem**: The text assumes national inventory and mapping agencies can recompute and publish maps with uncertainty layers on a cycle. Smaller countries (all of Central America except Mexico) have fewer than 100 points and no country estimate in Figure 9c, so the paper gives them no evidence on their own zones, and they are also the agencies with least capacity.\n**Evidence Anchor**: text: Figures, item 9 \"split into thermal and hydric change; countries with at least 100 points\"\n**Why it matters**: The recommendation is addressed to all users, but the evidence covers ten countries.\n**Suggestion**: State that the 1 km map gives the FAO level I change for every country and first-level unit (it is in the atlas), and report the IPCC change for small countries from the map or a denser sample; name the intended users (inventory agencies, mapping institutes) and what the published layers save them.\n**Severity**: Minor\n**Confidence**: 3 — capacity differences are general knowledge; the paper does not discuss users"
+    },
+    {
+      "claim_id": "c022",
+      "seat": "domain",
+      "finding_id": "W1",
+      "text": "The national maps are not all mid-twentieth century\n**Problem**: The Introduction says the national maps were drawn from mid-twentieth-century climate data and that most remain the reference. The two maps used in Q3 are from 2019 and 2020, with data to 1990 and 2000. Colombia (Espinal, 1977, IGAC) and Peru (INRENA, 1995) have later editions of their maps [unverified for current official status], and Costa Rica's 1993 map is itself a revision of Tosi (1969).\n**Evidence Anchor**: text: §1 \"The national maps were drawn from climate data of the mid-twentieth century, and most remain the reference in their countries\"\n**Why it matters**: Q3 is motivated by the age of the maps; an inaccurate premise about which maps are old weakens the motivation, and Colombian or Peruvian readers will notice.\n**Suggestion**: Reword: \"Most national maps were drawn from climate data of the mid-twentieth century; the Brazilian and Argentine maps used data to 1990 and 2000.\" Cite the later editions or state which edition each comparison uses.\n**Severity**: Major\n**Confidence**: 3 — the map editions are known to me; their current official status in each country is not verified"
+    },
+    {
+      "claim_id": "c023",
+      "seat": "methodology",
+      "finding_id": "W3",
+      "text": "The humidity series is not free of the warm bias\n**Problem**: The humidity province depends on R = PET/P, and PET follows biotemperature (eq. 2). The P-only classification uses the 1991-2020 temperature, so its humidity provinces carry the same warm bias as the map.\n**Evidence Anchor**: text: §2.9 \"the precipitation-only series is free of it\"\n**Why it matters**: The P-only curves are used to argue that the humidity axis shows no age signal; that reading is affected by the same bias interaction as W1.\n**Suggestion**: Replace \"free of it\" by \"has a constant temperature\"; note that the bias enters through PET.\n**Severity**: Minor\n**Confidence**: 5 — follows from eq. 2 and eq. 3"
+    },
+    {
+      "claim_id": "c024",
+      "seat": "domain",
+      "finding_id": "W2",
+      "text": "Harris (1973) is generalised beyond Costa Rica\n**Problem**: Harris (1973) discussed how Tosi drew the Costa Rican map, partly from vegetation. The manuscript states it for \"the early maps\" in general.\n**Evidence Anchor**: text: §3.6 \"where stations were scarce, the early maps were drawn partly by tracing vegetation (Harris, 1973)\"\n**Why it matters**: If maps were drawn from vegetation, a climate-only comparison mixes vegetation and climate; this applies to Costa Rica and plausibly to other Tosi-school maps, but the general claim is unsourced.\n**Suggestion**: Restrict to Costa Rica or add sources for the other maps (the explanatory memoirs of the Colombian and Peruvian maps describe their use of vegetation).\n**Severity**: Minor\n**Confidence**: 4 — the scope of Harris (1973) is the Costa Rican map"
+    },
+    {
+      "claim_id": "c025",
+      "seat": "da",
+      "finding_id": "M2",
+      "text": "D3\n\nThe Abstract reports only the Brazilian fall; the Argentine result (within the bootstrap interval) and the Colombian rise are omitted, so a selected case stands for the national maps.\n\nn/a (internal-evidence finding)\n\nn/a\n\n**Evidence Anchor**: text: Abstract \"Agreement with the Brazilian national map was stable for windows ending up to 1990 and then fell by 8 points\""
+    },
+    {
+      "claim_id": "c026",
+      "seat": "methodology",
+      "finding_id": "W5",
+      "text": "Country statement contradicts Figure 9c\n**Problem**: The text says Brazil had the largest IPCC change overall (9.6%), but Figure 9c shows Venezuela at about 12% and Bolivia at about 10%. The Venezuelan interval spans roughly 0% to 27%.\n**Evidence Anchor**: text: §3.6 \"Brazil the largest change overall (9.6%, 8.4% hydric)\"\n**Why it matters**: A direct inconsistency between text and figure; the wide intervals also mean no country ranking is supported.\n**Suggestion**: Report country values with intervals and drop rankings where intervals overlap; or say \"the largest among countries with an interval narrower than X\".\n**Severity**: Major\n**Confidence**: 5 — direct comparison of text and Figure 9c"
+    },
+    {
+      "claim_id": "c027",
+      "seat": "domain",
+      "finding_id": "W5",
+      "text": "Level I \"aggregation of their code\" needs a citable source\n**Problem**: The level I classes are taken from the authors' code rather than the paper; the citation is to the paper only.\n**Evidence Anchor**: text: §2.9 \"(27 classes; aggregation of their code)\"\n**Why it matters**: Readers need the exact mapping to reproduce the 9.4%.\n**Suggestion**: Cite the code repository with version, and give the hexagon-to-level I table in the SI.\n**Severity**: Minor\n**Confidence**: 5 — direct reading\n\n\u0000DA_FENCED_BLOCK\u0000"
+    },
+    {
+      "claim_id": "c028",
+      "seat": "eic",
+      "finding_id": "W4",
+      "text": "Density of §3.6 and of Figure 9c\n**Problem**: Section 3.6 has two paragraphs with more than twenty percentages; Figure 9c mixes a whole-map estimate (FAO, left bars) and a point estimate with intervals (IPCC, right bars) in one panel, which invites a direct comparison the estimators do not support.\n**Evidence Anchor**: figure: Figure 9c (fig9_map_age.png), paired bars per country, FAO level I solid without interval and IPCC hatched with 95% interval\n**Why it matters**: The figure is the main visual of Q3, and readers will compare bar heights directly.\n**Suggestion**: Move the per-country percentages of §3.6 paragraph 2 to the figure and a table in the SI; note in the caption that the FAO bars come from the 1 km map and the IPCC bars from the weighted points.\n**Severity**: Minor\n**Confidence**: 4 — reading of figure and caption"
+    },
+    {
+      "claim_id": "c029",
+      "seat": "da",
+      "finding_id": "C1",
+      "text": "D3\n\nThe Q3 headline that the 8-point fall of Brazilian agreement after 1990 is the disagreement added by climate change since the map's data period contradicts §3.2, which states that age cannot be separated from the warm bias. A relative warm bias with a non-linear agreement metric explains the Brazilian fall and the Colombian rise equally well and is not ruled out. Repairable by reanalysis (agreement against uniform temperature offsets) or by rewording the Abstract, §3.6 and Conclusion 6.\n\nn/a (internal-evidence finding)\n\nn/a\n\n**Evidence Anchor**: text: §3.6 \"the fall of 8 points is the part of the disagreement that the change of climate since the period of the map's data has added\" versus §3.2 \"so the age of the national data cannot be separated from the warm bias of monthly biotemperature\""
+    }
+  ]
+}
