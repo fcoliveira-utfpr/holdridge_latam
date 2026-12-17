@@ -332,6 +332,38 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 
 ## Diário
 
+### 2026-12-17
+- Lidos os 14 artigos de `artigo/artigos_holdridge/` (ideia Q3: idade dos mapas nacionais). Achados: ARG (Derguy 2019)
+  usa P de isoietas 1921–1961 e T modelada com 1986–2000, BT com teto 30 °C, linha de geada 19,8 °C, e diz que o mapa
+  "should be reevaluated periodically"; BRA (Tres 2020) e os estaduais da UFPR (CE, MG, GO/DF) = Alvares 2013, estações
+  1950–1990, por município (não independentes); Sul do Brasil (Lima et al., IJERRS 2021, não 2022) = NASA POWER
+  1989–2019 a 1°, ETP de Camargo. Uso oficial com fonte: FAO GEZ → fatores Tier 1 do IPCC (AFOLU); GEZ é estática e usa
+  mapas Holdridge estáticos na América Central; Audebert et al. (preprint 2023, Nature Sustainability 2024,
+  doi 10.1038/s41893-024-01416-5) propõem HLZ CRU 0,5° 1991–2020 refeita a cada 5 anos. Harris (1973): Tosi mapeou
+  Costa Rica em parte traçando vegetação → discordância com mapas nacionais não é só envelhecimento.
+- Q3 decidida: os períodos dos mapas antigos (PER, COL, VEN, ECU, GTM, CRI) não serão levantados; ficam BRA e ARG.
+- `v05c_window_agreement.py` (concordância com mapa nacional × janela móvel; CRU 1930–2023 e TerraClimate; modos
+  T+P / só T / só P; regra geada e linha crítica; bootstrap 300). BRA térmico (CRU, geada): 84–85% em todas as janelas
+  1935–1990, cai para 83,9 (1990) → 79,2 (2010) → 76,7 (2020); zona 84 → 76. Como o viés quente da BT mensal é o mesmo
+  em todas as janelas, a **queda** desde a era do mapa é mudança do clima (o nível absoluto mistura viés e método).
+  ARG: região/faixa (linha crítica, só T) ~78/95 até 1970, ~75/93 em 2000–2020 (−2,5 pts, dentro do IC); ARG tem T
+  de 1986–2000, então o melhor ajuste nas janelas frias aponta viés, não idade (fraco). Umidade só P: sem pico claro
+  (BRA 85–88, ARG 80–84 com máximo em 1955, COL 86 em 1945), ruído de ±2–3 pts. COL zona sobe 72 → 80 depois de 1990
+  (contrário ao envelhecimento); não é falta de estações: `stn` (tmp) do CRU ~8 em COL desde 1951, igual a BRA/ARG.
+- `p05c_fao_levels.py`: níveis FAO (Audebert et al. 2024) no mapa inteiro; nível I pela regra do código deles
+  (github phil-aud/ecological-zoning, remap Level1_GEZ2023; 27 classes conferidas). Mudou 1961–90 → 1991–2020:
+  nível III 11,8%, nível II 10,8%, nível I 9,4% (ECU 15,5, MEX 14,4, GTM 14,1, BRA 9,8, ARG 5,9).
+- `p05d_ipcc_zones.py`: zonas climáticas IPCC (2019 Refinement, Fig. 3A.5.2 + errata; PDFs em `artigo/artigos_holdridge/`)
+  nos 10 000 pontos; ETP Penman-Monteith CHELSA escalada pela ETP de Holdridge (alternativa: Holdridge pura, 6,9%).
+  Mudou 7,1% (IC 5,0–9,0): térmica 1,5, hídrica 5,6 (tropical moist↔wet/dry pelos limiares fixos de 1000/2000 mm).
+  BRA 9,6 (hídrica 8,4), MEX 6,8 (térmica 5,5), ARG 2,7, PER 3,5. CRU pares de 30 anos até 1990: 2,8–5,8% (térmica
+  ≤ 1,1%); 1990→2020: 7,4% (térmica 1,6%).
+- Figuras `fig9_map_age` (curvas BRA/ARG + barras FAO I × IPCC por país) e `figS_fao_ipcc_maps` (mapa nível I,
+  mudança nível I, mudança IPCC nos pontos) em `figuras/f04_manuscript.py`. Texto da Q3 (introdução, 2.9, 3.6,
+  parágrafo de limitações, 3.8 site reduzido, conclusão 5, legendas, refs) em `artigo/draft_q3_map_age.md`, ainda
+  não inserido no manuscript_v2.md. Preprint FAO dizia "mapas Holdridge estáticos na América Central" e "a cada 5
+  anos"; a versão publicada não confirma → fora do texto.
+
 ### 2026-12-12
 - Noite: artigo, suplementar e carta aos revisores convertidos para LaTeX (Elsevier CAS), `artigo/latex/`; TinyTeX ganhou makecell, xstring etc.
 - Tarde: p07 terminou (13 camadas, `dados/camadas.json`). Checagem de citações e revisão simulada ARS (5 revisores + síntese): revisão maior; ver item 0m.

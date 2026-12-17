@@ -27,3 +27,6 @@ artigo/latex/*.fdb_latexmk
 artigo/latex/*.blg
 artigo/latex/*.out
 artigo/els-cas-templates/
+
+# literature PDFs (copyrighted; kept locally only)
+artigo/artigos_holdridge/

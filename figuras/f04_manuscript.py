@@ -470,7 +470,175 @@ def figS_mc_limits():
     _save(fig, "figS_mc_limits")
 
 
-FIGS = {"fig1_zones": fig1_zones, "fig3_validation": fig3_validation, "fig4_change": fig4_change,
+THERMAL, HYDRIC = "#d6452b", "#2a8fa0"
+
+
+def _window_curve(ax, a, iso, axis, mode, rule, color, label, ls="-", dy=0.0):
+    s = a[(a.iso3 == iso) & (a.axis == axis) & (a["mode"] == mode) & (a.rule == rule)].sort_values("end_year")
+    ax.fill_between(s.end_year, s.ci_low, s.ci_high, color=color, alpha=0.15, lw=0)
+    ax.plot(s.end_year, s.agreement, color=color, lw=1.5, ls=ls)
+    y = s.agreement.iloc[-1]
+    ax.text(s.end_year.iloc[-1] + 1.5, y + dy, label, fontsize=6.5, color=INK, va="center")
+
+
+def fig9_map_age():
+    """Q3: agreement with the national maps along the moving windows (v05c) and change of the FAO level I and
+    IPCC climate zones (p05c, p05d)."""
+    a = R.read_csv("v05c_window_agreement.csv")
+    a = a[a["product"] == "cru"]
+    fao = R.read_csv("p05c_fao_levels_latam.csv").set_index("GID_0")
+    ipcc = R.read_csv("p05d_ipcc_change.csv")
+    ipcc = ipcc[(ipcc.pet == "pm") & (ipcc.n_points >= MIN_PTS)].set_index("GID_0")
+    fig = plt.figure(figsize=(7.2, 6.2))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], hspace=0.45, wspace=0.42)
+    # a  Brazil
+    ax = fig.add_subplot(gs[0, 0])
+    ax.axvspan(1950, 1990, color=GRID, alpha=0.6, lw=0)
+    ax.text(1970, 92.5, "map data\n1950–1990", fontsize=6, color=MUTED, ha="center", va="top")
+    _window_curve(ax, a, "BRA", "humidity", "P", "frost", HYDRIC, "humidity\n(P only)")
+    _window_curve(ax, a, "BRA", "thermal", "both", "frost", THERMAL, "thermal", dy=1.2)
+    _window_curve(ax, a, "BRA", "zone", "both", "frost", INK, "zone", ls="--", dy=-1.2)
+    ax.set_ylim(70, 93)
+    ax.set_xlim(1928, 2040)
+    ax.set_xticks([1930, 1960, 1990, 2020])
+    ax.set_ylabel("Quantity agreement with\nthe national map (%)", fontsize=8)
+    ax.set_xlabel("Last year of the 30-year window", fontsize=8)
+    ax.set_title("a  Brazil (Tres et al., 2020)", loc="left", fontsize=9, color=INK)
+    _clean(ax)
+    # b  Argentina
+    ax = fig.add_subplot(gs[0, 1])
+    ax.axvspan(1921, 1961, color=HYDRIC, alpha=0.10, lw=0)
+    ax.axvspan(1986, 2000, color=THERMAL, alpha=0.10, lw=0)
+    ax.text(1941, 98.5, "map P\n1921–1961", fontsize=6, color=MUTED, ha="center", va="top")
+    ax.text(1993, 98.5, "map T\n1986–2000", fontsize=6, color=MUTED, ha="center", va="top")
+    _window_curve(ax, a, "ARG", "belt", "T", "critline", THERMAL, "belt\n(T only)")
+    _window_curve(ax, a, "ARG", "humidity", "P", "frost", HYDRIC, "humidity\n(P only)")
+    _window_curve(ax, a, "ARG", "region", "T", "critline", THERMAL, "region\n(T only)", ls="--")
+    ax.set_ylim(70, 99)
+    ax.set_xlim(1918, 2040)
+    ax.set_xticks([1930, 1960, 1990, 2020])
+    ax.set_xlabel("Last year of the 30-year window", fontsize=8)
+    ax.set_title("b  Argentina (Derguy et al., 2019)", loc="left", fontsize=9, color=INK)
+    _clean(ax)
+    # c  FAO level I and IPCC climate zones
+    ax = fig.add_subplot(gs[1, :])
+    order = ["LATAM"] + [g for g in ipcc.drop("LATAM").sort_values("changed_pct").index[::-1]]
+    names = pd.read_csv(Path(__file__).resolve().parent.parent / "dados" / "atlas_paises.csv").set_index("GID_0")
+    x = np.arange(len(order))
+    wdt = 0.38
+    for k, g in enumerate(order):
+        f = fao.loc[g]
+        ax.bar(k - wdt / 2, f.level1_thermal_pct, wdt, color=THERMAL)
+        ax.bar(k - wdt / 2, f.level1_pct - f.level1_thermal_pct, wdt, bottom=f.level1_thermal_pct, color=HYDRIC)
+        i = ipcc.loc[g]
+        ax.bar(k + wdt / 2, i.thermal_pct, wdt, color=THERMAL, hatch="////", edgecolor="white", lw=0)
+        ax.bar(k + wdt / 2, i.hydric_pct, wdt, bottom=i.thermal_pct, color=HYDRIC, hatch="////",
+               edgecolor="white", lw=0)
+        ax.plot([k + wdt / 2] * 2, [i.ci_low, i.ci_high], color=INK, lw=0.8)
+    ax.set_xticks(x, ["Latin America" if g == "LATAM" else names.loc[g, "COUNTRY"] for g in order],
+                  fontsize=7, rotation=30, ha="right")
+    ax.set_ylabel("Area that changed class,\n1961–1990 → 1991–2020 (%)", fontsize=8)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=THERMAL, label="thermal (temperature class)"),
+                       Patch(color=HYDRIC, label="hydric (same temperature class)"),
+                       Patch(facecolor="#bbbbbb", label="left: FAO level I (whole map)"),
+                       Patch(facecolor="#bbbbbb", hatch="////", edgecolor="white",
+                             label="right: IPCC climate zone (points, 95% CI)")],
+              fontsize=6.5, frameon=False, ncol=2, loc="upper right")
+    ax.set_title("c  Ecological zones used for greenhouse-gas inventories", loc="left", fontsize=9, color=INK)
+    _clean(ax)
+    _save(fig, "fig9_map_age")
+
+
+def _level1_lut():
+    import p05c_fao_levels as P
+    from agrometeorologiapy.en.climate_classification import _HOLDRIDGE_HEXAGONS
+    rows = ["Tropical", "Subtropical", "Warm temperate", "Cool temperate", "Boreal", "Subpolar", "Polar"]
+    groups = ["rain/wet", "moist", "dry", "shrubland", "desert"]
+    tcode = dict(zip(rows, [7, 6, 5, 4, 3, 2, 1]))
+
+    def place(name):
+        row = next(r for r in rows if name.startswith(r))
+        rest = name[len(row):]
+        g = (0 if "rain/wet" in rest else 1 if "moist" in rest else
+             4 if "desert" in rest or row == "Polar" else 3 if "shrubland" in rest else 2)
+        return rows.index(row), g, tcode[row]
+    lut_cls = np.zeros(40, int)                    # hexagon → level I index (row * 5 + group), -1 none
+    rep = {}
+    for i in [1] + list(_HOLDRIDGE_HEXAGONS):
+        r, g, t = place(P.level1(i))
+        lut_cls[i] = r * 5 + g
+        rep.setdefault(r * 5 + g, i * 100 + t * 10)  # representative zone code for the colour
+    return lut_cls, rep, rows, groups
+
+
+def figS_fao_ipcc_maps():
+    """FAO level I (Audebert et al. 2024) in 1991–2020, its change since 1961–1990 (thermal / hydric), and the
+    change of the IPCC climate zone at the points."""
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+    (z0, ext), (z1, _) = G.zones(G.REF), G.zones(G.MAIN)
+    lut, rep, rows, groups = _level1_lut()
+    ok = (z0 > 0) & (z1 > 0)
+    c0, c1 = lut[np.clip(z0 // 100, 0, 39)], lut[np.clip(z1 // 100, 0, 39)]
+    fig = plt.figure(figsize=(7.2, 5.0))
+    # a level I map
+    ax = fig.add_axes([0.0, 0.22, 0.33, 0.72])
+    codes = np.zeros(z1.shape, int)
+    for k, code in rep.items():
+        codes[(c1 == k) & (z1 > 0)] = code
+    rgb = G.zone_rgb(codes)
+    rgb[z1 == 0] = 1
+    ax.imshow(rgb, extent=ext, interpolation="nearest")
+    _bare(ax, ext)
+    ax.set_title("a  FAO level I, 1991–2020", loc="left", fontsize=9, color=INK)
+    lg = fig.add_axes([0.05, 0.03, 0.2, 0.17])
+    grid = np.zeros((7, 5), int)
+    for r in range(7):
+        for g in range(5):
+            grid[r, g] = rep.get(r * 5 + g, 0)
+    gr = G.zone_rgb(grid)
+    gr[grid == 0] = 1
+    lg.imshow(gr, aspect="auto")
+    lg.set_xticks(range(5), groups, fontsize=5.5, rotation=40, ha="right")
+    lg.set_yticks(range(7), rows, fontsize=5.5)
+    lg.yaxis.tick_right()
+    for s in lg.spines.values():
+        s.set_visible(False)
+    # b level I change
+    ax = fig.add_axes([0.335, 0.22, 0.33, 0.72])
+    ch = np.where(~ok, -1, np.where(c0 == c1, 0, np.where(c0 // 5 != c1 // 5, 1, 2)))
+    ax.imshow(np.ma.masked_less(ch, 0), extent=ext, cmap=ListedColormap(["#ececec", THERMAL, HYDRIC]),
+              vmin=-0.5, vmax=2.5, interpolation="nearest")
+    _bare(ax, ext)
+    f = R.read_csv("p05c_fao_levels_latam.csv").set_index("GID_0").loc["LATAM"]
+    ax.set_title(f"b  FAO level I changed ({f.level1_pct:.1f}%)", loc="left", fontsize=9, color=INK)
+    ax.legend(handles=[Patch(color=THERMAL, label=f"temperature class ({f.level1_thermal_pct:.1f}%)"),
+                       Patch(color=HYDRIC, label=f"same temperature class ({f.level1_pct - f.level1_thermal_pct:.1f}%)")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.01), fontsize=6.5, frameon=False)
+    # c IPCC climate zones at the points
+    ax = fig.add_axes([0.67, 0.22, 0.33, 0.72])
+    p = R.read_csv("p05d_ipcc_points.csv")
+    grp = np.array([0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
+    z0p, z1p = p.z1961_pm.to_numpy(), p.z1991_pm.to_numpy()
+    th = (z0p != z1p) & (grp[z0p] != grp[z1p])
+    hy = (z0p != z1p) & ~th
+    ax.scatter(p.lon[~(th | hy)], p.lat[~(th | hy)], s=0.4, color="#cfcfcf", lw=0)
+    ax.scatter(p.lon[hy], p.lat[hy], s=2.5, color=HYDRIC, lw=0)
+    ax.scatter(p.lon[th], p.lat[th], s=2.5, color=THERMAL, lw=0)
+    _bare(ax, ext)
+    c = R.read_csv("p05d_ipcc_change.csv")
+    c = c[(c.pet == "pm") & (c.GID_0 == "LATAM")].iloc[0]
+    ax.set_title(f"c  IPCC climate zone changed ({c.changed_pct:.1f}%)", loc="left", fontsize=9, color=INK)
+    ax.legend(handles=[Patch(color=THERMAL, label=f"temperature group ({c.thermal_pct:.1f}%)"),
+                       Patch(color=HYDRIC, label=f"moisture class ({c.hydric_pct:.1f}%)"),
+                       Patch(color="#cfcfcf", label="unchanged (10 000 weighted points)")],
+              loc="upper center", bbox_to_anchor=(0.5, -0.01), fontsize=6.5, frameon=False)
+    _save(fig, "figS_fao_ipcc_maps")
+
+
+FIGS = {"fig9_map_age": fig9_map_age, "figS_fao_ipcc_maps": figS_fao_ipcc_maps,
+        "fig1_zones": fig1_zones, "fig3_validation": fig3_validation, "fig4_change": fig4_change,
         "fig5_belts": fig5_belts, "fig6_trends": fig6_trends, "fig7_moving_normals": fig7_moving_normals,
         "fig8_attribution_consistency": fig8_attribution_consistency, "figS_mc_limits": figS_mc_limits}
 
