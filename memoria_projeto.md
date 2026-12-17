@@ -14,6 +14,8 @@ Diário de decisões, etapas e resultados. O plano completo está em `plan.md`.
 - **Pendências externas:** `refs/us.pdf` (Lugo et al. 1999) ainda não está em `refs/`.
 
 ## Próxima ação
+00. **(17/12 noite) Figuras e texto:** estilo de manuscrito em `f04_manuscript.py` (texto preto, +1,5 pt, painéis "(a) Título", notas explicativas só nas legendas); Fig. 2 nova `fig2_holdridge` (diagrama com % da área por hexágono + fluxograma), figuras renumeradas 2→3 … 9→10 (eixos = `fig2_axes`, versão 2×2 do artigo); parágrafos com rótulo em negrito viraram texto corrido (§3.2, SI S1/S4). `response_round2.md` ainda cita a numeração antiga (Figura 9 = agora 10). Nada commitado.
+00. **(17/12) App GEE: camadas novas no código** (FAO nível I e mudança; zona climática IPCC 1961–90/1991–2020 e mudança, ao vivo; FAO e IPCC no painel do ponto). Falta o usuário subir o asset `chelsa_pet_1991_2020` (`gee/upload_assets.py upload chelsa_pet_1991_2020`) e copiar `app.js` + `legend.js` no Code Editor.
 000. **(17/12)** Pendências do autor: coautores/afiliações, DOI da biblioteca, DOI Zenodo, URL do app, recorte LATAM de Elsen et al. (2022) ou apagar a frase; confirmar declaração de IA. Opcional: exemplo numérico de fatores Tier 1 (tabelas do IPCC Vol. 4 Cap. 2 e 4) para o item R5; nível I FAO nos pontos ponderados (S2). Depois, re-revisão ARS (re-review) se desejado.
 00. **LaTeX (12/12, noite):** `artigo/latex/` no modelo Elsevier CAS (cas-sc) que o usuário baixou: `main.tex`,
    `supplementary.tex`, `response.tex` (PDFs compilam: 18, 11 e 5 páginas). Fonte do texto continua nos `.md`;

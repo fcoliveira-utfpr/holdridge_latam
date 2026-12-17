@@ -7,7 +7,8 @@ of the project fcoliveira, ingested with ee.data.startIngestion, and the local c
 exist are skipped (resumable). `cleanup` deletes the bucket once every task has finished.
 
 Assets (see ASSETS): zones_1991_2020, zones_1961_1990 (mode pyramids), vars_1991_2020 (mosaic of the p04 stripes),
-chelsa_normals_1991_2020 (tas_01…pr_12, integers with the scale in the properties), dem, frost_days_1991_2020,
+chelsa_normals_1991_2020 (tas_01…pr_12, integers with the scale in the properties), chelsa_pet_1991_2020
+(pet_01…pet_12, for the IPCC climate zones), dem, frost_days_1991_2020,
 frost_days_1961_1990, boundaries (id_pais, id_adm1), trends_1981_2024, velocity, mc_probability, ensemble_005deg,
 and the table adm1 (dados/adm1_latam.geojson, simplified boundaries of the first-level units).
 
@@ -48,6 +49,9 @@ ASSETS = {
         [(f"chelsa_latam_tas_normal_1991_2020_m{m:02d}.tif", [f"tas_{m:02d}"], -32768) for m in range(1, 13)]
         + [(f"chelsa_latam_pr_normal_1991_2020_m{m:02d}.tif", [f"pr_{m:02d}"], 65535) for m in range(1, 13)],
         "MEAN", {"scale_tas": 0.01, "scale_pr": 0.1, "units": "tas degC, pr mm/month (after scaling)"}),
+    "chelsa_pet_1991_2020": (
+        [(f"chelsa_latam_pet_normal_1991_2020_m{m:02d}.tif", [f"pet_{m:02d}"], 65535) for m in range(1, 13)],
+        "MEAN", {"scale_pet": 0.1, "units": "Penman-Monteith PET mm/month (after scaling)"}),
     "dem": ([("dem_latam.tif", ["elev_m"], NODATA)], "MEAN", {}),
     "frost_days_1991_2020": ([("frost_days_latam_1991_2020.tif", ["frost_days"], 65535)], "MEAN", {"scale": 0.1}),
     "frost_days_1961_1990": ([("frost_days_latam_1961_1990.tif", ["frost_days"], 65535)], "MEAN", {"scale": 0.1}),

@@ -26,6 +26,7 @@ To be visible in a published app, the assets must be shared as "Anyone can read"
 | `zones_1991_2020`, `zones_1961_1990` | `zona`, `zona_moda3x3`, `id38`, `regiao`, `faixa` |
 | `vars_1991_2020` | biotemperatures, `P_anual`, `ETP_anual`, `razao_ETP` |
 | `chelsa_normals_1991_2020` | `tas_01…12` (×0.01 °C), `pr_01…12` (×0.1 mm) |
+| `chelsa_pet_1991_2020` | `pet_01…12` (×0.1 mm), CHELSA Penman-Monteith PET, for the IPCC zones |
 | `dem`, `frost_days_*` (×0.1 d/yr), `boundaries` | |
 | `trends_1981_2024` | `{btt,bt,log2p,log2ratio}_{sen_decade,mk_p,fdr}` |
 | `velocity` | `velocity_km_decade`, `btt_gradient_c_km` |
@@ -43,6 +44,9 @@ To be visible in a published app, the assets must be shared as "Anyone can read"
 After the legend CSVs change, regenerate the legend with `.venv/bin/python gee/make_legend.py` and copy `legend.js` again.
 
 ## 3. What the app computes on the fly
+
+- **FAO Level I zones and their change.** Level I of Audebert et al. (2024) is a remap of the zone code (`fao1` in `legend.js`, the same aggregation as `processamento/p05c_fao_levels.py`). The change layer splits a new class into thermal (another row of biotemperature) and hydric (same row, wetter or drier).
+- **IPCC default climate zones and their change.** Decision tree of the 2019 Refinement (Vol. 4, Ch. 3, Fig. 3A.5.2), as `processamento/p05d_ipcc_zones.py`: CHELSA normal, CHELSA Penman-Monteith PET, frost days and elevation. For 1961–1990 the CHELSA normal is shifted by the TerraClimate anomaly of 1961–1990 against 1991–2020, and PET is scaled by the ratio of the Holdridge PET of the two periods. The article computes the same zones at the 10 000 V3 points with the 0.1° delta of the zone map, so the app can differ from it at class boundaries. The official IPCC map uses CRU TS 1985–2015 and is not reproduced.
 
 - **Change 1961–90 → 1991–2020 by kind.** Computed from the two zone assets: thermal class up or down; otherwise humidity province up or down.
 - **Moving 30-year normal (slider, windows ending 1987–2024).** The TerraClimate anomaly of the window against 1991–2020 is added to the CHELSA normal: T additively, P through the ratio (P + 10)/(P̄ + 10) clipped to [0.25, 4]. Frost days are interpolated in the mean ΔT between the two frost maps. The result is classified with `holdridge.js`, the same method as `p09f_moving_normals.py` but with TerraClimate only. Windows before 1987 need CRU TS, which is not in the Earth Engine catalogue; they are in the article (figure r12).

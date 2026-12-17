@@ -4,7 +4,9 @@
  * Layers (assets uploaded by gee/upload_assets.py to projects/fcoliveira/assets/holdridge_latam):
  *   life zones 1991–2020 and 1961–1990 (1 km, mode 3×3), the three axes (latitudinal region, altitudinal belt,
  *   humidity province) and the thermal class, change 1961–90 → 1991–2020 by kind, trends 1981–2024 (Sen per decade,
- *   only FDR-significant cells by default), climate velocity, Monte Carlo probability of the zone, ensemble entropy.
+ *   only FDR-significant cells by default), climate velocity, Monte Carlo probability of the zone, ensemble entropy,
+ *   the FAO Level I ecological zones (Audebert et al. 2024) and the IPCC default climate zones (IPCC 2019 Refinement,
+ *   Vol. 4, Ch. 3, Fig. 3A.5.2) in both periods, and their change 1961–90 → 1991–2020 by kind (thermal or hydric).
  * Interaction: split panel (left × right, any layer and period on each side), country and first-level unit filter
  *   with the zone composition of both periods, click on a point for the zone, the axes, BT/P/PET ratio, the annual
  *   TerraClimate series with the Sen slope, the decadal path in the Holdridge space, and the zone of each moving
@@ -30,6 +32,7 @@ var VELOCITY = ee.Image(ROOT + 'velocity');
 var MC = ee.Image(ROOT + 'mc_probability');
 var ENSEMBLE = ee.Image(ROOT + 'ensemble_005deg');
 var NORMALS = ee.Image(ROOT + 'chelsa_normals_1991_2020');
+var PET_PM = ee.Image(ROOT + 'chelsa_pet_1991_2020').reduce(ee.Reducer.sum()).multiply(0.1);   // mm/yr
 var DEM = ee.Image(ROOT + 'dem');
 var FROST91 = ee.Image(ROOT + 'frost_days_1991_2020').multiply(0.1);
 var FROST61 = ee.Image(ROOT + 'frost_days_1961_1990').multiply(0.1);
@@ -48,7 +51,12 @@ var HUMID = LEG.humidity.map(function (h) { return h < 0 ? 8 : h; });   // 8 = n
 // Text (ES · PT · EN)
 // ---------------------------------------------------------------------------------------------------------
 var TXT = {
-  es: {movingLayer: 'Normal móvil de 30 años (deslizar)', movingHelp: 'Zona de la normal 30 años que termina en el año elegido (TerraClimate sobre CHELSA; cálculo en vivo, lento).',
+  es: {fao1: "Zonas FAO nivel I", fao1Change: "Cambio de la zona FAO nivel I", ipcc: "Zona climática IPCC", ipccChange: "Cambio de la zona climática IPCC",
+       fao1Help: "Zona ecológica FAO nivel I (Audebert et al. 2024): agregación de los hexágonos de Holdridge.",
+       ipccHelp: "Zona climática por defecto del IPCC (Refinamiento 2019, Vol. 4, Cap. 3), calculada aquí con CHELSA (ETP Penman-Monteith); el mapa oficial usa CRU TS 1985–2015. Cálculo en vivo.",
+       thWarmer: "cambio térmico, más cálida", thColder: "cambio térmico, más fría", hyDrier: "cambio hídrico, más seca", hyWetter: "cambio hídrico, más húmeda",
+       ipccNames: ["Tropical montano", "Tropical muy húmedo", "Tropical húmedo", "Tropical seco", "Templado cálido húmedo", "Templado cálido seco", "Templado frío húmedo", "Templado frío seco", "Boreal húmedo", "Boreal seco", "Polar húmedo", "Polar seco"],
+       movingLayer: 'Normal móvil de 30 años (deslizar)', movingHelp: 'Zona de la normal 30 años que termina en el año elegido (TerraClimate sobre CHELSA; cálculo en vivo, lento).',
        title: 'Zonas de vida de Holdridge · América Latina', subtitle: 'CHELSA 1 km · 1961–1990 y 1991–2020',
        lang: 'Idioma', left: 'Izquierda', right: 'Derecha', layer: 'Capa', period: 'Período', country: 'País',
        unit: 'Unidad (1.er nivel)', all: '— todos —', click: 'Haga clic en el mapa para ver la zona y las series.',
@@ -62,7 +70,12 @@ var TXT = {
        unchanged: 'sin cambio', warmer: 'más cálida', colder: 'más fría', drier: 'más seca', wetter: 'más húmeda',
        other: 'otro', sigOnly: 'solo celdas significativas (FDR)', bt: 'Biotemperatura', p: 'Precipitación anual',
        ratio: 'Razón ETP', windowEnd: 'último año de la ventana', about: 'Método, datos y código: github.com/fcoliveira-utfpr/holdridge_latam'},
-  pt: {movingLayer: 'Normal móvel de 30 anos (deslizar)', movingHelp: 'Zona da normal de 30 anos que termina no ano escolhido (TerraClimate sobre CHELSA; cálculo ao vivo, lento).',
+  pt: {fao1: "Zonas FAO nível I", fao1Change: "Mudança da zona FAO nível I", ipcc: "Zona climática IPCC", ipccChange: "Mudança da zona climática IPCC",
+       fao1Help: "Zona ecológica FAO nível I (Audebert et al. 2024): agregação dos hexágonos de Holdridge.",
+       ipccHelp: "Zona climática padrão do IPCC (Refinamento 2019, Vol. 4, Cap. 3), calculada aqui com o CHELSA (ETP Penman-Monteith); o mapa oficial usa CRU TS 1985–2015. Cálculo ao vivo.",
+       thWarmer: "mudança térmica, mais quente", thColder: "mudança térmica, mais fria", hyDrier: "mudança hídrica, mais seca", hyWetter: "mudança hídrica, mais úmida",
+       ipccNames: ["Tropical montano", "Tropical muito úmido", "Tropical úmido", "Tropical seco", "Temperado quente úmido", "Temperado quente seco", "Temperado frio úmido", "Temperado frio seco", "Boreal úmido", "Boreal seco", "Polar úmido", "Polar seco"],
+       movingLayer: 'Normal móvel de 30 anos (deslizar)', movingHelp: 'Zona da normal de 30 anos que termina no ano escolhido (TerraClimate sobre CHELSA; cálculo ao vivo, lento).',
        title: 'Zonas de vida de Holdridge · América Latina', subtitle: 'CHELSA 1 km · 1961–1990 e 1991–2020',
        lang: 'Idioma', left: 'Esquerda', right: 'Direita', layer: 'Camada', period: 'Período', country: 'País',
        unit: 'Unidade (1º nível)', all: '— todos —', click: 'Clique no mapa para ver a zona e as séries.',
@@ -76,7 +89,12 @@ var TXT = {
        unchanged: 'sem mudança', warmer: 'mais quente', colder: 'mais fria', drier: 'mais seca', wetter: 'mais úmida',
        other: 'outra', sigOnly: 'só células significativas (FDR)', bt: 'Biotemperatura', p: 'Precipitação anual',
        ratio: 'Razão ETP', windowEnd: 'último ano da janela', about: 'Método, dados e código: github.com/fcoliveira-utfpr/holdridge_latam'},
-  en: {movingLayer: 'Moving 30-year normal (slider)', movingHelp: 'Zone of the 30-year normal ending in the chosen year (TerraClimate on CHELSA; computed live, slow).',
+  en: {fao1: "FAO Level I zones", fao1Change: "Change of the FAO Level I zone", ipcc: "IPCC climate zone", ipccChange: "Change of the IPCC climate zone",
+       fao1Help: "FAO Level I ecological zone (Audebert et al. 2024): aggregation of the Holdridge hexagons.",
+       ipccHelp: "IPCC default climate zone (2019 Refinement, Vol. 4, Ch. 3), computed here with CHELSA (Penman-Monteith PET); the official map uses CRU TS 1985–2015. Computed live.",
+       thWarmer: "thermal change, warmer", thColder: "thermal change, colder", hyDrier: "hydric change, drier", hyWetter: "hydric change, wetter",
+       ipccNames: ["Tropical montane", "Tropical wet", "Tropical moist", "Tropical dry", "Warm temperate moist", "Warm temperate dry", "Cool temperate moist", "Cool temperate dry", "Boreal moist", "Boreal dry", "Polar moist", "Polar dry"],
+       movingLayer: 'Moving 30-year normal (slider)', movingHelp: 'Zone of the 30-year normal ending in the chosen year (TerraClimate on CHELSA; computed live, slow).',
        title: 'Holdridge life zones · Latin America', subtitle: 'CHELSA 1 km · 1961–1990 and 1991–2020',
        lang: 'Language', left: 'Left', right: 'Right', layer: 'Layer', period: 'Period', country: 'Country',
        unit: 'Unit (first level)', all: '— all —', click: 'Click on the map for the zone and the series.',
@@ -120,6 +138,78 @@ function changeKind() {
   return k.updateMask(z0.gt(0).and(z1.gt(0)));
 }
 
+// FAO Level I (from the zone code) and IPCC climate zones (computed from the CHELSA normals)
+var FAO1 = LEG.fao1;
+var FAO1_ROW = LEG.fao1Row, FAO1_WET = LEG.fao1Wet;
+function fao1Of(code) { return code.remap(CODES, FAO1); }
+
+var IPCC_COLORS = ['8c6bb1', '0b6e4f', '45a66a', 'd9b35b', '6aabf1', 'f2c14e', '2370cd', 'c08a2d', '0e3d7e', 'a3825b',
+                   'cce3fd', 'e8e0c8'];
+var IPCC_GROUP = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4];     // tropical, warm temperate, cool temperate, boreal, polar
+
+function ipccClassify(T, P, pet, fd) {
+  // IPCC 2019 Refinement, Vol. 4, Ch. 3, Fig. 3A.5.2 (as p05d_ipcc_zones.py): index 0..11 of TXT.ipccNames
+  var mat = T.reduce(ee.Reducer.mean()), map = P.reduce(ee.Reducer.sum());
+  var moist = map.divide(pet.max(1)).gt(1);
+  var z = ee.Image(11).where(moist, 10);                                                        // polar
+  var anyWarm = T.gte(10).reduce(ee.Reducer.max());
+  z = z.where(anyWarm, ee.Image(9).where(moist, 8));                                            // boreal
+  z = z.where(mat.gt(0), ee.Image(7).where(moist, 6));                                          // cool temperate
+  z = z.where(mat.gt(10), ee.Image(5).where(moist, 4));                                         // warm temperate
+  var trop = ee.Image(3).where(map.gt(1000), 2).where(map.gt(2000), 1).where(DEM.gt(1000), 0);
+  return z.where(mat.gt(18).and(fd.lte(7)), trop).rename('ipcc');
+}
+
+var IPCC = {};
+function ipccImage(period) {
+  // 1991–2020: CHELSA normal and Penman-Monteith PET. 1961–1990: CHELSA shifted by the TerraClimate anomaly of
+  // 1961–1990 against 1991–2020 (T additive, P by ratio, as the moving normal), PET scaled by the Holdridge PET
+  // ratio of the two periods, frost days from the 1961–1990 frost map (p05d uses the 0.1° delta of the zone map).
+  if (IPCC[period]) return IPCC[period];
+  var base = chelsa(), lat = ee.Image.pixelLonLat().select('latitude');
+  var bt1 = H.holdridge(base.T, base.P, DEM, FROST91.gte(FROST_THRESHOLD), lat).select('biotemperatura');
+  var pet1 = PET_PM.where(PET_PM.lte(0), bt1.multiply(H.PET_FACTOR)).unmask(bt1.multiply(H.PET_FACTOR));
+  var img;
+  if (period === '1991_2020') {
+    img = ipccClassify(base.T, base.P, pet1, FROST91);
+  } else {
+    var cw = tcClim(1961, 1990);
+    var dT = cw.select(TSEL).subtract(C9120.select(TSEL));
+    var rP = cw.select(PSEL).add(P_FLOOR).divide(C9120.select(PSEL).add(P_FLOOR)).clamp(0.25, 4);
+    var T0 = base.T.add(dT), P0 = base.P.multiply(rP);
+    var bt0 = H.holdridge(T0, P0, DEM, FROST61.gte(FROST_THRESHOLD), lat).select('biotemperatura');
+    var pet0 = pet1.multiply(bt0.divide(bt1.max(1e-6))).where(bt1.lte(0), pet1);
+    img = ipccClassify(T0, P0, pet0, FROST61);
+  }
+  IPCC[period] = img.updateMask(zoneCode('1991_2020').gt(0));
+  return IPCC[period];
+}
+
+function kindChange(a, b, rowA, rowB, wetA, wetB) {
+  // 0 unchanged, 1 thermal warmer, 2 thermal colder, 3 hydric drier, 4 hydric wetter
+  var k = ee.Image(0);
+  var th = a.neq(b).and(rowA.neq(rowB));
+  var hy = a.neq(b).and(rowA.eq(rowB));
+  return k.where(th.and(rowB.gt(rowA)), 1).where(th.and(rowB.lt(rowA)), 2)
+          .where(hy.and(wetB.lt(wetA)), 3).where(hy.and(wetB.gte(wetA)), 4);
+}
+
+function fao1Change() {
+  var a = fao1Of(zoneCode('1961_1990')), b = fao1Of(zoneCode('1991_2020'));
+  var ix = FAO1_ROW.map(function (r, i) { return i; });
+  return kindChange(a, b, a.remap(ix, FAO1_ROW), b.remap(ix, FAO1_ROW), a.remap(ix, FAO1_WET), b.remap(ix, FAO1_WET))
+    .updateMask(zoneCode('1961_1990').gt(0).and(zoneCode('1991_2020').gt(0)));
+}
+
+function ipccChange() {
+  var a = ipccImage('1961_1990'), b = ipccImage('1991_2020');
+  var ix = IPCC_GROUP.map(function (g, i) { return i; });
+  var row = IPCC_GROUP.map(function (g) { return 5 - g; });                // higher = warmer
+  var wet = [4, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1];                          // montane counted as wet tropical
+  return kindChange(a, b, a.remap(ix, row), b.remap(ix, row), a.remap(ix, wet), b.remap(ix, wet));
+}
+var KIND_COLORS = ['e9e9e9', 'd6452b', '2b6fd6', 'c08a2d', '2a9d8f'];
+
 function trendLayer(band, lim) {
   var s = TRENDS.select(band + '_sen_decade');
   if (state.sigOnly) s = s.updateMask(TRENDS.select(band + '_fdr').eq(1));
@@ -139,6 +229,11 @@ function layerFor(key, period) {
     case 'movingLayer': var zm = movingImage(state.movingEnd);
       return {img: zm.remap(CODES, INDEX), vis: {min: 0, max: CODES.length - 1, palette: LEG.colors}};
     case 'change': return {img: changeKind(), vis: {min: 0, max: 5, palette: CHANGE_COLORS}};
+    case 'fao1': return {img: fao1Of(z).updateMask(z.gt(0)), vis: {min: 0, max: LEG.fao1Colors.length - 1,
+                                                                  palette: LEG.fao1Colors}};
+    case 'fao1Change': return {img: fao1Change(), vis: {min: 0, max: 4, palette: KIND_COLORS}};
+    case 'ipcc': return {img: ipccImage(period), vis: {min: 0, max: 11, palette: IPCC_COLORS}};
+    case 'ipccChange': return {img: ipccChange(), vis: {min: 0, max: 4, palette: KIND_COLORS}};
     case 'trendT': return trendLayer('btt', 0.5);
     case 'trendP': return trendLayer('log2p', 0.15);
     case 'trendR': return trendLayer('log2ratio', 0.15);
@@ -148,9 +243,9 @@ function layerFor(key, period) {
     case 'ensemble': return {img: ENSEMBLE.select('entropy_bits'), vis: {min: 0, max: 2, palette: ['fdf0e8', 'f47230', '6e2810']}};
   }
 }
-var LAYER_KEYS = ['zone', 'movingLayer', 'region', 'belt', 'thermal', 'humidity', 'change', 'trendT', 'trendP', 'trendR', 'velocity',
-                  'mc', 'ensemble'];
-var PERIOD_LAYERS = ['zone', 'region', 'belt', 'thermal', 'humidity'];
+var LAYER_KEYS = ['zone', 'movingLayer', 'region', 'belt', 'thermal', 'humidity', 'change', 'fao1', 'fao1Change', 'ipcc',
+                  'ipccChange', 'trendT', 'trendP', 'trendR', 'velocity', 'mc', 'ensemble'];
+var PERIOD_LAYERS = ['zone', 'region', 'belt', 'thermal', 'humidity', 'fao1', 'ipcc'];
 
 // ---------------------------------------------------------------------------------------------------------
 // Maps
@@ -226,6 +321,17 @@ function legendFor(key) {
     for (var k2 = 7; k2 >= 1; k2--) p.add(row(THERMAL_COLORS[k2 - 1], LEG.thermalNames[state.lang][k2]));
   } else if (key === 'humidity') {
     LEG.provinces[state.lang].forEach(function (n, i) { p.add(row(LEG.provinceColors[i], n)); });
+  } else if (key === 'fao1') {
+    p.add(label(t('fao1Help'), {fontSize: '11px', color: '#666'}));
+    LEG.fao1Names[state.lang].forEach(function (n, i) { p.add(row(LEG.fao1Colors[i], n)); });
+  } else if (key === 'ipcc') {
+    p.add(label(t('ipccHelp'), {fontSize: '11px', color: '#666'}));
+    t('ipccNames').forEach(function (n, i) { p.add(row(IPCC_COLORS[i], n)); });
+  } else if (key === 'fao1Change' || key === 'ipccChange') {
+    if (key === 'ipccChange') p.add(label(t('ipccHelp'), {fontSize: '11px', color: '#666'}));
+    ['unchanged', 'thWarmer', 'thColder', 'hyDrier', 'hyWetter'].forEach(function (n, i) {
+      p.add(row(KIND_COLORS[i], t(n)));
+    });
   } else if (key === 'change') {
     ['unchanged', 'warmer', 'colder', 'drier', 'wetter', 'other'].forEach(function (n, i) {
       p.add(row(CHANGE_COLORS[i], t(n)));
@@ -420,6 +526,17 @@ function showPoint(coords) {
     if (i91 >= 0 && LEG.humidity[i91] >= 0) info.add(row(t('humidity'), LEG.provinces[state.lang][LEG.humidity[i91]]));
     info.add(row(t('bt'), v.biotemperatura_termica.toFixed(1) + ' °C · ' + t('p') + ' ' + Math.round(v.P_anual) +
                  ' mm · ' + t('ratio') + ' ' + v.razao_ETP.toFixed(2)));
+    var f61 = CODES.indexOf(v.z61);
+    if (i91 >= 0) info.add(row(t('fao1'), LEG.fao1Names[state.lang][FAO1[i91]] +
+      (f61 >= 0 && FAO1[f61] !== FAO1[i91] ? '  (1961–1990: ' + LEG.fao1Names[state.lang][FAO1[f61]] + ')' : '')));
+    var ipccRow = label(t('ipcc') + ': ' + t('loading'), {fontSize: '12px', margin: '1px 8px'});
+    info.add(ipccRow);
+    ee.Image.cat([ipccImage('1961_1990').rename('a'), ipccImage('1991_2020').rename('b')])
+      .reduceRegion({reducer: ee.Reducer.first(), geometry: pt, scale: 1000}).evaluate(function (q) {
+        var n = t('ipccNames');
+        if (!q || q.b === null || q.b === undefined) { ipccRow.setValue(t('ipcc') + ': —'); return; }
+        ipccRow.setValue(t('ipcc') + ': ' + n[q.b] + (q.a !== null && q.a !== q.b ? '  (1961–1990: ' + n[q.a] + ')' : ''));
+      });
     if (v.btt_sen_decade !== null) info.add(row(t('trendT'), v.btt_sen_decade.toFixed(2) + (v.btt_fdr ? ' *' : '')));
     if (v.p_same_zone !== null) info.add(row(t('mc'), v.p_same_zone.toFixed(2)));
     if (v.velocity_km_decade !== null) info.add(row(t('velocity'), v.velocity_km_decade.toFixed(1)));

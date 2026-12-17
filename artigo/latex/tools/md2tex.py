@@ -146,7 +146,7 @@ def main_manuscript():
 
     # figure captions
     caps = {}
-    for m in re.finditer(r"^(\d)\. (.+?) \(`([^`]+)`\)\.?\s*$", figs, re.M):
+    for m in re.finditer(r"^(\d+)\. (.+?) \(`([^`]+)`\)\.?\s*$", figs, re.M):
         caps[int(m.group(1))] = (m.group(2), Path(m.group(3)).name)
 
     # body clean-up
