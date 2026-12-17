@@ -199,15 +199,21 @@ def supplementary():
     contents = re.search(r"^Contents: (.+)$", md, re.M).group(1)
     body = re.sub(r"^---\s*$", "", body, flags=re.M)
     body = re.sub(r"^(## .+)$", r"\1 {-}", body, flags=re.M)
-    # Figure S1: heading + caption paragraph -> figure float
-    m = re.search(r"## Figure S1 \{-\}\n\n(.+?)\n", body)
-    cap = m.group(1)
-    figS1 = figure_block("figs/figS_mc_limits.png", md_inline_to_tex(convert_citations(cap)), "fig:S1")
-    body = body.replace(m.group(0), "## Figure S1 {-}\n\nFIGBLOCKS1X\n")
+    # Figures S1, S2, ...: heading + caption paragraph -> figure float
+    si_figs = {"S1": "figS_mc_limits.png", "S2": "figS_fao_ipcc_maps.png"}
+    floats = {}
+    for n, fname in si_figs.items():
+        m = re.search(rf"## Figure {n} \{{-\}}\n\n(.+?)\n", body)
+        floats[f"FIGBLOCK{n}X"] = figure_block(f"figs/{fname}", md_inline_to_tex(convert_citations(m.group(1))),
+                                               f"fig:{n}")
+        body = body.replace(m.group(0), f"## Figure {n} {{-}}\n\nFIGBLOCK{n}X\n")
     body = widths(body, "Published unit", [22, 9, 7, 24, 12, 26])
     body = widths(body, "Variant", [45, 15, 40])
     body = convert_citations(body)
-    tex = placeholders(pandoc(body).replace("FIGBLOCKS1X", figS1.strip()))
+    tex = pandoc(body)
+    for tok, blk in floats.items():
+        tex = tex.replace(tok, blk.strip())
+    tex = placeholders(tex)
     (GEN / "si_body.tex").write_text(tex)
     fill("supplementary.tex", "abstract", placeholders(pandoc(convert_citations(contents))))
 

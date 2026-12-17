@@ -3,6 +3,7 @@ Status: \textbf{Addressed} (done in text and analysis), \textbf{Partly} (done in
 \section*{Required changes}
 \addcontentsline{toc}{section}{Required changes}
 
+{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0500}}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}
@@ -42,10 +43,12 @@ Where
 15 {[}R14{]} & Uncertainty layers and intended use & Addressed & Intended-use and limits paragraph. Monte Carlo probability released as a raster (\textasciitilde4 km). Consistency and interannual stability need the class rebuilt per product or per year, so they are released at the 10,000 design-weighted points (\texttt{uncertainty\_points\_latam.csv}), not as wall-to-wall rasters. Points of consistent change marked on Fig. 4a and consistent share per country on Fig. 4b & §1; §3.6; Data availability; Fig. 4 \\
 16 {[}R15{]} & Savannas named as forests & Addressed & Share of map (33.3\%), of forest-named zones in savanna biomes (27.0\%), of change (31.5\%) and of the dry→moist transition (32\%, 79,000 km²), with WorldCover land cover; caveat with savanna literature (Parr et al., 2014; Veldman et al., 2015). Savanna biomes hatched on Fig. 1 & §2.5; §3.1 para 2; §3.3 para 3; Fig. 1 \\
 \end{longtable}
+}
 
 \section*{Suggested changes}
 \addcontentsline{toc}{section}{Suggested changes}
 
+{\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0500}}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}
@@ -86,6 +89,7 @@ Where
 32 {[}S16{]} & Functional medians from few sites & Addressed & The panel of medians by province was replaced by the cross-validated benchmark of partitions (Fig. 3b), in which every class mean is estimated out of fold; n per variable is 5,504 to 14,731 points & Fig. 3b \\
 33 {[}S17{]} & Article type undefined; bracketed placeholders & Partly & Article type set to Research Article. Remaining placeholders listed below & Header \\
 \end{longtable}
+}
 
 \section*{Questions to the authors}
 \addcontentsline{toc}{section}{Questions to the authors}

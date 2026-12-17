@@ -2,7 +2,7 @@
 
 **Thermal or hydric? Partitioning the observed change in Holdridge life-zone climates of continental Latin America**
 
-Contents: Appendix S1, methods details (frost calibration, uncertainty model, trends and change points, intensity analysis, climate velocity). Appendix S2, Earth Engine parity. Appendix S3, reclassification with other climate products. Appendix S4, additional results (Monte Carlo area bias, interannual stability, belt-limit sample sizes, trends, intensity analysis). Table S1, legend crosswalk of the national maps. Table S2, sensitivity variants. Figure S1, lines of low Monte Carlo probability.
+Contents: Appendix S1, methods details (frost calibration, uncertainty model, trends and change points, intensity analysis, climate velocity). Appendix S2, Earth Engine parity. Appendix S3, reclassification with other climate products. Appendix S4, additional results (Monte Carlo area bias, interannual stability, belt-limit sample sizes, trends, intensity analysis). Table S1, legend crosswalk of the national maps. Table S2, sensitivity variants. Figure S1, lines of low Monte Carlo probability. Figure S2, FAO level I zones and the change of FAO and IPCC zones.
 
 ---
 
@@ -224,6 +224,12 @@ Probability of keeping the zone over the Chaco and southern Brazil (a), proximit
 
 ---
 
+## Figure S2
+
+(a) FAO level I Holdridge ecological zones in 1991-2020, aggregated from the hexagons as in Audebert et al. (2024): rain and wet forest, moist forest, dry forest, shrubland and desert in each latitudinal row (colour: humidity group; lightness: row). (b) Change of level I class between 1961-1990 and 1991-2020, by a change of latitudinal row (thermal, 4.7% of the area) or within the row (hydric, 4.7%), on the map reduced for display. (c) Change of IPCC climate zone (IPCC, 2019) at the 10,000 design-weighted points, by temperature group (1.5%) or moisture class (5.6%); small grey dots: unchanged.
+
+---
+
 ## References cited in the Supporting Information
 
 Aldwaik, S. Z., & Pontius, R. G., Jr. (2012). Intensity analysis to unify measurements of size and stationarity of land changes by interval, category, and transition. *Landscape and Urban Planning*, 106, 103-114. https://doi.org/10.1016/j.landurbplan.2012.02.010
@@ -231,6 +237,8 @@ Aldwaik, S. Z., & Pontius, R. G., Jr. (2012). Intensity analysis to unify measur
 Alpízar Vaglio, E. (2014). *Zonificación agroecológica del café (Coffea arabica) y el cacao (Theobroma cacao) en Costa Rica, mediante el sistema de zonas de vida* [Master's thesis, Instituto Tecnológico de Costa Rica]. https://repositoriotec.tec.ac.cr/handle/2238/3930
 
 Alvares, C. A., Stape, J. L., Sentelhas, P. C., de Moraes Gonçalves, J. L., & Sparovek, G. (2013). Köppen's climate classification map for Brazil. *Meteorologische Zeitschrift*, 22, 711-728. https://doi.org/10.1127/0941-2948/2013/0507
+
+Audebert, P., Milne, E., Schiettecatte, L.-S., Dionisio, D., Sinitambirivoutin, M., Pais, C., Proença, C., & Bernoux, M. (2024). Ecological zoning for climate policy and global change studies. *Nature Sustainability*, 7, 1294-1303. https://doi.org/10.1038/s41893-024-01416-5
 
 Benjamini, Y., & Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society Series B*, 57, 289-300. https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
 
@@ -250,6 +258,8 @@ González M., A. (1965). Un punto de vista sobre la investigación agropecuaria 
 
 Hamed, K. H., & Rao, A. R. (1998). A modified Mann-Kendall trend test for autocorrelated data. *Journal of Hydrology*, 204, 182-196. https://doi.org/10.1016/S0022-1694(97)00125-X
 
+IPCC. (2019). *2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories. Volume 4: Agriculture, Forestry and Other Land Use*, Chapter 3, Annex 3A.5 (with the 1st corrigenda). IPCC.
+
 Loarie, S. R., et al. (2009). The velocity of climate change. *Nature*, 462, 1052-1055. https://doi.org/10.1038/nature08649
 
 Melgar, W. (2003). *Estado de la diversidad biológica de los árboles y bosques de Guatemala* (Documentos de Trabajo: Recursos Genéticos Forestales FGR/53S). FAO. https://www.fao.org/4/j0605s/j0605s00.htm
@@ -263,3 +273,4 @@ Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's ta
 Tres, A., Tetto, A. F., Soares, R. V., Wendling, W. T., & Santos, G. H. (2020). Ecological life zones of Brazil. *Floresta*, 50(3), 1575-1584. https://doi.org/10.5380/rf.v50i3.64833
 
 Wilks, D. S. (2016). "The stippling shows statistically significant grid points": how research results are routinely overstated and overinterpreted, and what to do about it. *Bulletin of the American Meteorological Society*, 97, 2263-2273. https://doi.org/10.1175/BAMS-D-15-00267.1
+
