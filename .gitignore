@@ -34,3 +34,8 @@ artigo/*.zip
 
 # manuscript: kept locally only, not in the repository
 artigo/
+
+# working notes: kept locally only
+refs/
+plan.md
+CLAUDE.md

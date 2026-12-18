@@ -189,7 +189,6 @@ holdridge_latam/
 ├── dados/                  # light tables, legends, GeoJSON and web layers (heavy data → Release)
 ├── atlas/                  # atlas figures (ES · PT · EN)
 ├── assets/ · index.html · mapa.html   # GitHub Pages site
-├── plan.md                 # research plan (Portuguese)
 └── requirements.txt
 ```
 
