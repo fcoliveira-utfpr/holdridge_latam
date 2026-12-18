@@ -6,7 +6,7 @@
 **Full Holdridge classification (life zone × latitudinal region × altitudinal belt) at 1 km, 1961–1990 and 1991–2020,<br>
 validated against the national life-zone maps, with the observed change split into its thermal and hydric parts.**
 
-[![Manuscript](https://img.shields.io/badge/manuscript-in%20preparation-orange)](artigo/manuscript_v2.md)
+[![Manuscript](https://img.shields.io/badge/manuscript-in%20preparation-orange)](#manuscript)
 [![Data release](https://img.shields.io/github/v/release/fcoliveira-utfpr/holdridge_latam?label=data%20release)](https://github.com/fcoliveira-utfpr/holdridge_latam/releases/tag/dados-v0.1)
 [![Interactive map](https://img.shields.io/badge/interactive%20map-ES%20%C2%B7%20PT%20%C2%B7%20EN-2ea44f)](https://fcoliveira-utfpr.github.io/holdridge_latam/mapa.html)
 [![Atlas](https://img.shields.io/badge/atlas-21%20countries%20%C2%B7%20370%20units-blue)](https://fcoliveira-utfpr.github.io/holdridge_latam/)
@@ -185,11 +185,6 @@ holdridge_latam/
 │   ├── f02_results.py      #   → results/     (diagnostic figures)
 │   ├── f03_atlas.py        #   → ../atlas/{es,pt,en}/
 │   └── f01_exploratory.py  #   → exploratory/
-├── artigo/                 # manuscript
-│   ├── manuscript_v2.md    #   source text of the paper
-│   ├── supporting_information.md
-│   ├── latex/              #   Elsevier CAS LaTeX build (main, SI, response, cover letter)
-│   └── review_round{1,2}/  #   simulated peer review and responses
 ├── gee/                    # Google Earth Engine app (JS) and asset upload
 ├── dados/                  # light tables, legends, GeoJSON and web layers (heavy data → Release)
 ├── atlas/                  # atlas figures (ES · PT · EN)
@@ -235,11 +230,10 @@ python p06_units.py && python p07_layers.py   # atlas and web layers
 
 Long steps run in the background with a log in `logs/` (see `chain_*.sh`).
 
-**4. Figures and manuscript**
+**4. Figures**
 
 ```bash
 .venv/bin/python figuras/f04_manuscript.py          # paper figures → figuras/manuscript/
-cd artigo/latex && python3 tools/md2tex.py && latexmk -pdf main.tex supplementary.tex
 ```
 
 ## Figures and the scripts behind them
@@ -263,13 +257,8 @@ All in [`figuras/manuscript/`](figuras/manuscript/), produced by [`figuras/f04_m
 
 ## Manuscript
 
-| | |
-|---|---|
-| Source text | [`artigo/manuscript_v2.md`](artigo/manuscript_v2.md) · [`artigo/supporting_information.md`](artigo/supporting_information.md) |
-| LaTeX build | [`artigo/latex/`](artigo/latex/) — see its [README](artigo/latex/README.md) |
-| Review history | [`artigo/review_round1/`](artigo/review_round1/) · [`artigo/review_round2/`](artigo/review_round2/) |
-
-**Status:** in preparation for submission.
+**Status:** in preparation for submission to *Global Ecology and Biogeography*. The manuscript and the Supporting
+Information will be linked here once published.
 
 ## Input data and credits
 

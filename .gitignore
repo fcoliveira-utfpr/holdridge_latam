@@ -31,3 +31,6 @@ artigo/els-cas-templates/
 # literature PDFs (copyrighted; kept locally only)
 artigo/artigos_holdridge/
 artigo/*.zip
+
+# manuscript: kept locally only, not in the repository
+artigo/
