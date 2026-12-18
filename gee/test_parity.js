@@ -15,7 +15,7 @@ var P = N.select(MONTHS.map(function (m) { return 'pr_' + m; })).multiply(0.1);
 var dem = ee.Image(ROOT + 'dem');
 var frost = ee.Image(ROOT + 'frost_days_1991_2020').multiply(0.1).gte(0.5);
 var lat = ee.Image.pixelLonLat().select('latitude');
-var ref = ee.Image(ROOT + 'zones_1991_2020');
+var ref = ee.Image(ROOT + 'holdridge_latam_1991_2020').rename(['zona', 'zona_moda3x3', 'id38', 'regiao', 'faixa']);
 
 var js = H.holdridge(T, P, dem, frost, lat).select(['zona', 'regiao', 'faixa'], ['zona_js', 'regiao_js', 'faixa_js']);
 var s = ref.select(['zona', 'regiao', 'faixa']).addBands(js).updateMask(ref.select('zona').gt(0))

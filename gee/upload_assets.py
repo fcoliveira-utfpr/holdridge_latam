@@ -22,6 +22,7 @@ from pathlib import Path
 
 import ee
 import numpy as np
+import os
 import rasterio
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,8 +31,11 @@ import release as R  # noqa: E402
 
 EE_PROJECT = "mapbiomas-brazil"
 FOLDER = "projects/fcoliveira/assets/holdridge_latam"
-BUCKET_PROJECT = "fcoliveira"
-BUCKET = "fcoliveira-holdridge-latam-tmp"
+# Staging bucket: override with HOLDRIDGE_BUCKET_PROJECT / HOLDRIDGE_BUCKET to reuse an existing bucket of
+# another project (files go under PREFIX and only they are removed by `cleanup`).
+BUCKET_PROJECT = os.environ.get("HOLDRIDGE_BUCKET_PROJECT", "fcoliveira")
+BUCKET = os.environ.get("HOLDRIDGE_BUCKET", "fcoliveira-holdridge-latam-tmp")
+PREFIX = "holdridge_latam_tmp/"
 NODATA = -9999.0
 TMP = ROOT / "dados_brutos" / "_tmp" / "gee"
 VARS_STRIPES = [f"holdridge_vars_latam_1991_2020_r{r:05d}.tif" for r in range(0, 10800, 1200)]
@@ -91,9 +95,9 @@ def _bucket(client):
 
 def _send(bucket, name):
     """Release file → (NaN → −9999 if float) → gs://. Returns the URI."""
-    blob = bucket.blob(name)
+    blob = bucket.blob(PREFIX + name)
     if blob.exists():
-        return f"gs://{BUCKET}/{name}"
+        return f"gs://{BUCKET}/{PREFIX}{name}"
     TMP.mkdir(parents=True, exist_ok=True)
     raw = TMP / name
     R.retry(urllib.request.urlretrieve, R.url(name), raw)
@@ -114,7 +118,7 @@ def _send(bucket, name):
         raw.unlink()
     blob.upload_from_filename(str(up), timeout=600)
     up.unlink()
-    return f"gs://{BUCKET}/{name}"
+    return f"gs://{BUCKET}/{PREFIX}{name}"
 
 
 def upload(client, names):
@@ -122,6 +126,8 @@ def upload(client, names):
     bucket = _bucket(client)
     tasks = {}
     for an in names:
+        if an == "adm1":
+            continue
         aid = f"{FOLDER}/{an}"
         if _exists(aid):
             print(f"{an}: exists")
@@ -170,10 +176,12 @@ def status():
 def cleanup(client):
     b = client.lookup_bucket(BUCKET)
     if b is not None:
-        for blob in b.list_blobs():
+        for blob in b.list_blobs(prefix=PREFIX):
             blob.delete()
-        b.delete()
-        print(f"bucket gs://{BUCKET} deleted")
+        print(f"gs://{BUCKET}/{PREFIX} emptied")
+        if BUCKET == "fcoliveira-holdridge-latam-tmp":      # only the bucket this script creates
+            b.delete()
+            print(f"bucket gs://{BUCKET} deleted")
 
 
 def main(step="upload", *names):

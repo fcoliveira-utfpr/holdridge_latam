@@ -17,6 +17,7 @@
  * Code Editor: put holdridge.js, legend.js and app.js in the repository REPO (see gee/README.md) and run app.js.
  */
 var ROOT = 'projects/fcoliveira/assets/holdridge_latam/';
+var ZONE_BANDS = ['zona', 'zona_moda3x3', 'id38', 'regiao', 'faixa'];
 // ---- holdridge.js (inlined)
 var H = (function () {
   var exports = {};
@@ -2483,8 +2484,9 @@ exports.legend = {
 // Data
 // ---------------------------------------------------------------------------------------------------------
 var Z = {
-  '1991_2020': ee.Image(ROOT + 'zones_1991_2020'),
-  '1961_1990': ee.Image(ROOT + 'zones_1961_1990')
+  // Uploaded by hand from the Release files (bands b1…b5); renamed here.
+  '1991_2020': ee.Image(ROOT + 'holdridge_latam_1991_2020').rename(ZONE_BANDS),
+  '1961_1990': ee.Image(ROOT + 'holdridge_latam_1961_1990').rename(ZONE_BANDS)
 };
 var VARS = ee.Image(ROOT + 'vars_1991_2020');
 var TRENDS = ee.Image(ROOT + 'trends_1981_2024');
@@ -2492,11 +2494,13 @@ var VELOCITY = ee.Image(ROOT + 'velocity');
 var MC = ee.Image(ROOT + 'mc_probability');
 var ENSEMBLE = ee.Image(ROOT + 'ensemble_005deg');
 var NORMALS = ee.Image(ROOT + 'chelsa_normals_1991_2020');
-var PET_PM = ee.Image(ROOT + 'chelsa_pet_1991_2020').reduce(ee.Reducer.sum()).multiply(0.1);   // mm/yr
+var PET_PM = ee.ImageCollection(ee.List.sequence(1, 12).map(function (m) {      // pet_m01…pet_m12, mm/month ×10
+  return ee.Image(ee.String(ROOT + 'pet_m').cat(ee.Number(m).format('%02d')));
+})).sum().multiply(0.1);   // mm/yr
 var DEM = ee.Image(ROOT + 'dem');
 var FROST91 = ee.Image(ROOT + 'frost_days_1991_2020').multiply(0.1);
 var FROST61 = ee.Image(ROOT + 'frost_days_1961_1990').multiply(0.1);
-var ADM1 = ee.FeatureCollection(ROOT + 'adm1');
+var ADM1 = ee.FeatureCollection(ROOT + 'adm1_latam');
 var TC = ee.ImageCollection('IDAHO_EPSCOR/TERRACLIMATE');
 var FROST_THRESHOLD = 0.5;
 var P_FLOOR = 10;
