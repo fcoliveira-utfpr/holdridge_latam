@@ -34,6 +34,7 @@ import pandas as pd  # noqa: E402
 
 import f01_exploratory as F  # noqa: E402  (style)
 import f02_results as G  # noqa: E402  (zone maps, palette, change classes)
+import mapstyle as M  # noqa: E402  (polyconic projection, graticule, north arrow, scale bar)
 import release as R  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "manuscript"
@@ -141,12 +142,21 @@ EXCL = [("warmer", "#d6452b"), ("colder", "#2b6fd6"), ("drier", "#c08a2d"), ("we
         ("region ↔ belt label", "#6f6f6f")]
 
 
-def _bare(ax, ext):
-    G._frame(ax, ext)
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.set_xlabel("")
-    ax.set_ylabel("")
+def _bare(ax, bounds, **kw):
+    """Map panel in the style of mudanca_climatica_br: polyconic, graticule, north arrow and scale bar."""
+    M.frame(ax, bounds, **kw)
+
+
+LATAM_BOX = None
+
+
+def _latam_box():
+    """Common bounding box of the Latin American maps (projected), from the 1991–2020 zone map."""
+    global LATAM_BOX
+    if LATAM_BOX is None:
+        z, ext = G.zones(G.MAIN)
+        LATAM_BOX = M.data_box(*M.warp(z > 0, ext))
+    return LATAM_BOX
 
 
 def _savanna_mask(shape, ext):
@@ -168,14 +178,15 @@ def fig1_zones():
     s = R.read_csv("v07b_savanna_summary.csv").set_index("item").pct
     fig = plt.figure(figsize=(7.2, 6.4))
     ax = fig.add_axes([0.0, 0.0, 0.68, 1.0])
-    ax.imshow(G.zone_rgb(z), extent=ext, interpolation="nearest")
-    xs = np.linspace(ext[0], ext[1], z.shape[1])
-    ys = np.linspace(ext[3], ext[2], z.shape[0])
+    zp, pext = M.warp(z, ext)
+    sav, _ = M.warp(sav, ext)
+    ax.imshow(G.zone_rgb(zp), extent=pext, interpolation="nearest")
+    xs, ys = M.grid(zp, pext)
     plt.rcParams["hatch.linewidth"] = 0.35
-    ax.contourf(xs, ys, np.ma.masked_where(~sav, np.ones(z.shape)), levels=[0.5, 1.5], colors="none",
+    ax.contourf(xs, ys, np.ma.masked_where(~sav, np.ones(zp.shape)), levels=[0.5, 1.5], colors="none",
                 hatches=["/////"])
     ax.contour(xs, ys, sav.astype(float), levels=[0.5], colors="#3a3a3a", linewidths=0.3)
-    _bare(ax, ext)
+    _bare(ax, _latam_box())
     A._matrix_legend(fig, [0.74, 0.5, 0.17, 0.36], "en")
     print(f"  savanna biomes: {s.iloc[0]:.1f}% of the area; {s.iloc[1]:.1f}% is a zone named forest inside them")
     _save(fig, "fig1_zones")
@@ -317,19 +328,19 @@ def fig2_axes():
     fig, axs = plt.subplots(2, 2, figsize=(7.2, 10.6))
     tot = w[ok].sum()
     for ax, (title, x, ks, cols, nm, off) in zip(axs.ravel(), spec):
-        img = np.ma.masked_where(~ok | (x < 0), x - off)
-        ax.imshow(img, extent=ext, cmap=ListedColormap(cols), vmin=-0.5, vmax=len(cols) - 0.5,
+        img, pext = M.warp(np.ma.masked_where(~ok | (x < 0), x - off), ext)
+        ax.imshow(img, extent=pext, cmap=ListedColormap(cols), vmin=-0.5, vmax=len(cols) - 0.5,
                   interpolation="nearest")
-        _bare(ax, ext)
+        _bare(ax, _latam_box(), fs=7)
         ax.set_title(title, loc="left", fontsize=10.5, color=INK)
         hs = []
         for k in ks:
             p = 100 * w[ok & (x == k)].sum() / tot
             if p > 0.05:
                 hs.append(Patch(color=cols[k - off], label=f"{nm(k)} ({p:.1f}%)"))
-        ax.legend(handles=hs, loc="upper left", bbox_to_anchor=(0, -0.005), fontsize=8.5, frameon=False,
+        ax.legend(handles=hs, loc="upper left", bbox_to_anchor=(0, -0.06), fontsize=8.5, frameon=False,
                   handlelength=1.2, borderaxespad=0, ncol=1)
-    fig.subplots_adjust(left=0.01, right=0.99, wspace=0.04, hspace=0.42, top=0.97, bottom=0.17)
+    fig.subplots_adjust(left=0.07, right=0.99, wspace=0.18, hspace=0.5, top=0.97, bottom=0.17)
     _save(fig, "fig2_axes")
 
 
@@ -380,9 +391,10 @@ def fig3_validation():
     _clean(ax)
     # c
     ax = fig.add_subplot(gs[:, 1])
-    im = ax.imshow(p, extent=ext, cmap=F.BLUE, vmin=0, vmax=1, interpolation="nearest")
-    _bare(ax, ext)
-    cb = plt.colorbar(im, ax=ax, shrink=0.5, pad=0.02, orientation="horizontal")
+    pp, pext = M.warp(p, ext)
+    im = ax.imshow(pp, extent=pext, cmap=F.BLUE, vmin=0, vmax=1, interpolation="nearest")
+    _bare(ax, _latam_box())
+    cb = plt.colorbar(im, ax=ax, shrink=0.5, pad=0.07, orientation="horizontal")
     cb.set_label("Probability of keeping the zone", fontsize=8.5)
     cb.outline.set_visible(False)
     lat = np.linspace(ext[3], ext[2], p.shape[0])[:, None] * np.ones(p.shape)
@@ -437,15 +449,16 @@ def fig4_change():
     cols = ["#ececec"] + [col for _, col in EXCL]
     cc = np.ma.masked_where(np.ma.getmaskarray(c), np.where(c == 5, 5, c))
     from matplotlib.colors import ListedColormap
-    ax.imshow(cc, extent=ext, cmap=ListedColormap(cols), vmin=-0.5, vmax=5.5, interpolation="nearest")
+    ccp, pext = M.warp(cc, ext)
+    ax.imshow(ccp, extent=pext, cmap=ListedColormap(cols), vmin=-0.5, vmax=5.5, interpolation="nearest")
     k = pts[pts.consistent]
-    ax.scatter(k.lon, k.lat, s=0.6, color="#111111", lw=0, zorder=3)
-    _bare(ax, ext)
+    ax.scatter(*M.xy(k.lon, k.lat), s=0.6, color="#111111", lw=0, zorder=3)
+    _bare(ax, _latam_box())
     from matplotlib.patches import Patch
     from matplotlib.lines import Line2D
     hd = [Patch(color=col, label=l) for l, col in EXCL]
     hd.append(Line2D([], [], marker="o", ls="", ms=2, color="#111111", label="consistent in 3 products"))
-    ax.legend(handles=hd, loc="lower left", fontsize=8, frameon=False)
+    ax.legend(handles=hd, loc="lower left", bbox_to_anchor=(0.0, 0.2), fontsize=8, frameon=False)
     lat = np.linspace(ext[3], ext[2], c.shape[0])[:, None] * np.ones(c.shape)
     wa = np.cos(np.deg2rad(lat))[~np.ma.getmaskarray(c)]
     pct = 100 * np.average(c.compressed() > 0, weights=wa)
@@ -502,10 +515,10 @@ def fig5_belts():
         _clean(ax)
     ax = fig.add_subplot(gs[:, 1])
     from matplotlib.colors import LogNorm
-    im = ax.imshow(np.ma.masked_invalid(np.abs(v.filled(np.nan))), extent=ext, cmap=F.ORANGE,
-                   norm=LogNorm(0.1, 100), interpolation="nearest")
-    _bare(ax, ext)
-    cb = plt.colorbar(im, ax=ax, shrink=0.8, pad=0.02, orientation="horizontal", ticks=[0.1, 1, 10, 100])
+    vp, pext = M.warp(np.ma.masked_invalid(np.abs(v.filled(np.nan))), ext)
+    im = ax.imshow(vp, extent=pext, cmap=F.ORANGE, norm=LogNorm(0.1, 100), interpolation="nearest")
+    _bare(ax, _latam_box(), fs=7)
+    cb = plt.colorbar(im, ax=ax, shrink=0.8, pad=0.08, orientation="horizontal", ticks=[0.1, 1, 10, 100])
     cb.ax.set_xticklabels(["0.1", "1", "10", "100"], fontsize=8.5)
     cb.set_label("Climate velocity of thermal BT (km per decade)", fontsize=8.5)
     cb.outline.set_visible(False)
@@ -529,11 +542,12 @@ def fig6_trends():
             ax = axs[r, c]
             sl, ext = F.read_reduced(name, 3 * j + 1, 1)
             sig, _ = F.read_reduced(name, 3 * j + 3, 1)
-            im = ax.imshow(sl, extent=ext, cmap=cmap, norm=TwoSlopeNorm(0, -lim, lim), interpolation="nearest")
-            ns = np.ma.masked_where(sig.filled(1) > 0.5, np.ones(sig.shape))
-            ax.contourf(np.linspace(ext[0], ext[1], sig.shape[1]), np.linspace(ext[3], ext[2], sig.shape[0]), ns,
+            slp, pext = M.warp(sl, ext)
+            im = ax.imshow(slp, extent=pext, cmap=cmap, norm=TwoSlopeNorm(0, -lim, lim), interpolation="nearest")
+            nsig, _ = M.warp(sig.filled(1) <= 0.5, ext)
+            ax.contourf(*M.grid(nsig, pext), np.ma.masked_where(~nsig, np.ones(nsig.shape)),
                         levels=[0.5, 1.5], colors="none", hatches=["////"])
-            _bare(ax, ext)
+            _bare(ax, _latam_box(), fs=7)
             ax.set_title(f"({'abcd'[2 * r + c]}) {prod}: {title}", loc="left", fontsize=10, color=INK)
             if c == 1:
                 cb = plt.colorbar(im, ax=axs[r, :], shrink=0.7, pad=0.02)
@@ -590,44 +604,118 @@ def fig7_moving_normals():
 
 
 def figS_mc_limits():
-    """Item 22 (S6): the low-probability lines over the Chaco follow class limits, not the random-field generator."""
+    """Item 22 (S6): over the Chaco and southern Brazil the low probability of the Monte Carlo map sits on the class
+    limits of the zone map itself (humidity province and thermal class), not on artefacts of the random-field
+    generator. a: probability with the limits drawn on top; b: zones with the same limits; c: probability against
+    the distance to the nearest humidity or thermal limit."""
     import rasterio
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.lines import Line2D
     from rasterio.windows import from_bounds
-    from p02_normals import monthly_normal_name
-    b = (-66, -32, -48, -12)
+    from scipy.ndimage import distance_transform_edt, median_filter
+    from scipy.stats import spearmanr
+    b = (-66, -32, -48, -12)                         # left, bottom, right, top
 
-    def rd(name, band=1, f=8):
+    def rd(name, band=1, f=1):
         with rasterio.Env(**R.GDAL_ENV), rasterio.open(R.vsi(name)) as src:
             w = from_bounds(*b, src.transform)
-            a = src.read(band, window=w, out_shape=(int(w.height // f), int(w.width // f))).astype("float32")
+            a = src.read(band, window=w, out_shape=(int(round(w.height / f)), int(round(w.width / f))))
+            a = a.astype("float32")
             sc = float(src.tags().get(R.SCALE_TAG, 1))
             nd = src.nodata
             if nd is not None and not np.isnan(nd):
                 a[a == nd] = np.nan
             return a * sc
-    p = rd("v09_map_prob_latam.tif", 1, 2)       # the MC map is already at 1/4
-    P = sum(rd(monthly_normal_name("pr", k)) for k in range(1, 13))
-    bt = np.mean([np.clip(rd(monthly_normal_name("tas", k)), 0, 30) for k in range(1, 13)], 0)
-    lr = np.log2(58.93 * bt / P)
-    d = np.abs(lr - np.round(lr))                    # distance of log₂ R to the nearest province limit
-    z = rd("holdridge_latam_1991_2020.tif", 1, 8)
+    p = rd("v09_map_prob_latam.tif")                 # MC map at 1/4 (0.033°, ~3.7 km), read whole
+    z = np.nan_to_num(rd("holdridge_latam_1991_2020.tif", 1, 4)).astype(int)   # zones on the same grid
+    assert z.shape == p.shape, (z.shape, p.shape)
+    T, H = G.axes_of(z)
     ext = (b[0], b[2], b[1], b[3])
-    from scipy.ndimage import zoom
-    dz = zoom(d, (p.shape[0] / d.shape[0], p.shape[1] / d.shape[1]), order=1)
-    ok = np.isfinite(p) & np.isfinite(dz)
-    from scipy.stats import spearmanr
-    rho = spearmanr(p[ok], dz[ok]).statistic
-    fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.2), layout="constrained")
-    for ax, a, cm, t in zip(axs, [p, d, None], [F.BLUE, "magma_r", None],
-                            ["(a) Probability of keeping\nthe zone",
-                             f"(b) Distance of log₂ R to a humidity\nlimit (light = near; ρ with a = {rho:.2f})",
-                             "(c) Zones 1991–2020"]):
-        if cm is None:
-            ax.imshow(G.zone_rgb(np.nan_to_num(z).astype(int)), extent=ext, interpolation="nearest")
-        else:
-            ax.imshow(a, extent=ext, cmap=cm, interpolation="nearest")
-        G._frame(ax, ext)
-        ax.set_title(t, loc="left", fontsize=9.5, color=INK)
+    km = (111.32 * 0.0333, 111.32 * 0.0333 * np.cos(np.deg2rad(22)))           # pixel size (rows, cols)
+
+    def dist(X):                                     # km to the nearest change of class (0 on the limit)
+        e = np.zeros(X.shape, bool)
+        dy, dx = X[:-1] != X[1:], X[:, :-1] != X[:, 1:]
+        e[:-1] |= dy
+        e[1:] |= dy
+        e[:, :-1] |= dx
+        e[:, 1:] |= dx
+        return distance_transform_edt(~e, sampling=km)
+    DH, DT = dist(H), dist(T)
+    ok = np.isfinite(p) & (z > 0)
+    rho = spearmanr(p[ok], np.minimum(DH, DT)[ok]).statistic
+
+    bounds = M.inner_box(ext)
+    pp, pext = M.warp(np.ma.masked_invalid(p), ext)
+    zp, _ = M.warp(z, ext)
+    Tp, Hp = G.axes_of(zp)
+    land = zp > 0
+    xs, ys = M.grid(zp, pext)
+    # class limits for display: median-filtered class fields (removes single-pixel speckle), half-integer contours
+    Hs = np.ma.masked_where(~land, median_filter(Hp, 3).astype(float))
+    Ts = np.ma.masked_where(~land, median_filter(Tp, 3).astype(float))
+    HUM, THE = "#111111", "#7b2cbf"
+
+    def limits(ax):
+        ax.contour(xs, ys, Hs, levels=np.arange(-0.5, 8), colors=HUM, linewidths=0.45)
+        ax.contour(xs, ys, Ts, levels=np.arange(0.5, 8), colors=THE, linewidths=1.1)
+    cmap = LinearSegmentedColormap.from_list("prob", ["#67000d", "#d6452b", "#f6b4b4", "#f4f4f4", "#9dc8f7",
+                                                      "#1b64be"])
+    fig = plt.figure(figsize=(7.2, 6.9))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.5, 1], hspace=0.2, wspace=0.3)
+    ax = fig.add_subplot(gs[0, 0])
+    im = ax.imshow(pp, extent=pext, cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
+    limits(ax)
+    M.frame(ax, bounds, fs=7.5, border_lw=0.7, border_color="#6f6f6f", border_ls=(0, (4, 2)))
+    ax.set_title("(a) Probability of keeping the zone", loc="left", fontsize=10, color=INK)
+    ax = fig.add_subplot(gs[0, 1])
+    ax.imshow(G.zone_rgb(zp), extent=pext, interpolation="nearest")
+    limits(ax)
+    M.frame(ax, bounds, fs=7.5, border_lw=0.7, ylabels=False, border_color="#6f6f6f",
+                border_ls=(0, (4, 2)))
+    ax.set_title("(b) Zones 1991–2020", loc="left", fontsize=10, color=INK)
+    # legend and colour bar under the maps
+    lg = fig.add_subplot(gs[1, 0])
+    lg.axis("off")
+    cax = lg.inset_axes([0.04, 0.72, 0.8, 0.07])
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0, 0.25, 0.5, 0.75, 1])
+    cb.ax.set_xticklabels(["0", "0.25", "0.5", "0.75", "1"])
+    cb.ax.tick_params(labelsize=8.5)
+    cb.set_label("Probability of keeping the zone (a)", fontsize=9)
+    cb.outline.set_visible(False)
+    lg.legend(handles=[Line2D([], [], color=HUM, lw=0.8, label="humidity-province limit"),
+                       Line2D([], [], color=THE, lw=1.4, label="thermal-class limit"),
+                       Line2D([], [], color="#6f6f6f", lw=0.7, ls=(0, (4, 2)), label="country border")],
+              loc="upper left", bbox_to_anchor=(0.02, 0.4), fontsize=8.5, frameon=False, title="Lines in (a) and (b)",
+              title_fontsize=8.5, alignment="left")
+    # c: probability against the distance to the nearest limit
+    ax = fig.add_subplot(gs[1, 1])
+    edges = np.arange(0, 44, 4.0)
+    mid = (edges[:-1] + edges[1:]) / 2
+    lat = np.linspace(b[3], b[1], p.shape[0])[:, None] * np.ones(p.shape)
+    wa = np.cos(np.deg2rad(lat))
+    out = {}
+    for lab, D, col in (("humidity limit", DH, HUM), ("thermal limit", DT, THE),
+                        ("either limit", np.minimum(DH, DT), "#d6452b")):
+        m = [ok & (D >= a) & (D < c) for a, c in zip(edges[:-1], edges[1:])]
+        y = [np.average(p[k], weights=wa[k]) if k.sum() > 50 else np.nan for k in m]
+        ax.plot(mid, y, color=col, lw=1.6 if lab == "either limit" else 1.1, marker="o", ms=3, label=lab)
+        out[lab] = y
+    near = ok & (np.minimum(DH, DT) < 4)
+    far = ok & (np.minimum(DH, DT) >= 20)
+    s_near = 100 * np.average(p[near] < 0.5, weights=wa[near])
+    s_far = 100 * np.average(p[far] < 0.5, weights=wa[far])
+    ax.set_xlim(0, 40)
+    ax.set_ylim(0.4, 0.9)
+    ax.set_xlabel("Distance to the nearest class limit (km)", fontsize=9)
+    ax.set_ylabel("Mean probability", fontsize=9)
+    ax.tick_params(labelsize=8.5)
+    ax.legend(fontsize=8, frameon=False, loc="lower right")
+    ax.text(0.02, 0.97, f"area below 0.5: {s_near:.0f}% within 4 km\nof a limit, {s_far:.0f}% beyond 20 km\n"
+                        f"Spearman ρ = {rho:.2f}", transform=ax.transAxes, fontsize=8, va="top", color=INK)
+    ax.set_title("(c) Probability rises away from the limits", loc="left", fontsize=10, color=INK)
+    _clean(ax)
+    print(f"  ρ(p, distance to either limit) = {rho:.2f}; p<0.5: {s_near:.1f}% (<4 km) vs {s_far:.1f}% (≥20 km)")
     _save(fig, "figS_mc_limits")
 
 
@@ -768,10 +856,10 @@ def figS_fao_ipcc_maps():
     codes = np.zeros(z1.shape, int)
     for k, code in rep.items():
         codes[(c1 == k) & (z1 > 0)] = code
-    rgb = G.zone_rgb(codes)
-    rgb[z1 == 0] = 1
-    ax.imshow(rgb, extent=ext, interpolation="nearest")
-    _bare(ax, ext)
+    codes[z1 == 0] = 0
+    cp, pext = M.warp(codes, ext)
+    ax.imshow(G.zone_rgb(cp), extent=pext, interpolation="nearest")
+    _bare(ax, _latam_box(), fs=7)
     ax.set_title("(a) FAO level I, 1991–2020", loc="left", fontsize=10.5, color=INK)
     lg = fig.add_axes([0.05, 0.03, 0.2, 0.17])
     grid = np.zeros((7, 5), int)
@@ -789,14 +877,15 @@ def figS_fao_ipcc_maps():
     # b level I change
     ax = fig.add_axes([0.335, 0.22, 0.33, 0.72])
     ch = np.where(~ok, -1, np.where(c0 == c1, 0, np.where(c0 // 5 != c1 // 5, 1, 2)))
-    ax.imshow(np.ma.masked_less(ch, 0), extent=ext, cmap=ListedColormap(["#ececec", THERMAL, HYDRIC]),
+    chp, pext = M.warp(np.ma.masked_less(ch, 0), ext)
+    ax.imshow(chp, extent=pext, cmap=ListedColormap(["#ececec", THERMAL, HYDRIC]),
               vmin=-0.5, vmax=2.5, interpolation="nearest")
-    _bare(ax, ext)
+    _bare(ax, _latam_box(), fs=7, ylabels=False)
     f = R.read_csv("p05c_fao_levels_latam.csv").set_index("GID_0").loc["LATAM"]
     ax.set_title(f"(b) FAO level I changed ({f.level1_pct:.1f}%)", loc="left", fontsize=10.5, color=INK)
     ax.legend(handles=[Patch(color=THERMAL, label=f"temperature class ({f.level1_thermal_pct:.1f}%)"),
                        Patch(color=HYDRIC, label=f"same temperature class ({f.level1_pct - f.level1_thermal_pct:.1f}%)")],
-              loc="upper center", bbox_to_anchor=(0.5, -0.01), fontsize=8, frameon=False)
+              loc="upper center", bbox_to_anchor=(0.5, -0.07), fontsize=8, frameon=False)
     # c IPCC climate zones at the points
     ax = fig.add_axes([0.67, 0.22, 0.33, 0.72])
     p = R.read_csv("p05d_ipcc_points.csv")
@@ -804,17 +893,17 @@ def figS_fao_ipcc_maps():
     z0p, z1p = p.z1961_pm.to_numpy(), p.z1991_pm.to_numpy()
     th = (z0p != z1p) & (grp[z0p] != grp[z1p])
     hy = (z0p != z1p) & ~th
-    ax.scatter(p.lon[~(th | hy)], p.lat[~(th | hy)], s=0.4, color="#cfcfcf", lw=0)
-    ax.scatter(p.lon[hy], p.lat[hy], s=2.5, color=HYDRIC, lw=0)
-    ax.scatter(p.lon[th], p.lat[th], s=2.5, color=THERMAL, lw=0)
-    _bare(ax, ext)
+    ax.scatter(*M.xy(p.lon[~(th | hy)], p.lat[~(th | hy)]), s=0.4, color="#cfcfcf", lw=0)
+    ax.scatter(*M.xy(p.lon[hy], p.lat[hy]), s=2.5, color=HYDRIC, lw=0)
+    ax.scatter(*M.xy(p.lon[th], p.lat[th]), s=2.5, color=THERMAL, lw=0)
+    _bare(ax, _latam_box(), fs=7, ylabels=False)
     c = R.read_csv("p05d_ipcc_change.csv")
     c = c[(c.pet == "pm") & (c.GID_0 == "LATAM")].iloc[0]
     ax.set_title(f"(c) IPCC climate zone changed ({c.changed_pct:.1f}%)", loc="left", fontsize=10.5, color=INK)
     ax.legend(handles=[Patch(color=THERMAL, label=f"temperature group ({c.thermal_pct:.1f}%)"),
                        Patch(color=HYDRIC, label=f"moisture class ({c.hydric_pct:.1f}%)"),
                        Patch(color="#cfcfcf", label="unchanged (10 000 weighted points)")],
-              loc="upper center", bbox_to_anchor=(0.5, -0.01), fontsize=8, frameon=False)
+              loc="upper center", bbox_to_anchor=(0.5, -0.07), fontsize=8, frameon=False)
     _save(fig, "figS_fao_ipcc_maps")
 
 
